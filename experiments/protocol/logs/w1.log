@@ -1,0 +1,12 @@
+146 tensors; expert tensors by type {12: 6, 10: 14, 11: 1}; Q2_K experts 25.9 GB in this file
+order-0 size per byte by field: {'scales': 0.8395, 'qs': 0.9732, 'd': 0.723, 'dmin': 0.7309} overall bound r = 0.9360
+zlib/whole: r 0.9794, decode 1.983 GB/s on 4 threads, delivered 0.476 GB/s, 0.776x raw
+zlib/fields: r 0.9456, decode 1.898 GB/s on 4 threads, delivered 0.484 GB/s, 0.788x raw
+xz/whole: r 0.9827, decode 0.116 GB/s on 4 threads, delivered 0.098 GB/s, 0.159x raw
+xz/fields: r 0.9463, decode 0.118 GB/s on 4 threads, delivered 0.100 GB/s, 0.162x raw
+{
+ "verdict": "FAIL",
+ "best": "zlib/fields",
+ "bound_r": 0.9359874282692633,
+ "best_possible_gain": 1.0683904182870303
+}

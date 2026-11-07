@@ -1,0 +1,194 @@
+{
+ "label": "qwen2.5-coder-7b-q4km",
+ "model_path": "ollama:qwen2.5-coder:7b",
+ "window": 512,
+ "eval_tokens": {
+  "shakespeare": 1536,
+  "technical prose (DEVLOG)": 1536
+ },
+ "calibration_tokens": 2048,
+ "grid": {
+  "0.25": {
+   "perplexity": {
+    "shakespeare": 21.942020745772762,
+    "technical prose (DEVLOG)": 26.90141438146774
+   },
+   "ratio": {
+    "shakespeare": 1.0106248461806508,
+    "technical prose (DEVLOG)": 1.0090170798940306
+   },
+   "achieved_sparsity": {
+    "qkv": 0.2531503301088502,
+    "o": 0.23494701645001262,
+    "gate_up": 0.2544497794845477,
+    "down": 0.2581356881975054
+   }
+  },
+  "0.4": {
+   "perplexity": {
+    "shakespeare": 23.10101022376999,
+    "technical prose (DEVLOG)": 28.85683039773307
+   },
+   "ratio": {
+    "shakespeare": 1.064006600600494,
+    "technical prose (DEVLOG)": 1.0823607387341132
+   },
+   "achieved_sparsity": {
+    "qkv": 0.4019637237600729,
+    "o": 0.3800633910561905,
+    "gate_up": 0.4043056981093219,
+    "down": 0.41842817861294346
+   }
+  },
+  "0.5": {
+   "perplexity": {
+    "shakespeare": 26.103056626469872,
+    "technical prose (DEVLOG)": 33.59723211814163
+   },
+   "ratio": {
+    "shakespeare": 1.2022774881868274,
+    "technical prose (DEVLOG)": 1.2601635201650545
+   },
+   "achieved_sparsity": {
+    "qkv": 0.501358479869609,
+    "o": 0.48462242009688394,
+    "gate_up": 0.5046992691195741,
+    "down": 0.5300686515896477
+   }
+  },
+  "0.6": {
+   "perplexity": {
+    "shakespeare": 33.656256076795344,
+    "technical prose (DEVLOG)": 57.27047767800802
+   },
+   "ratio": {
+    "shakespeare": 1.550169376591298,
+    "technical prose (DEVLOG)": 2.14809858438555
+   },
+   "achieved_sparsity": {
+    "qkv": 0.6057914487358664,
+    "o": 0.5866407602011752,
+    "gate_up": 0.6108618431350812,
+    "down": 0.6497830957979769
+   }
+  },
+  "0.7": {
+   "perplexity": {
+    "shakespeare": 124.85870094017967,
+    "technical prose (DEVLOG)": 622.5944285516723
+   },
+   "ratio": {
+    "shakespeare": 5.750851614534874,
+    "technical prose (DEVLOG)": 23.352244731350297
+   },
+   "achieved_sparsity": {
+    "qkv": 0.724478040422712,
+    "o": 0.668181730776417,
+    "gate_up": 0.7357750068716451,
+    "down": 0.7886396638828508
+   }
+  },
+  "0.8": {
+   "perplexity": {
+    "shakespeare": 2462.651486943608,
+    "technical prose (DEVLOG)": 5223.6212194919535
+   },
+   "ratio": {
+    "shakespeare": 113.42696322390533,
+    "technical prose (DEVLOG)": 195.9273573732704
+   },
+   "achieved_sparsity": {
+    "qkv": 0.8259719569666856,
+    "o": 0.752920676250847,
+    "gate_up": 0.8413942946868689,
+    "down": 0.9007347406414331
+   }
+  },
+  "0.9": {
+   "perplexity": {
+    "shakespeare": 323378.4004001952,
+    "technical prose (DEVLOG)": 379500.9003100957
+   },
+   "ratio": {
+    "shakespeare": 14894.44613826439,
+    "technical prose (DEVLOG)": 14234.3032532833
+   },
+   "achieved_sparsity": {
+    "qkv": 0.8994034066492197,
+    "o": 0.8131658625440533,
+    "gate_up": 0.8963630085899716,
+    "down": 0.9566257684233873
+   }
+  },
+  "0.95": {
+   "perplexity": {
+    "shakespeare": 25232.710470568527,
+    "technical prose (DEVLOG)": 31940.253503817305
+   },
+   "ratio": {
+    "shakespeare": 1162.190321187809,
+    "technical prose (DEVLOG)": 1198.0136384092398
+   },
+   "achieved_sparsity": {
+    "qkv": 0.9479753662939785,
+    "o": 0.9088987882445458,
+    "gate_up": 0.9474580271714399,
+    "down": 0.987272259504792
+   }
+  },
+  "0.99": {
+   "perplexity": {
+    "shakespeare": 22009.521885103266,
+    "technical prose (DEVLOG)": 18829.446539218763
+   },
+   "ratio": {
+    "shakespeare": 1013.7338728898729,
+    "technical prose (DEVLOG)": 706.2540613519474
+   },
+   "achieved_sparsity": {
+    "qkv": 0.9896022284112009,
+    "o": 0.9925712306483262,
+    "gate_up": 0.9896114861884084,
+    "down": 0.9976319352325479
+   }
+  }
+ },
+ "per_kind": {
+  "qkv@0.5": {
+   "shakespeare": 1.0130087053174641,
+   "technical prose (DEVLOG)": 1.0289452554793799
+  },
+  "o@0.5": {
+   "shakespeare": 1.0126777153513584,
+   "technical prose (DEVLOG)": 1.0149397847265713
+  },
+  "gate_up@0.5": {
+   "shakespeare": 1.1301566645358898,
+   "technical prose (DEVLOG)": 1.236270304584525
+  },
+  "down@0.5": {
+   "shakespeare": 1.002395672896037,
+   "technical prose (DEVLOG)": 1.001961010339949
+  },
+  "qkv@0.9": {
+   "shakespeare": 8.7485452058302,
+   "technical prose (DEVLOG)": 11.452292883308298
+  },
+  "o@0.9": {
+   "shakespeare": 1.3693552171197632,
+   "technical prose (DEVLOG)": 1.6171817329302152
+  },
+  "gate_up@0.9": {
+   "shakespeare": 271.3287423042289,
+   "technical prose (DEVLOG)": 413.7648920664032
+  },
+  "down@0.9": {
+   "shakespeare": 1.3791324114729275,
+   "technical prose (DEVLOG)": 1.3126518301550045
+  }
+ },
+ "baseline": {
+  "shakespeare": 21.711341086354597,
+  "technical prose (DEVLOG)": 26.6610099249192
+ }
+}

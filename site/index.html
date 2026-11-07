@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KansaiML</title>
+<meta name="description" content="A deep-learning framework for Apple silicon: train and fine-tune real models on your Mac, in under half the memory, with bits that repeat. Every result pre-registered.">
+<meta name="theme-color" content="#040404">
+<link rel="icon" type="image/png" href="assets/KansaiML.png">
+<link rel="stylesheet" href="style.css">
+<script src="site.js" defer></script>
+<script src="community.js" defer></script>
+</head>
+<body>
+<a class="skip btn primary" href="#main">Skip to the content</a>
+<div class="window">
+
+<aside class="rail">
+  <a class="wordmark" href="#top" aria-label="KansaiML, to the top">
+    <img class="sprite" src="assets/sprites/logo.png" alt="" width="40" height="40">{{px:KansaiML}}
+  </a>
+  <nav aria-label="Sections">
+    <ul>
+      <li><a class="nav-item" href="#top"><img class="sprite" src="assets/sprites/mac.png" alt="">Overview</a></li>
+      <li><a class="nav-item" href="#benchmarks"><img class="sprite" src="assets/sprites/chart.png" alt="">Benchmarks</a></li>
+      <li><a class="nav-item" href="#exact"><img class="sprite" src="assets/sprites/shield.png" alt="">Exact</a></li>
+      <li><a class="nav-item" href="#start"><img class="sprite" src="assets/sprites/console.png" alt="">Start</a></li>
+      <li><a class="nav-item" href="#research"><img class="sprite" src="assets/sprites/book.png" alt="">Research</a></li>
+      <li><a class="nav-item" href="#contribute"><img class="sprite" src="assets/sprites/branch.png" alt="">Contribute</a></li>
+      <li id="nav-community" hidden><a class="nav-item" href="#odysseus"><img class="sprite" src="assets/sprites/globe.png" alt=""><span data-run-short>Community run</span></a></li>
+    </ul>
+  </nav>
+  <div class="rail-foot"><strong>Apple silicon</strong>Kansai {{version}} · Apache 2.0</div>
+</aside>
+
+<main id="main">
+
+<!-- Overview -------------------------------------------------------------------------------------------------------->
+<section class="screen" id="top" aria-labelledby="t-top">
+  <div class="screen-head">
+    <div class="hero-title">
+      <div class="zsprite" data-sheet="assets/zmode/logo_sway" role="img" aria-label="The KansaiML logo tile, turning in 2.5D"></div>
+      <h1 id="t-top"><span class="sr-only">Train on your Mac</span>{{px:Train on}}{{px:your Mac}}</h1>
+    </div>
+    <div class="status">
+      <span><i class="dot ok"></i>MP1a–MP1d passed</span>
+      <span><i class="dot off"></i>CUDA not yet</span>
+    </div>
+  </div>
+  <p class="lead">KansaiML is a deep-learning framework for Apple silicon. On one 24 GB Mac it fine-tuned Qwen2.5-0.5B at {{mp1d.speed_vs_mlx}}× MLX's speed in under half its memory, and Qwen2.5-3B where MLX's and PyTorch's standard setups ran out of memory. Its training gives the same bits every time it runs.</p>
+
+  <div class="grid hero">
+    <div class="panel">
+      <h3><img class="sprite" src="assets/sprites/download.png" alt="">Install</h3>
+      <p>From source, on an Apple-silicon Mac with Python 3.9 or later, CMake and Xcode's command-line tools.</p>
+      <div class="well-wrap">
+<pre class="well" id="install"><code>git clone https://github.com/V-B0/KansaiML.git
+cd KansaiML
+python3 -m pip install .</code></pre>
+      </div>
+      <div class="actions">
+        <button class="btn primary" type="button" data-copy="#install"><img class="sprite" src="assets/sprites/copy.png" alt="">Copy the commands</button>
+        <a class="btn" href="https://github.com/V-B0/KansaiML"><img class="sprite" src="assets/sprites/branch.png" alt="">Source on GitHub</a>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h3><img class="sprite" src="assets/sprites/chart.png" alt="">Fine-tuning Qwen2.5-0.5B</h3>
+      <p>LoRA on all 168 projections, 200 steps, three seeds per framework, one 24 GB M4 Pro.</p>
+      <p class="metric">Peak memory, GB (lower is better)</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1b.kansai.mem_w}}%"><i></i></span><span class="val">{{mp1b.kansai.mem}}</span>
+        <span class="lbl">PyTorch-MPS</span><span class="bar bound" aria-hidden="true" style="--w:{{mp1b.torch.mem_w}}%"><i></i></span><span class="val">≥ {{mp1b.torch.mem}}</span>
+        <span class="lbl">MLX</span><span class="bar" aria-hidden="true" style="--w:{{mp1b.mlx.mem_w}}%"><i></i></span><span class="val">{{mp1b.mlx.mem}}</span>
+      </div>
+      <p class="metric">Time per step, seconds (MP1d)</p>
+      <p class="body">KansaiML <strong>{{mp1d.kansai.step}}</strong> · MLX {{mp1d.mlx.step}} · PyTorch {{mp1d.torch.step}}, with validation losses equal within 0.04 %.</p>
+      <div class="actions"><a class="btn" href="#benchmarks">All the numbers</a></div>
+    </div>
+  </div>
+</section>
+
+<!-- Benchmarks ------------------------------------------------------------------------------------------------------>
+<section class="screen" id="benchmarks" aria-labelledby="t-bench">
+  <div class="screen-head">
+    <h2 id="t-bench"><span class="sr-only">Benchmarks</span>{{px:Benchmarks}}</h2>
+    <div class="chips"><span class="chip ok">MP1a {{mp1a.verdict}}</span><span class="chip ok">MP1b {{mp1b.verdict}}</span><span class="chip ok">MP1c {{mp1c.verdict}}</span><span class="chip ok">MP1d {{mp1d.verdict}}</span></div>
+  </div>
+  <p class="lead dim">Against MLX and PyTorch-MPS, each in its standard recipe, on one 24 GB M4 Pro. Each test's pass bars were written down before its runs. Memory is each framework's own count of live allocations; PyTorch's is sampled, so a lower bound.</p>
+  <div class="legend" aria-hidden="true"><span><i style="background:var(--red)"></i>KansaiML</span><span><i style="background:rgba(255,180,168,.42)"></i>MLX, PyTorch-MPS</span><span><i style="background:repeating-linear-gradient(90deg,rgba(255,180,168,.42) 0 6px,transparent 6px 8px)"></i>a lower bound</span></div>
+
+  <div class="grid two">
+    <div class="panel">
+      <h3>Qwen2.5-0.5B, LoRA fine-tune</h3>
+      <p>The real checkpoint through <code class="inline">kansai.hf</code>, against mlx-lm, side by side in alternating order. LoRA on all 168 projections, 200 steps, seeds 1–3.</p>
+      <div class="verdict"><span class="chip ok">PASS</span><span class="chip">MP1d</span></div>
+      <p class="metric">Time per step, seconds</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1d.kansai.step_w}}%"><i></i></span><span class="val">{{mp1d.kansai.step}}</span>
+        <span class="lbl">MLX</span><span class="bar" aria-hidden="true" style="--w:{{mp1d.mlx.step_w}}%"><i></i></span><span class="val">{{mp1d.mlx.step}}</span>
+        <span class="lbl">PyTorch-MPS</span><span class="bar" aria-hidden="true" style="--w:{{mp1d.torch.step_w}}%"><i></i></span><span class="val">{{mp1d.torch.step}}</span>
+      </div>
+      <p class="metric">Peak memory, GB</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1b.kansai.mem_w}}%"><i></i></span><span class="val">{{mp1b.kansai.mem}}</span>
+        <span class="lbl">MLX</span><span class="bar" aria-hidden="true" style="--w:{{mp1b.mlx.mem_w}}%"><i></i></span><span class="val">{{mp1b.mlx.mem}}</span>
+        <span class="lbl">PyTorch-MPS</span><span class="bar bound" aria-hidden="true" style="--w:{{mp1b.torch.mem_w}}%"><i></i></span><span class="val">≥ {{mp1b.torch.mem}}</span>
+      </div>
+      <p class="metric">Validation loss, before → after</p>
+      <p class="body">{{mp1b.kansai.loss_before}} → <strong>{{mp1d.kansai.loss}}</strong> (MLX {{mp1d.mlx.loss}}, PyTorch {{mp1b.torch.loss}}). The untouched checkpoint's loss matches transformers' within {{mp1b.correctness}} %.</p>
+      <ul class="caveats">
+        <li>{{mp1d.speed_vs_mlx}}× MLX's speed, {{mp1d.mem_vs_mlx}}× its memory; KansaiML was faster in every seed.</li>
+        <li>Bit for bit, {{mp1d.same_bits}} loss equals MP1b's run from before the speed work, which ran at {{mp1b.speed_vs_mlx}}× MLX's speed.</li>
+        <li>PyTorch's step and memory are MP1b's; it wasn't rerun. One model, one machine.</li>
+      </ul>
+    </div>
+
+    <div class="panel">
+      <h3>Qwen2.5-3B, LoRA fine-tune</h3>
+      <p>MP1b's recipe on a model six times larger, which the others' standard setups can't fit on this 24 GB Mac. 100 steps, seed 1.</p>
+      <div class="verdict"><span class="chip ok">PASS</span><span class="chip">MP1c</span></div>
+      <p class="metric">Time per step, seconds</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1c.kansai.step_w}}%"><i></i></span><span class="val">{{mp1c.kansai.step}}</span>
+        <span class="lbl">MLX + ckpt</span><span class="bar" aria-hidden="true" style="--w:{{mp1c.mlx_ckpt.step_w}}%"><i></i></span><span class="val">{{mp1c.mlx_ckpt.step}}</span>
+        <span class="lbl">PyTorch + ckpt</span><span class="bar" aria-hidden="true" style="--w:{{mp1c.torch_ckpt.step_w}}%"><i></i></span><span class="val">{{mp1c.torch_ckpt.step}}</span>
+        <span class="lbl">MLX, PyTorch</span><span class="bar" aria-hidden="true" style="--w:0%"><i></i></span><span class="val">no fit</span>
+      </div>
+      <p class="metric">Peak memory, GB</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1c.kansai.mem_w}}%"><i></i></span><span class="val">{{mp1c.kansai.mem}}</span>
+        <span class="lbl">MLX + ckpt</span><span class="bar" aria-hidden="true" style="--w:{{mp1c.mlx_ckpt.mem_w}}%"><i></i></span><span class="val">{{mp1c.mlx_ckpt.mem}}</span>
+        <span class="lbl">PyTorch + ckpt</span><span class="bar bound" aria-hidden="true" style="--w:{{mp1c.torch_ckpt.mem_w}}%"><i></i></span><span class="val">≥ {{mp1c.torch_ckpt.mem}}</span>
+      </div>
+      <p class="metric">Validation loss after training</p>
+      <p class="body"><strong>{{mp1c.kansai.loss}}</strong> (MLX {{mp1c.mlx_ckpt.loss}}, PyTorch {{mp1c.torch_ckpt.loss}}, both with checkpointing).</p>
+      <ul class="caveats">
+        <li>MLX's and PyTorch's standard setups overflowed into swap in their first step, twice each.</li>
+        <li>With gradient checkpointing they fit, MLX in less memory than KansaiML, at {{mp1c.vs_mlx_ckpt}}× and {{mp1c.vs_torch_ckpt}}× KansaiML's step time.</li>
+        <li>"Fits by default", not "the only one that can". One model, one seed.</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="grid two" style="margin-top:28px">
+    <div class="panel">
+      <h3>GPT-2 small (124 M) from scratch</h3>
+      <p>bfloat16 with a float32 master, against compiled MLX and PyTorch-MPS autocast. 300 steps, seeds 1–3.</p>
+      <div class="verdict"><span class="chip ok">PASS</span><span class="chip">MP1a</span></div>
+      <p class="metric">Time per step, seconds</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1a.kansai.step_w}}%"><i></i></span><span class="val">{{mp1a.kansai.step}}</span>
+        <span class="lbl">MLX</span><span class="bar" aria-hidden="true" style="--w:{{mp1a.mlx.step_w}}%"><i></i></span><span class="val">{{mp1a.mlx.step}}</span>
+        <span class="lbl">PyTorch-MPS</span><span class="bar" aria-hidden="true" style="--w:{{mp1a.torch.step_w}}%"><i></i></span><span class="val">{{mp1a.torch.step}}</span>
+      </div>
+      <p class="metric">Peak memory, GB</p>
+      <div class="bars">
+        <span class="lbl me">KansaiML</span><span class="bar me" aria-hidden="true" style="--w:{{mp1a.kansai.mem_w}}%"><i></i></span><span class="val">{{mp1a.kansai.mem}}</span>
+        <span class="lbl">MLX</span><span class="bar" aria-hidden="true" style="--w:{{mp1a.mlx.mem_w}}%"><i></i></span><span class="val">{{mp1a.mlx.mem}}</span>
+        <span class="lbl">PyTorch-MPS</span><span class="bar bound" aria-hidden="true" style="--w:{{mp1a.torch.mem_w}}%"><i></i></span><span class="val">≥ {{mp1a.torch.mem}}</span>
+      </div>
+      <p class="metric">Validation loss</p>
+      <p class="body"><strong>{{mp1a.kansai.loss}}</strong> (PyTorch {{mp1a.torch.loss}}, MLX {{mp1a.mlx.loss}}). MLX's pure-bfloat16 recipe ends 0.5 % higher; rerun with Adam's bias correction, it's {{mp1a.mlx_bc.loss}}.</p>
+      <ul class="caveats">
+        <li>{{mp1a.speed_vs_mlx}}× MLX's speed, {{mp1a.speed_vs_torch}}× PyTorch's, {{mp1a.mem_vs_mlx}}× MLX's memory.</li>
+        <li>One shape, one machine, 300 steps.</li>
+      </ul>
+    </div>
+
+    <div class="panel hi">
+      <h3><img class="sprite" src="assets/sprites/gauge.png" alt="">Where the speed came from</h3>
+      <p class="body">Between MP1b and MP1d only how the GPU computes changed, and nothing it computes. Products were 87 % of the step, and MLX's product kernel was faster on most shapes. Taking 16 values of k per tile instead of 32, reading the next tile while multiplying the current one, a swizzled grid and a variant without bounds checks took KansaiML's step from {{mp1b.speed_vs_mlx}}× to {{mp1d.speed_vs_mlx}}× MLX's speed. The machine itself ran about 5 % faster on MP1d's day, which is why both were rerun side by side.</p>
+      <p class="body">GPT-2 (MP1a) was measured before this work.</p>
+    </div>
+  </div>
+</section>
+
+<!-- Exact ----------------------------------------------------------------------------------------------------------->
+<section class="screen" id="exact" aria-labelledby="t-exact">
+  <div class="screen-head">
+    <h2 id="t-exact"><span class="sr-only">Exact</span>{{px:Exact}}</h2>
+    <div class="status"><span><i class="dot ok"></i>One Mac</span><span><i class="dot off"></i>A second Mac next</span></div>
+  </div>
+  <p class="lead dim">KansaiML gives the same bits every time it runs the same computation. That makes checking a matter of comparing bytes. Every row is a pre-registered test, run on one 24 GB M4 Pro; the prior art for each idea is credited in the protocol.</p>
+  <div class="panel">
+    <ul class="rows">
+      <li><img class="sprite" src="assets/sprites/tile-shield.png" alt="">
+        <div><h4>Training that repeats, bit for bit</h4><p>With fixed-order products, 64 AdamW steps gave identical weights and optimizer state at every one of 65 states, on Apple's matrix unit and on NEON, on 1 thread or 12. Whether a different Mac gives the same bits is the next test.</p></div>
+        <div class="chips"><span class="chip">VC1 bar A</span><span class="chip ok">PASS</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-box.png" alt="">
+        <div><h4>A 1 T-parameter model on a 24 GB laptop</h4><p>Kimi K2 at 2 bits, streamed from an SSD, within its accuracy bars against llama.cpp and a float64 model, though 37 % short of its speed bar. Fine-tuned with LoRA on the same laptop: 8 % lower loss on text it never saw.</p></div>
+        <div class="chips"><span class="chip">R2</span><span class="chip danger">FAIL, speed</span><span class="chip">FT1</span><span class="chip ok">PASS</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-key.png" alt="">
+        <div><h4>Receipts for a 1 T model's answer</h4><p>Any step of Kimi K2's answer checks in under a second from a 1.2 MB receipt, and a cheat is pinned to the exact expert.</p></div>
+        <div class="chips"><span class="chip">VR1</span><span class="chip ok">PASS</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-bolt.png" alt="">
+        <div><h4>A token's bits, alone or in a batch</h4><p>Qwen3-30B and Kimi K2 give identical logits for a prompt run in one call, in chunks or a token at a time. Prompts run 1.8× faster in this mode, decoding 1.25× slower.</p></div>
+        <div class="chips"><span class="chip">BI1</span><span class="chip ok">PASS</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-users.png" alt="">
+        <div><h4>Crowd training, checked by replay</h4><p>Workers train their shares out of sight. Replaying a sample of their steps caught a lazy worker at every check, and workers on the NEON kernel gave the matrix unit's bits at every step. The same round on separate machines comes next.</p></div>
+        <div class="chips"><span class="chip">CR1</span><span class="chip ok">local PASS</span><span class="chip warn">runners next</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-download.png" alt="">
+        <div><h4>Quantized files anyone can rebuild</h4><p>KansaiML's Q4_K quantizer writes llama.cpp's reference bytes on arm64 and x86 alike. The fix itself was found first by ggufpacker.</p></div>
+        <div class="chips"><span class="chip">Q1</span><span class="chip ok">PASS</span></div></li>
+    </ul>
+  </div>
+</section>
+
+<!-- Start ----------------------------------------------------------------------------------------------------------->
+<section class="screen" id="start" aria-labelledby="t-start">
+  <div class="screen-head">
+    <h2 id="t-start"><span class="sr-only">Start</span>{{px:Start}}</h2>
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <h3><img class="sprite" src="assets/sprites/console.png" alt="">Build and test</h3>
+      <p>The extension lands in <code class="inline">python/kansai/</code>, so everything runs straight from the source tree.</p>
+      <div class="well-wrap">
+<pre class="well" id="build"><code>python3 -m pip install --user nanobind numpy
+cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+for f in tests/test_*.py; do python3 "$f"; done</code></pre>
+      </div>
+      <div class="actions"><button class="btn" type="button" data-copy="#build"><img class="sprite" src="assets/sprites/copy.png" alt="">Copy</button></div>
+    </div>
+    <div class="panel">
+      <h3><img class="sprite" src="assets/sprites/shield.png" alt="">Check your Mac's bits</h3>
+      <p>Trains a small transformer in five modes and compares every state's hash with the M4 Pro's. About 80 seconds; the CPU's fixed-order modes should match on any Mac.</p>
+      <div class="well-wrap">
+<pre class="well" id="exactness"><code>python3 tests/exactness_check.py</code></pre>
+      </div>
+      <div class="actions">
+        <button class="btn" type="button" data-copy="#exactness"><img class="sprite" src="assets/sprites/copy.png" alt="">Copy</button>
+        <a class="btn" href="https://github.com/V-B0/KansaiML/issues/new?template=replication_report.md">Report your result</a>
+      </div>
+    </div>
+  </div>
+  <div class="panel" style="margin-top:28px">
+    <h3><img class="sprite" src="assets/sprites/chart.png" alt="">Fine-tune a Hugging Face model</h3>
+    <p><code class="inline">kansai.hf</code> loads a Llama, Mistral or Qwen2 checkpoint directory as a trainable model, in bfloat16 on the GPU, with LoRA adapters. This is MP1b's setup.</p>
+    <div class="well-wrap">
+<pre class="well" id="finetune"><code><span class="k">from</span> kansai <span class="k">import</span> _core <span class="k">as</span> core, hf, optim
+
+core.set_gpu_compute(<span class="k">True</span>)
+model = hf.load(<span class="k">"Qwen2.5-0.5B"</span>, lora=dict(rank=8, alpha=16))       <span class="c"># base frozen, adapters trainable</span>
+params = model.parameters()                                         <span class="c"># the adapters only</span>
+opt = optim.AdamW(params, lr=2e-4, weight_decay=0.0, precision=<span class="k">"master"</span>)
+
+<span class="k">def</span> step(ids):                                                      <span class="c"># ids: a NumPy (batch, seq + 1) array</span>
+    b, t = ids.shape[0], ids.shape[1] - 1
+    logits = model(ids[:, :-1].tolist()).reshape([b * t, model.config.vocab_size])
+    loss = logits.cross_entropy_index(ids[:, 1:].reshape(-1).tolist())
+    loss.backward()
+    optim.clip_grad_norm_(params, 1.0)
+    opt.step()
+    opt.zero_grad()
+    <span class="k">return</span> loss.tolist()[0]</code></pre>
+    </div>
+    <div class="actions"><button class="btn" type="button" data-copy="#finetune"><img class="sprite" src="assets/sprites/copy.png" alt="">Copy</button></div>
+  </div>
+</section>
+
+<!-- Research -------------------------------------------------------------------------------------------------------->
+<section class="screen" id="research" aria-labelledby="t-research">
+  <div class="screen-head">
+    <h2 id="t-research"><span class="sr-only">Research</span>{{px:Research}}</h2>
+  </div>
+  <div class="panel">
+    <h3><img class="sprite" src="assets/sprites/book.png" alt="">{{ledger.total}} tests, each with its bar set before it ran</h3>
+    <p class="body">Every result is reported whichever way it went. A mistake is corrected next to the original, never over it, and a bar is never moved after seeing the data.</p>
+    <div class="ledger" aria-hidden="true">
+      <i style="width:{{ledger.pass_w}}%;background:var(--ok)"></i><i style="width:{{ledger.fail_w}}%;background:var(--danger)"></i><i style="width:{{ledger.other_w}}%;background:var(--gray)"></i>
+    </div>
+    <div class="legend" style="margin:0 0 20px"><span><i style="background:var(--ok)"></i>{{ledger.pass}} passed</span><span><i style="background:var(--danger)"></i>{{ledger.fail}} failed</span><span><i style="background:var(--gray)"></i>{{ledger.other}} partial, measured, built or pending</span></div>
+    <div class="actions">
+      <a class="btn primary" href="https://github.com/V-B0/KansaiML/blob/main/RESULTS.md">Every test and its outcome</a>
+      <a class="btn" href="https://github.com/V-B0/KansaiML/blob/main/KANSAI_PROTOCOL.md">The bars, as frozen</a>
+      <a class="btn" href="https://github.com/V-B0/KansaiML/tree/main/research">The research folder</a>
+      <a class="btn" href="https://github.com/V-B0/KansaiML/blob/main/DEVLOG.md">The devlog</a>
+    </div>
+  </div>
+</section>
+
+<!-- Contribute ------------------------------------------------------------------------------------------------------>
+<section class="screen" id="contribute" aria-labelledby="t-contribute">
+  <div class="screen-head">
+    <h2 id="t-contribute"><span class="sr-only">Contribute</span>{{px:Contribute}}</h2>
+  </div>
+  <p class="lead dim">KansaiML runs on Apple silicon, and on the CPU on Linux. It doesn't support CUDA yet, and that is the contribution most wanted.</p>
+  <div class="panel">
+    <ul class="rows">
+      <li><img class="sprite" src="assets/sprites/tile-bolt.png" alt="">
+        <div><h4>A CUDA backend</h4><p>The same models on NVIDIA GPUs. The Metal backend shows the contract: products as an in-order fma chain, low-precision ops rounded once, fused kernels that round like the ops they replace. Open an issue first to agree on the design.</p></div>
+        <div class="chips"><span class="chip owner">Most wanted</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-chart.png" alt="">
+        <div><h4>Faster products on Apple GPUs</h4><p>In LoRA fine-tuning, matrix products are about 88 % of a step. That is where the rest of the gap to MLX is.</p></div>
+        <div class="chips"><span class="chip">Metal</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-book.png" alt="">
+        <div><h4>More Hugging Face architectures</h4><p>Each checked against transformers in float32, as Qwen2 is today.</p></div>
+        <div class="chips"><span class="chip">kansai.hf</span></div></li>
+      <li><img class="sprite" src="assets/sprites/tile-mac.png" alt="">
+        <div><h4>Your Mac's result</h4><p>Every result so far comes from one M4 Pro. One run of the exactness check on another chip is real evidence either way.</p></div>
+        <div class="chips"><span class="chip">80 seconds</span></div></li>
+    </ul>
+    <div class="actions" style="margin-top:8px">
+      <a class="btn primary" href="https://github.com/V-B0/KansaiML/blob/main/CONTRIBUTING.md">Read the contributing guide</a>
+      <a class="btn" href="https://github.com/V-B0/KansaiML/issues">Open an issue</a>
+    </div>
+  </div>
+</section>
+
+<!-- The community run: empty and hidden until a signed announcement checks (community.js) ---------------------------->
+<section class="screen" id="odysseus" aria-labelledby="t-community" hidden>
+  <div class="screen-head">
+    <h2 id="t-community"><span class="sr-only" data-run-name>Community run</span>{{px:Community run}}</h2>
+    <div class="chips" data-run-chips></div>
+  </div>
+  <div class="panel selected">
+    <div class="announce">
+      <div class="zsprite" data-sheet="assets/zmode/ody_sway" role="img" aria-label="The community run's emblem, a galley, turning in 2.5D"></div>
+      <div>
+        <h3 data-run-title></h3>
+        <p class="body" data-run-summary></p>
+        <dl class="facts" data-run-facts></dl>
+        <div class="actions" data-run-links></div>
+        <p class="signed" style="margin-top:16px"><i class="dot ok"></i><span>Signed by KansaiML's owner, checked in this page: <code data-run-key></code></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<footer class="foot">
+  <span>KansaiML · Apache 2.0</span>
+  <a href="https://github.com/V-B0/KansaiML">Source on GitHub</a>
+  <span>No cookies, no analytics, nothing loaded from other sites</span>
+</footer>
+</main>
+</div>
+<div class="toast" role="status" aria-live="polite"><i class="dot ok"></i><span>Copied</span></div>
+</body>
+</html>

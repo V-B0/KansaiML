@@ -1,8 +1,13 @@
 #include "kansai/backend/metal/MetalOps.hpp"
+#include "kansai/backend/metal/TrainKernels.hpp"
+#include <chrono>
 #import <Foundation/Foundation.h>
 #import <Metal/Metal.h>
 #import <MetalPerformanceShaders/MetalPerformanceShaders.h>
 #include <cstring>
+#include <map>
+#include <mutex>
+#include <tuple>
 #include <stdexcept>
 
 namespace {
@@ -611,6 +616,49 @@ void run_elementwise_chain(const float* x0, int64_t batch, int64_t features,
         [cmd commit];
         [cmd waitUntilCompleted];
         // No memcpy: the last step's buffer wraps `out` directly.
+    }
+}
+
+void gemm(const float* A, size_t a_bytes, bool trans_a, const float* B, size_t b_bytes, bool trans_b, float* C,
+          size_t c_bytes, int64_t M, int64_t N, int64_t K, int64_t batch) {
+    require_available();
+    static std::mutex mu;
+    static std::map<std::tuple<bool, bool, int64_t, int64_t, int64_t>, MPSMatrixMultiplication*> kernels;
+    std::lock_guard<std::mutex> lock(mu);
+    @autoreleasepool {
+        MetalState& s = state();
+        // stored shapes (before op): A is (K x M) if transposed, B is (N x K) if transposed
+        const NSUInteger ar = static_cast<NSUInteger>(trans_a ? K : M), ac = static_cast<NSUInteger>(trans_a ? M : K);
+        const NSUInteger br = static_cast<NSUInteger>(trans_b ? N : K), bc = static_cast<NSUInteger>(trans_b ? K : N);
+        const NSUInteger nb = static_cast<NSUInteger>(batch);
+        auto desc = [&](NSUInteger r, NSUInteger c) {
+            return [MPSMatrixDescriptor matrixDescriptorWithRows:r columns:c matrices:nb rowBytes:c * sizeof(float)
+                                                     matrixBytes:r * c * sizeof(float) dataType:MPSDataTypeFloat32];
+        };
+        MPSMatrix* mA = [[MPSMatrix alloc] initWithBuffer:wrap_no_copy(s.device, A, a_bytes) descriptor:desc(ar, ac)];
+        MPSMatrix* mB = [[MPSMatrix alloc] initWithBuffer:wrap_no_copy(s.device, B, b_bytes) descriptor:desc(br, bc)];
+        MPSMatrix* mC = [[MPSMatrix alloc] initWithBuffer:wrap_no_copy(s.device, C, c_bytes)
+                                               descriptor:desc(static_cast<NSUInteger>(M), static_cast<NSUInteger>(N))];
+        auto key = std::make_tuple(trans_a, trans_b, M, N, K);
+        MPSMatrixMultiplication* g = kernels[key];
+        if (!g) {
+            g = [[MPSMatrixMultiplication alloc] initWithDevice:s.device transposeLeft:trans_a transposeRight:trans_b
+                                                     resultRows:static_cast<NSUInteger>(M)
+                                                  resultColumns:static_cast<NSUInteger>(N)
+                                                interiorColumns:static_cast<NSUInteger>(K) alpha:1.0 beta:0.0];
+            kernels[key] = g;
+        }
+        g.batchStart = 0;
+        g.batchSize = nb;
+        auto t0 = std::chrono::steady_clock::now();
+        id<MTLCommandBuffer> cmd = [s.queue commandBuffer];
+        [g encodeToCommandBuffer:cmd leftMatrix:mA rightMatrix:mB resultMatrix:mC];
+        [cmd commit];
+        [cmd waitUntilCompleted];
+        if (cmd.status != MTLCommandBufferStatusCompleted)
+            throw std::runtime_error("kan::metal::gemm: the command buffer did not complete");
+        record_gpu_call(std::chrono::duration<double>(std::chrono::steady_clock::now() - t0).count(),
+                        cmd.GPUEndTime - cmd.GPUStartTime);
     }
 }
 

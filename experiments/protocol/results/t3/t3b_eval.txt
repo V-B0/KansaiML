@@ -1,0 +1,8 @@
+res0 C: 1953 windows, mean loss 5.6612
+res0 test: 632 windows, mean loss 5.6153
+res1 C: 1953 windows, mean loss 5.6963
+res1 test: 632 windows, mean loss 5.6427
+seed 0: baseline core alone 4.1113, mixed 3.8396 | residual core alone 5.6153, mixed 4.0755 | mixed loss -6.14 % (bar: >= +1.00 %)
+seed 1: baseline core alone 4.1282, mixed 3.8514 | residual core alone 5.6427, mixed 4.0852 | mixed loss -6.07 % (bar: >= +1.00 %)
+
+T3b verdict: FAIL (the residual core's mixed test loss must be <= 0.99 x its twin's, for both seeds)

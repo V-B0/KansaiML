@@ -1,0 +1,9 @@
+S: CPU alone 0.337 s/step | GPU alone 0.108 s | both (GPU 28 of 32 windows; rule 24) 0.101 s | 1.062x the GPU alone (ceiling 1.32x)
+   sweep: 22: 0.156, 23: 0.145, 24: 0.137, 25: 0.125, 26: 0.116, 27: 0.108, 28: 0.102, 29: 0.104, 30: 0.106, 31: 0.108
+M: CPU alone 0.299 s/step | GPU alone 0.110 s | both (GPU 13 of 16 windows; rule 12) 0.095 s | 1.157x the GPU alone (ceiling 1.37x)
+   sweep: 10: 0.136, 11: 0.120, 12: 0.101, 13: 0.095, 14: 0.101, 15: 0.108
+correctness (S, GPU 28 windows): largest absolute loss difference over 20 steps 1.19e-06 (bar <= 1e-3)
+
+E1b verdict: PARTIAL (>= 1.15x on both to pass; >= 1.05x on both or >= 1.15x on one for a partial)
+against E1's original grades (1.5x / 1.2x): FAIL
+vm.swapusage: total = 3072.00M  used = 1593.81M  free = 1478.19M  (encrypted)

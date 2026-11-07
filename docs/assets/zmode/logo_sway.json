@@ -1,0 +1,326 @@
+{
+  "angles" : [
+    0
+  ],
+  "canvasTexels" : [
+    80,
+    80
+  ],
+  "clip" : {
+    "fps" : 12,
+    "frameCount" : 24,
+    "loop" : true,
+    "name" : "clip"
+  },
+  "columns" : 16,
+  "format" : "zmode-spritesheet",
+  "frames" : [
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 0,
+      "index" : 0,
+      "rect" : [
+        0,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 1,
+      "index" : 1,
+      "rect" : [
+        252,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 2,
+      "index" : 2,
+      "rect" : [
+        504,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 3,
+      "index" : 3,
+      "rect" : [
+        756,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 4,
+      "index" : 4,
+      "rect" : [
+        1008,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 5,
+      "index" : 5,
+      "rect" : [
+        1260,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 6,
+      "index" : 6,
+      "rect" : [
+        1512,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 7,
+      "index" : 7,
+      "rect" : [
+        1764,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 8,
+      "index" : 8,
+      "rect" : [
+        2016,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 9,
+      "index" : 9,
+      "rect" : [
+        2268,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 10,
+      "index" : 10,
+      "rect" : [
+        2520,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 11,
+      "index" : 11,
+      "rect" : [
+        2772,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 12,
+      "index" : 12,
+      "rect" : [
+        3024,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 13,
+      "index" : 13,
+      "rect" : [
+        3276,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 14,
+      "index" : 14,
+      "rect" : [
+        3528,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 15,
+      "index" : 15,
+      "rect" : [
+        3780,
+        0,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 16,
+      "index" : 16,
+      "rect" : [
+        0,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 17,
+      "index" : 17,
+      "rect" : [
+        252,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 18,
+      "index" : 18,
+      "rect" : [
+        504,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 19,
+      "index" : 19,
+      "rect" : [
+        756,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 20,
+      "index" : 20,
+      "rect" : [
+        1008,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 21,
+      "index" : 21,
+      "rect" : [
+        1260,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 22,
+      "index" : 22,
+      "rect" : [
+        1512,
+        252,
+        252,
+        252
+      ]
+    },
+    {
+      "angle" : 0,
+      "angleDegrees" : 0,
+      "frame" : 23,
+      "index" : 23,
+      "rect" : [
+        1764,
+        252,
+        252,
+        252
+      ]
+    }
+  ],
+  "frameSize" : [
+    252,
+    252
+  ],
+  "image" : "logo_sway.png",
+  "imageSize" : [
+    4032,
+    504
+  ],
+  "order" : "angle-major, then frame; frames wrap after `columns` cells",
+  "paddingTexels" : 2,
+  "pivot" : [
+    126,
+    126
+  ],
+  "renderMode" : "surface",
+  "rowsPerAngle" : 2,
+  "scale" : 3,
+  "version" : 1
+}

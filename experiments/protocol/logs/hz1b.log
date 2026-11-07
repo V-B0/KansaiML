@@ -1,0 +1,8 @@
+core0 test: 632 windows, mean loss 4.1113
+core1 test: 632 windows, mean loss 4.1282
+core2 test: 632 windows, mean loss 4.1041
+core alone on test: 4.1145; reference count memory gain 7.87 % (per core 7.80, 7.87, 7.94)
+PRIMARY m=50: 46.8 MB, gain 6.69 % = 85.1 % of the reference (per core 84.7 %, 85.2 %, 85.3 %)
+secondary m=20: 70.0 MB, gain 8.00 % = 101.6 % of the reference (per core 101.3 %, 101.9 %, 101.6 %)
+
+HZ1b verdict: PASS (primary needs >= 80 % of the reference gain on average and >= 75 % in every core)

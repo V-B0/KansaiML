@@ -1,0 +1,37 @@
+{
+ "verdict": "PASS",
+ "a_machine_independent": true,
+ "b_matches_llama": true,
+ "tensors": 338,
+ "arms_disagreeing": {
+  "kansai_threads3": 0,
+  "harness_arm64_O0": 0,
+  "harness_x86_64_O3": 0
+ },
+ "totals": {
+  "kansai_vs_arm64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "kansai_vs_arm64_t3": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "kansai_vs_x86_64_t8": {
+   "blocks_differing": 0,
+   "blocks": 119216128
+  },
+  "arm64_t8_vs_arm64_t3": {
+   "blocks_differing": 0,
+   "blocks": 119216128
+  },
+  "arm64_t8_vs_x86_64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "arm64_t3_vs_x86_64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  }
+ }
+}

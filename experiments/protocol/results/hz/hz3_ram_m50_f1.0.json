@@ -1,0 +1,32 @@
+{
+ "builder": "ram",
+ "frac": 1.0,
+ "m": 50,
+ "K": 255,
+ "documents": 12749,
+ "tokens": 104437243,
+ "text_bytes": 417748972.0,
+ "file": "/private/tmp/claude-501/-Users-valentino-Desktop-Kansai/60c7cc55-bcea-4ebf-a7f0-5d750c0e621d/scratchpad/p3/hz3_ram_m50_f1.0.hzip",
+ "file_bytes": 46785172,
+ "build_s": 51.26208472251892,
+ "peak_rss_bytes": 2870198272,
+ "temp_bytes": 0,
+ "stats": {
+  "1": {
+   "contexts": 8037,
+   "continuations": 1614360
+  },
+  "2": {
+   "contexts": 232273,
+   "continuations": 14090681
+  },
+  "3": {
+   "contexts": 236333,
+   "continuations": 10822080
+  },
+  "4": {
+   "contexts": 93043,
+   "continuations": 3402888
+  }
+ }
+}

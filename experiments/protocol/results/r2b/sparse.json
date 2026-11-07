@@ -1,0 +1,6 @@
+{
+ "model": "Kimi-K2-Thinking-UD-Q2_K_XL",
+ "pass_c": false,
+ "error": "blk.1.ffn_down_exps.weight: GGUF type Q4_1 has no packed kernel",
+ "seconds": 0.21660971641540527
+}

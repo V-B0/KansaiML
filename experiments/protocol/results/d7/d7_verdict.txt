@@ -1,0 +1,34 @@
+tuned0 C: 1953 windows, mean loss 4.0953
+tuned0 valid: 552 windows, mean loss 4.0462
+tuned0 test: 632 windows, mean loss 4.0075
+tuned1 C: 1953 windows, mean loss 4.2584
+tuned1 valid: 552 windows, mean loss 4.2009
+tuned1 test: 632 windows, mean loss 4.1842
+tuned2 valid: 552 windows, mean loss 4.2173
+tuned3 C: 1953 windows, mean loss 4.2174
+tuned3 valid: 552 windows, mean loss 4.1549
+tuned3 test: 632 windows, mean loss 4.1374
+d5M1 C: 1953 windows, mean loss 3.9904
+d5M1 valid: 552 windows, mean loss 3.9446
+d5M1 test: 632 windows, mean loss 3.9079
+d5M2 C: 1953 windows, mean loss 3.9838
+d5M2 valid: 552 windows, mean loss 3.9359
+d5M2 test: 632 windows, mean loss 3.8980
+d5M3 C: 1953 windows, mean loss 4.0083
+d5M3 valid: 552 windows, mean loss 3.9604
+d5M3 test: 632 windows, mean loss 3.9222
+d5M4 C: 1953 windows, mean loss 3.9748
+d5M4 valid: 552 windows, mean loss 3.9274
+d5M4 test: 632 windows, mean loss 3.8920
+hard-count file: 47031076 bytes; test gain 6.15, 6.87, 7.13, 6.76 | mean 6.73 %; validation 7.31 %; with D5-M's students: mixed 3.7019
+L S=1: m=20, 32405132 bytes; validation gain 3.96 %
+L S=4: m=25, 46995284 bytes; validation gain 4.31 %
+L S=16: m=60, 46948200 bytes; validation gain 3.84 %
+D7-L: S=4, m=25, 46995284 bytes; teacher's loss on B 3.0728; test gain 3.37, 3.96, 4.19, 3.86 | mean 3.85 % (-2.88 points), higher in 0 of 4 -> FAIL; with D5-M's students: mixed 3.8032
+M S=1: m=20, 30838992 bytes; validation gain 2.67 %
+M S=4: m=25, 45081996 bytes; validation gain 3.02 %
+M S=16: m=60, 45959472 bytes; validation gain 2.77 %
+D7-M: S=4, m=25, 45081996 bytes; teacher's loss on B 3.3671; test gain 2.33, 2.83, 3.04, 2.74 | mean 2.73 % (-3.99 points), higher in 0 of 4 -> FAIL; with D5-M's students: mixed 3.8407
+
+D7 verdict: D7-L FAIL, D7-M FAIL (>= +0.50 points and higher in all 4 cores)
+vm.swapusage: total = 1024.00M  used = 120.12M  free = 903.88M  (encrypted)

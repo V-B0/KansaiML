@@ -1,0 +1,7 @@
+wired 2 GB, swap: total = 6144.00M  used = 4606.62M  free = 1537.38M  (encrypted)
+px1 start 2026-11-04 16:47:52
+prompt 0: 21.28 s/token, 60 requests and 8.75 MB on the wire a token, identical to R2: True
+prompt 1: 22.80 s/token, 60 requests and 8.71 MB on the wire a token, identical to R2: True
+prompt 2: 22.30 s/token, 60 requests and 8.74 MB on the wire a token, identical to R2: True
+PX1: 22.13 s/token over 189 tokens, identical to R2 on all prompts: True
+px1 exit 0 2026-11-04 18:02:39

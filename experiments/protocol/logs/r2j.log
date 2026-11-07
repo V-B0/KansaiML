@@ -1,0 +1,16 @@
+swap: total = 6144.00M  used = 4502.62M  free = 1641.38M  (encrypted)
+before start 18:48:55
+r2j_before: warm 11.1s, pinned 0.00 GB, settings slots 8 (lru), threads 4, piece 0 MiB, overlap False, ahead False
+r2j_before, prompt 0: 10.88 s/token, wait 8.35 s, 55365 major faults/token, hit rate 0.357, identical {'r2': True}
+r2j_before, prompt 1: 12.19 s/token, wait 9.12 s, 73173 major faults/token, hit rate 0.297, identical {'r2': True}
+r2j_before, prompt 2: 11.43 s/token, wait 8.45 s, 69591 major faults/token, hit rate 0.349, identical {'r2': True}
+r2j_before: 11.50 s/token over 189 tokens, identical {'r2': True}
+before end 19:30:19
+after start 19:30:19
+r2j_after: warm 11.1s, pinned 0.00 GB, settings slots 12 (lfu), threads 4, piece 0 MiB, overlap True, ahead False
+r2j_after, prompt 0: 13.37 s/token, wait 1.44 s, 186198 major faults/token, hit rate 0.442, identical {'r2': True, 'against': True}
+r2j_after, prompt 1: 14.01 s/token, wait 2.68 s, 164308 major faults/token, hit rate 0.350, identical {'r2': True, 'against': True}
+r2j_after, prompt 2: 13.17 s/token, wait 1.84 s, 163883 major faults/token, hit rate 0.412, identical {'r2': True, 'against': True}
+r2j_after: 13.52 s/token over 189 tokens, identical {'r2': True, 'against': True}
+after end 20:18:03
+r2j end 2026-11-04 20:18:03

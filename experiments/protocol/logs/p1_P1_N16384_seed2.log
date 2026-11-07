@@ -1,0 +1,22 @@
+[P1_N16384_seed2] params 4.03M (core body 0.89M, slot table 2.10M), 1831 steps x 16384 tokens, micro 8
+[P1_N16384_seed2] step     0/1831 loss 9.0168     22735 tok/s
+[P1_N16384_seed2] step   100/1831 loss 6.4947     45718 tok/s
+[P1_N16384_seed2] step   200/1831 loss 5.6770     44442 tok/s
+[P1_N16384_seed2] step   300/1831 loss 5.2487     47680 tok/s
+[P1_N16384_seed2] step   400/1831 loss 4.9638     46434 tok/s
+[P1_N16384_seed2] step   500/1831 loss 4.7260     48043 tok/s
+[P1_N16384_seed2] step   600/1831 loss 4.6188     47286 tok/s
+[P1_N16384_seed2] step   700/1831 loss 4.5810     47873 tok/s
+[P1_N16384_seed2] step   800/1831 loss 4.5955     47770 tok/s
+[P1_N16384_seed2] step   900/1831 loss 4.4595     47766 tok/s
+[P1_N16384_seed2] step  1000/1831 loss 4.5144     47383 tok/s
+[P1_N16384_seed2] step  1100/1831 loss 4.4346     47054 tok/s
+[P1_N16384_seed2] step  1200/1831 loss 4.3200     47680 tok/s
+[P1_N16384_seed2] step  1300/1831 loss 4.4190     47314 tok/s
+[P1_N16384_seed2] step  1400/1831 loss 4.3024     47831 tok/s
+[P1_N16384_seed2] step  1500/1831 loss 4.3363     47531 tok/s
+[P1_N16384_seed2] step  1600/1831 loss 4.1819     47977 tok/s
+[P1_N16384_seed2] step  1700/1831 loss 4.2240     47722 tok/s
+[P1_N16384_seed2] step  1800/1831 loss 4.2454     48108 tok/s
+[P1_N16384_seed2] step  1830/1831 loss 4.1457     47930 tok/s
+[P1_N16384_seed2] DONE val loss 4.1661 (ppl 64.47); fill: 100.0% of slots addressed >=1x, 100.0% >=10x, 115661 accesses/slot; 629s

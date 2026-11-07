@@ -1,0 +1,78 @@
+main start 22:11:07
+1/338 tensors, 6s: kansai_vs_arm64_t8 10322/1215488, kansai_vs_arm64_t3 10322/1215488, kansai_vs_x86_64_t8 0/1215488, arm64_t8_vs_arm64_t3 0/1215488, arm64_t8_vs_x86_64_t8 10322/1215488, arm64_t3_vs_x86_64_t8 10322/1215488
+51/338 tensors, 86s: kansai_vs_arm64_t8 68590/19462144, kansai_vs_arm64_t3 68590/19462144, kansai_vs_x86_64_t8 0/19462144, arm64_t8_vs_arm64_t3 0/19462144, arm64_t8_vs_x86_64_t8 68590/19462144, arm64_t3_vs_x86_64_t8 68590/19462144
+101/338 tensors, 160s: kansai_vs_arm64_t8 142037/36497408, kansai_vs_arm64_t3 142037/36497408, kansai_vs_x86_64_t8 0/36497408, arm64_t8_vs_arm64_t3 0/36497408, arm64_t8_vs_x86_64_t8 142037/36497408, arm64_t3_vs_x86_64_t8 142037/36497408
+151/338 tensors, 236s: kansai_vs_arm64_t8 214888/53561344, kansai_vs_arm64_t3 214888/53561344, kansai_vs_x86_64_t8 0/53561344, arm64_t8_vs_arm64_t3 0/53561344, arm64_t8_vs_x86_64_t8 214888/53561344, arm64_t3_vs_x86_64_t8 214888/53561344
+201/338 tensors, 312s: kansai_vs_arm64_t8 289091/70625280, kansai_vs_arm64_t3 289091/70625280, kansai_vs_x86_64_t8 0/70625280, arm64_t8_vs_arm64_t3 0/70625280, arm64_t8_vs_x86_64_t8 289091/70625280, arm64_t3_vs_x86_64_t8 289091/70625280
+251/338 tensors, 388s: kansai_vs_arm64_t8 359392/87660544, kansai_vs_arm64_t3 359392/87660544, kansai_vs_x86_64_t8 0/87660544, arm64_t8_vs_arm64_t3 0/87660544, arm64_t8_vs_x86_64_t8 359392/87660544, arm64_t3_vs_x86_64_t8 359392/87660544
+301/338 tensors, 468s: kansai_vs_arm64_t8 429443/105478144, kansai_vs_arm64_t3 429443/105478144, kansai_vs_x86_64_t8 0/105478144, arm64_t8_vs_arm64_t3 0/105478144, arm64_t8_vs_x86_64_t8 429443/105478144, arm64_t3_vs_x86_64_t8 429443/105478144
+338/338 tensors, 528s: kansai_vs_arm64_t8 470886/119216128, kansai_vs_arm64_t3 470886/119216128, kansai_vs_x86_64_t8 0/119216128, arm64_t8_vs_arm64_t3 0/119216128, arm64_t8_vs_x86_64_t8 470886/119216128, arm64_t3_vs_x86_64_t8 470886/119216128
+kansai digest 6c1ac59355e4ee42
+threads3 start 22:19:56
+1/338 tensors, 6s: kansai_vs_arm64_t8 10322/1215488
+51/338 tensors, 88s: kansai_vs_arm64_t8 68590/19462144
+101/338 tensors, 166s: kansai_vs_arm64_t8 142037/36497408
+151/338 tensors, 244s: kansai_vs_arm64_t8 214888/53561344
+201/338 tensors, 323s: kansai_vs_arm64_t8 289091/70625280
+251/338 tensors, 400s: kansai_vs_arm64_t8 359392/87660544
+301/338 tensors, 481s: kansai_vs_arm64_t8 429443/105478144
+338/338 tensors, 536s: kansai_vs_arm64_t8 470886/119216128
+kansai digest 6c1ac59355e4ee42
+harness arm64 O0 start 22:28:53
+1/338 tensors, 110s
+51/338 tensors, 253s
+101/338 tensors, 437s
+151/338 tensors, 645s
+201/338 tensors, 816s
+251/338 tensors, 1031s
+301/338 tensors, 1250s
+338/338 tensors, 1395s
+digest 6c1ac59355e4ee42 over 338 tensors in 1395s
+harness x86_64 O3 start 22:52:09
+1/338 tensors, 22s
+51/338 tensors, 52s
+101/338 tensors, 93s
+151/338 tensors, 135s
+201/338 tensors, 170s
+251/338 tensors, 212s
+301/338 tensors, 255s
+338/338 tensors, 285s
+digest 6c1ac59355e4ee42 over 338 tensors in 285s
+{
+ "verdict": "PASS",
+ "a_machine_independent": true,
+ "b_matches_llama": true,
+ "tensors": 338,
+ "arms_disagreeing": {
+  "kansai_threads3": 0,
+  "harness_arm64_O0": 0,
+  "harness_x86_64_O3": 0
+ },
+ "totals": {
+  "kansai_vs_arm64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "kansai_vs_arm64_t3": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "kansai_vs_x86_64_t8": {
+   "blocks_differing": 0,
+   "blocks": 119216128
+  },
+  "arm64_t8_vs_arm64_t3": {
+   "blocks_differing": 0,
+   "blocks": 119216128
+  },
+  "arm64_t8_vs_x86_64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  },
+  "arm64_t3_vs_x86_64_t8": {
+   "blocks_differing": 470886,
+   "blocks": 119216128
+  }
+ }
+}
+q1 end 22:56:54

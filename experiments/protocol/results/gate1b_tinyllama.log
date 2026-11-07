@@ -1,0 +1,20 @@
+[tinyllama] loaded in 1.4s; calibration 2048 tokens; eval sets: shakespeare 3072 tok, technical prose (DEVLOG) 3072 tok
+[tinyllama] baseline perplexity: shakespeare 19.224, technical prose (DEVLOG) 29.351
+[tinyllama] sparsity 0.25: shakespeare x 1.045  technical x 1.029   (achieved mean 0.246, 43s)
+[tinyllama] sparsity 0.40: shakespeare x 1.098  technical x 1.090   (achieved mean 0.399, 64s)
+[tinyllama] sparsity 0.50: shakespeare x 1.221  technical x 1.239   (achieved mean 0.506, 85s)
+[tinyllama] sparsity 0.60: shakespeare x 1.621  technical x 1.880   (achieved mean 0.620, 108s)
+[tinyllama] sparsity 0.70: shakespeare x 4.286  technical x 6.279   (achieved mean 0.745, 129s)
+[tinyllama] sparsity 0.80: shakespeare x23.700  technical x36.470   (achieved mean 0.848, 150s)
+[tinyllama] sparsity 0.90: shakespeare x410.433  technical x401.617   (achieved mean 0.927, 172s)
+[tinyllama] sparsity 0.95: shakespeare x5496.865  technical x8435.045   (achieved mean 0.958, 194s)
+[tinyllama] sparsity 0.99: shakespeare x1089.029  technical x2224.779   (achieved mean 0.993, 215s)
+[tinyllama] only qkv      at 0.50: shakespeare x 1.046  technical x 1.053
+[tinyllama] only o        at 0.50: shakespeare x 1.011  technical x 1.006
+[tinyllama] only gate_up  at 0.50: shakespeare x 1.138  technical x 1.154
+[tinyllama] only down     at 0.50: shakespeare x 1.023  technical x 1.023
+[tinyllama] only qkv      at 0.90: shakespeare x 5.880  technical x10.150
+[tinyllama] only o        at 0.90: shakespeare x 1.241  technical x 1.298
+[tinyllama] only gate_up  at 0.90: shakespeare x372.346  technical x714.263
+[tinyllama] only down     at 0.90: shakespeare x 1.672  technical x 1.671
+[tinyllama] done in 345s -> /Users/valentino/Desktop/Kansai/experiments/protocol/results/gate1b_tinyllama.json

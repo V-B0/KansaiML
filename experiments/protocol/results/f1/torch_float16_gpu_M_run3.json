@@ -1,0 +1,11 @@
+{
+ "fw": "torch",
+ "config": "M",
+ "dtype": "float16",
+ "device": "gpu",
+ "params": 17036288,
+ "seed": 1,
+ "s_per_step": 0.27188142499999995,
+ "first": 9.184548377990723,
+ "last": 5.905998229980469
+}

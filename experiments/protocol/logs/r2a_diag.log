@@ -1,0 +1,7 @@
+prompt 0, int8: mean KL 0.01174, max 0.0479; 17 tokens, 10s
+  position 15: llama.cpp chose ' in' (p 0.5857; it gave Kansai's choice 0.3851950383653386); Kansai chose ' on' (p 0.4887; it gave llama.cpp's choice 0.4881)
+prompt 0, exact: mean KL 0.01161, max 0.0413; 17 tokens, 16s
+prompt 2, int8: mean KL 0.00201, max 0.0258; 50 tokens, 38s
+  position 48: llama.cpp chose ' about' (p 0.4522; it gave Kansai's choice 0.3910344333087799); Kansai chose ' through' (p 0.4608; it gave llama.cpp's choice 0.4227)
+prompt 2, exact: mean KL 0.00219, max 0.0190; 50 tokens, 80s
+  position 48: llama.cpp chose ' about' (p 0.4522; it gave Kansai's choice 0.3910344333087799); Kansai chose ' through' (p 0.4753; it gave llama.cpp's choice 0.4040)

@@ -1,0 +1,22 @@
+[d2_hid8_seed4_b1.0] 1831 steps from /private/tmp/claude-501/-Users-valentino-Desktop-Kansai/60c7cc55-bcea-4ebf-a7f0-5d750c0e621d/scratchpad/p3/d2_hid8.hzip
+[d2_hid8_seed4_b1.0] step     0/1831 loss 9.0145 (hard-label CE 9.0157)     38877 tok/s
+[d2_hid8_seed4_b1.0] step   100/1831 loss 6.0002 (hard-label CE 5.9801)     51673 tok/s
+[d2_hid8_seed4_b1.0] step   200/1831 loss 5.3374 (hard-label CE 5.3089)     60684 tok/s
+[d2_hid8_seed4_b1.0] step   300/1831 loss 5.0022 (hard-label CE 4.9739)     59205 tok/s
+[d2_hid8_seed4_b1.0] step   400/1831 loss 4.7417 (hard-label CE 4.6602)     62259 tok/s
+[d2_hid8_seed4_b1.0] step   500/1831 loss 4.6644 (hard-label CE 4.5839)     62485 tok/s
+[d2_hid8_seed4_b1.0] step   600/1831 loss 4.6151 (hard-label CE 4.5182)     62608 tok/s
+[d2_hid8_seed4_b1.0] step   700/1831 loss 4.3912 (hard-label CE 4.2635)     63964 tok/s
+[d2_hid8_seed4_b1.0] step   800/1831 loss 4.3464 (hard-label CE 4.2430)     62761 tok/s
+[d2_hid8_seed4_b1.0] step   900/1831 loss 4.2146 (hard-label CE 4.0927)     63802 tok/s
+[d2_hid8_seed4_b1.0] step  1000/1831 loss 4.3033 (hard-label CE 4.1540)     64135 tok/s
+[d2_hid8_seed4_b1.0] step  1100/1831 loss 4.1604 (hard-label CE 4.0132)     63747 tok/s
+[d2_hid8_seed4_b1.0] step  1200/1831 loss 4.1593 (hard-label CE 4.0128)     64464 tok/s
+[d2_hid8_seed4_b1.0] step  1300/1831 loss 4.2347 (hard-label CE 4.0675)     63734 tok/s
+[d2_hid8_seed4_b1.0] step  1400/1831 loss 4.1812 (hard-label CE 4.0212)     63523 tok/s
+[d2_hid8_seed4_b1.0] step  1500/1831 loss 4.0993 (hard-label CE 3.9296)     63527 tok/s
+[d2_hid8_seed4_b1.0] step  1600/1831 loss 4.1610 (hard-label CE 3.9923)     63557 tok/s
+[d2_hid8_seed4_b1.0] step  1700/1831 loss 4.0846 (hard-label CE 3.9159)     64074 tok/s
+[d2_hid8_seed4_b1.0] step  1800/1831 loss 4.1285 (hard-label CE 3.9824)     63580 tok/s
+[d2_hid8_seed4_b1.0] step  1830/1831 loss 4.0417 (hard-label CE 3.8664)     63720 tok/s
+[d2_hid8_seed4_b1.0] DONE validation 3.9241, test 3.8859; 473s (19s reading the pack)

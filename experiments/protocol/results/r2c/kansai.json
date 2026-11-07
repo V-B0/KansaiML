@@ -1,0 +1,108 @@
+{
+ "load_seconds": 0.2576899528503418,
+ "parameters": 15702949888,
+ "modes": {
+  "int8": {
+   "results": [
+    {
+     "identical": false,
+     "first_difference": 55,
+     "mean_kl": 0.005692216665120554,
+     "max_kl": 0.02119983240032515,
+     "prompt_seconds": 5.779330253601074,
+     "tokens_per_second": 2.838831186616271,
+     "reference_tokens_per_second": 0.9951981224094624,
+     "footprint_peak": 308947600
+    },
+    {
+     "identical": true,
+     "first_difference": null,
+     "mean_kl": 0.003202321735793139,
+     "max_kl": 0.09535623730797928,
+     "prompt_seconds": 7.564938068389893,
+     "tokens_per_second": 2.2742645188938067,
+     "reference_tokens_per_second": 0.6076398770619202,
+     "footprint_peak": 312847064
+    },
+    {
+     "identical": false,
+     "first_difference": 5,
+     "mean_kl": 0.008543034948928245,
+     "max_kl": 0.0813402795026762,
+     "prompt_seconds": 4.885851144790649,
+     "tokens_per_second": 2.60500595297064,
+     "reference_tokens_per_second": 0.7666867147256248,
+     "footprint_peak": 312847064
+    }
+   ],
+   "identical": 1,
+   "mean_kl": 0.005812524449947312
+  },
+  "exact": {
+   "results": [
+    {
+     "identical": false,
+     "first_difference": 55,
+     "mean_kl": 0.004094192937085738,
+     "max_kl": 0.01881405981382817,
+     "prompt_seconds": 5.61316990852356,
+     "tokens_per_second": 1.6021288090667678,
+     "reference_tokens_per_second": 0.9951981224094624,
+     "footprint_peak": 312847064
+    },
+    {
+     "identical": true,
+     "first_difference": null,
+     "mean_kl": 0.001121607971922235,
+     "max_kl": 0.04965055797540255,
+     "prompt_seconds": 11.48393201828003,
+     "tokens_per_second": 1.5620607044859518,
+     "reference_tokens_per_second": 0.6076398770619202,
+     "footprint_peak": 312847064
+    },
+    {
+     "identical": false,
+     "first_difference": 19,
+     "mean_kl": 0.006618501097936792,
+     "max_kl": 0.058045353319476925,
+     "prompt_seconds": 6.766040086746216,
+     "tokens_per_second": 1.4524531843272959,
+     "reference_tokens_per_second": 0.7666867147256248,
+     "footprint_peak": 312847064
+    }
+   ],
+   "identical": 1,
+   "mean_kl": 0.003944767335648255
+  }
+ },
+ "peak_footprint": 312847064,
+ "experts_touched": [
+  0,
+  64,
+  64,
+  64,
+  64,
+  64,
+  63,
+  64,
+  64,
+  64,
+  64,
+  64,
+  63,
+  63,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64,
+  64
+ ]
+}

@@ -1,0 +1,130 @@
+{
+ "test": "CR1",
+ "start_hash": "5da35913c93c7d84e47a5f014d3b61d42d14c1f4232f821e5d22f56fef009c72",
+ "claims_sha256": "1d4475eb3db267c1ab2e14e403224894383695d5e7a7fd51b69f363df1de9a98",
+ "workers": [
+  {
+   "worker": 0,
+   "machine": {
+    "cpu": "Apple M4 Pro",
+    "macos": "15.6",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "core_sha256": "95ec03583f244ef50d0d3789276de3ed7483310507ff3715475790cbd28d680c",
+    "sme": true
+   },
+   "checked": [
+    9,
+    13,
+    14,
+    15
+   ],
+   "accepted": true,
+   "problems": [],
+   "loss_first": 8.787004470825195,
+   "loss_last": 7.284501552581787
+  },
+  {
+   "worker": 1,
+   "machine": {
+    "cpu": "Apple M4 Pro",
+    "macos": "15.6",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "core_sha256": "95ec03583f244ef50d0d3789276de3ed7483310507ff3715475790cbd28d680c",
+    "sme": true
+   },
+   "checked": [
+    7,
+    12,
+    14,
+    15
+   ],
+   "accepted": true,
+   "problems": [],
+   "loss_first": 8.806921005249023,
+   "loss_last": 7.286229133605957
+  },
+  {
+   "worker": 2,
+   "machine": {
+    "cpu": "Apple M4 Pro",
+    "macos": "15.6",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "core_sha256": "95ec03583f244ef50d0d3789276de3ed7483310507ff3715475790cbd28d680c",
+    "sme": true
+   },
+   "checked": [
+    4,
+    5,
+    9,
+    16
+   ],
+   "accepted": true,
+   "problems": [],
+   "loss_first": 8.75261116027832,
+   "loss_last": 7.254990100860596
+  },
+  {
+   "worker": 3,
+   "machine": {
+    "cpu": "Apple M4 Pro",
+    "macos": "15.6",
+    "python": "3.9.6",
+    "numpy": "2.0.2",
+    "core_sha256": "95ec03583f244ef50d0d3789276de3ed7483310507ff3715475790cbd28d680c",
+    "sme": true
+   },
+   "checked": [
+    1,
+    3,
+    4,
+    14
+   ],
+   "accepted": false,
+   "problems": [
+    {
+     "step": 1,
+     "problem": "replay differs",
+     "claimed": "5e657eb16b5caa0826f6efe6eb569ec46829c78ed743f972254fea11ca9fb4ac",
+     "replayed": "ee443659729343239ac0e952a35288244edf082e187b943cbb19b7d3e8968d73"
+    },
+    {
+     "step": 3,
+     "problem": "replay differs",
+     "claimed": "e26eef91422331ba977f433f73b7efda4ab9c928bc8a5ceb24712fd3b6c7dd3a",
+     "replayed": "ad236488e52dee1d40140d0f173db6d844ea604f3b2fb9752103cd037ce34386"
+    },
+    {
+     "step": 4,
+     "problem": "replay differs",
+     "claimed": "4f3e4f4ba551b01298f9487129e48a58cd370eeefb47a706b8f222772a9bbb03",
+     "replayed": "5aeff465054725d99ca14c62ad05e001a2835334f9a7bac8d66e03eba8c74602"
+    },
+    {
+     "step": 14,
+     "problem": "replay differs",
+     "claimed": "0e1d49e1aa3f3dca1adacd20f33136a68c42ee9db90d56374fd06c78ef15ce8d",
+     "replayed": "04a19d1e4b424eea8ec7af447ccec44ca1acd9bcbe1b842cf0168a21f73728cc"
+    }
+   ],
+   "loss_first": 8.763042449951172,
+   "loss_last": 7.279125213623047
+  }
+ ],
+ "accepted": [
+  0,
+  1,
+  2
+ ],
+ "combined_on": {
+  "cpu": "Apple M4 Pro",
+  "macos": "15.6",
+  "python": "3.9.6",
+  "numpy": "2.0.2",
+  "core_sha256": "95ec03583f244ef50d0d3789276de3ed7483310507ff3715475790cbd28d680c",
+  "sme": true
+ },
+ "outcome_hash": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f"
+}

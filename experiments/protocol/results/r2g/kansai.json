@@ -1,0 +1,128 @@
+{
+ "load_seconds": 0.36049413681030273,
+ "parameters": 29937106944,
+ "modes": {
+  "int8": {
+   "results": [
+    {
+     "identical": false,
+     "first_difference": 13,
+     "mean_kl": 0.0034103221052640656,
+     "max_kl": 0.02135717095166611,
+     "prompt_seconds": 8.86362338066101,
+     "tokens_per_second": 0.9705077161583031,
+     "reference_tokens_per_second": 0.8567731748174443,
+     "footprint_peak": 247964672
+    },
+    {
+     "identical": false,
+     "first_difference": 54,
+     "mean_kl": 0.004139397185879925,
+     "max_kl": 0.11912628911414845,
+     "prompt_seconds": 11.771486282348633,
+     "tokens_per_second": 2.7209045275277077,
+     "reference_tokens_per_second": 1.815820735367677,
+     "footprint_peak": 247964672
+    },
+    {
+     "identical": false,
+     "first_difference": 21,
+     "mean_kl": 0.008229853046417488,
+     "max_kl": 0.16104655553817865,
+     "prompt_seconds": 4.277320146560669,
+     "tokens_per_second": 3.734411729054347,
+     "reference_tokens_per_second": 1.8468405867227862,
+     "footprint_peak": 247964672
+    }
+   ],
+   "identical": 0,
+   "mean_kl": 0.005259857445853826
+  },
+  "exact": {
+   "results": [
+    {
+     "identical": false,
+     "first_difference": 13,
+     "mean_kl": 0.0022419874437287365,
+     "max_kl": 0.008554655840354117,
+     "prompt_seconds": 12.302557945251465,
+     "tokens_per_second": 0.6184958292885551,
+     "reference_tokens_per_second": 0.8567731748174443,
+     "footprint_peak": 250258528
+    },
+    {
+     "identical": false,
+     "first_difference": 54,
+     "mean_kl": 0.0017080662843440304,
+     "max_kl": 0.018228229090310938,
+     "prompt_seconds": 20.806915044784546,
+     "tokens_per_second": 0.6869520329333102,
+     "reference_tokens_per_second": 1.815820735367677,
+     "footprint_peak": 250258528
+    },
+    {
+     "identical": false,
+     "first_difference": 50,
+     "mean_kl": 0.003851698045494691,
+     "max_kl": 0.028979617371692572,
+     "prompt_seconds": 17.14703392982483,
+     "tokens_per_second": 0.6493970022211325,
+     "reference_tokens_per_second": 1.8468405867227862,
+     "footprint_peak": 250258528
+    }
+   ],
+   "identical": 0,
+   "mean_kl": 0.002600583924522486
+  }
+ },
+ "peak_footprint": 250258528,
+ "experts_touched": [
+  0,
+  64,
+  64,
+  64,
+  62,
+  59,
+  62,
+  53,
+  61,
+  62,
+  59,
+  61,
+  64,
+  64,
+  64,
+  61,
+  60,
+  61,
+  58,
+  61,
+  61,
+  54,
+  60,
+  60,
+  61,
+  62,
+  62,
+  60,
+  61,
+  62,
+  59,
+  58,
+  58,
+  60,
+  58,
+  58,
+  61,
+  56,
+  59,
+  61,
+  60,
+  61,
+  62,
+  61,
+  58,
+  60,
+  60
+ ]
+}

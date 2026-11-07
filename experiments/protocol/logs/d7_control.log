@@ -1,0 +1,41 @@
+  0.0 %    217922 tok/s
+  3.2 %    237803 tok/s
+  6.3 %    237023 tok/s
+  9.4 %    227664 tok/s
+ 12.6 %    228257 tok/s
+ 15.7 %    225108 tok/s
+ 18.8 %    225862 tok/s
+ 22.0 %    225034 tok/s
+ 25.1 %    223395 tok/s
+ 28.3 %    223936 tok/s
+ 31.4 %    224463 tok/s
+ 34.5 %    225010 tok/s
+ 37.7 %    223098 tok/s
+ 40.8 %    223409 tok/s
+ 43.9 %    223796 tok/s
+ 47.1 %    224196 tok/s
+ 50.2 %    223011 tok/s
+ 53.4 %    223281 tok/s
+ 56.5 %    223597 tok/s
+ 59.6 %    223915 tok/s
+ 62.8 %    223413 tok/s
+ 65.9 %    223187 tok/s
+ 69.0 %    223407 tok/s
+ 72.2 %    223683 tok/s
+ 75.3 %    223577 tok/s
+ 78.5 %    221211 tok/s
+ 81.6 %    221043 tok/s
+ 84.7 %    221267 tok/s
+ 87.9 %    221169 tok/s
+ 91.0 %    220838 tok/s
+ 94.1 %    221023 tok/s
+ 97.3 %    220861 tok/s
+order 1: 8061 contexts, 1614617 rows; contexts whose occurrences differ from the stored total: 0
+order 2: 439112 contexts, 16805188 rows; contexts whose occurrences differ from the stored total: 0
+order 3: 649105 contexts, 16513737 rows; contexts whose occurrences differ from the stored total: 0
+order 4: 344117 contexts, 6667246 rows; contexts whose occurrences differ from the stored total: 0
+control, order 1: largest difference from the table's counts 0.0
+control, order 2: largest difference from the table's counts 0.0
+control, order 3: largest difference from the table's counts 0.0
+control, order 4: largest difference from the table's counts 0.0
+CONTROL OK: the pipeline reproduces the hard counts exactly

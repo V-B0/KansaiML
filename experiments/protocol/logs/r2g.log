@@ -1,0 +1,26 @@
+vm.swapusage: total = 7168.00M  used = 5630.38M  free = 1537.62M  (encrypted)
+reference: 8 + 64 tokens, 0.86 tok/s: " is known for its unique blend of ancient traditions and modern technology. It is a city that is constantly evolving, yet it retains its cultural heritage. The city is also known for its efficient transportation system, which includes the world's busiest railway station. The city is also known for its high-tech gadgets and fashion trends. The"
+reference: 13 + 64 tokens, 1.82 tok/s: '    if n <= \\\\\n    0:\n        return 0\n    elif n == 1:\n        return 1\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n\ndef main():\n    n = int(input("Enter a non-negative integer: "))\n    print(f"The'
+reference: 11 + 64 tokens, 1.85 tok/s: ' the atmospheric pressure is lower. The boiling point of\\\\(T_{b}\\)\\\\) of water is related to the atmospheric pressure\\\\(P\\). The following data are obtained from an experiment: \\\\\\\\(P\\) (in atm) and \\\\\\\\(T_{b}\\) (in K). \\'
+vm.swapusage: total = 8192.00M  used = 7225.94M  free = 966.06M  (encrypted)
+loaded 29.94 B parameters in 0.36s; footprint 0.11 GiB
+int8, prompt 0: differs at 13; KL from llama.cpp 0.00341 (max 0.0214); 0.97 tok/s (reference 0.8567731748174443); peak footprint 0.23 GiB
+int8, prompt 1: differs at 54; KL from llama.cpp 0.00414 (max 0.1191); 2.72 tok/s (reference 1.815820735367677); peak footprint 0.23 GiB
+int8, prompt 2: differs at 21; KL from llama.cpp 0.00823 (max 0.1610); 3.73 tok/s (reference 1.8468405867227862); peak footprint 0.23 GiB
+exact, prompt 0: differs at 13; KL from llama.cpp 0.00224 (max 0.0086); 0.62 tok/s (reference 0.8567731748174443); peak footprint 0.23 GiB
+exact, prompt 1: differs at 54; KL from llama.cpp 0.00171 (max 0.0182); 0.69 tok/s (reference 1.815820735367677); peak footprint 0.23 GiB
+exact, prompt 2: differs at 50; KL from llama.cpp 0.00385 (max 0.0290); 0.65 tok/s (reference 1.8468405867227862); peak footprint 0.23 GiB
+experts touched per layer: mean 60.4 of 64; peak footprint 0.25 GB
+vm.swapusage: total = 8192.00M  used = 6826.19M  free = 1365.81M  (encrypted)
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2c_exact.py", line 83, in <module>
+    lg = k2_forward(W, seq, c, progress=lambda L: print(f"prompt {pi}: layer {L + 1}/{c['L']}, {time.time() - t0:.0f}s", flush=True))
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../tests/_k2_fixture.py", line 195, in k2_forward
+    q = mm(cur, b + "attn_q.weight") if lite else mm(rms(mm(cur, b + "attn_q_a.weight"), W[b + "attn_q_a_norm.weight"], eps), b + "attn_q_b.weight")
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../tests/_k2_fixture.py", line 159, in <lambda>
+    mm = lambda x, name, i=None: act(x, name) @ (W[name] if i is None else W[name][i]).T
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2c_exact.py", line 44, in __getitem__
+    return decode(t, t.offset, *t.shape)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2c_exact.py", line 17, in decode
+    return ref_dequant("gguf_" + t.type_name.lower(), raw).reshape(rows, cols)
+ValueError: cannot reshape array of size 1006632960 into shape (5120,768)

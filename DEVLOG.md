@@ -2710,6 +2710,2059 @@ capstone's own docstring commits to: a real, if modest, capacity
 increase produces a real, if modest, quality increase, and nothing
 more should be claimed than that.
 
+## More floats, and weights that stay compressed
+
+The goal of this stretch: run a language model with billions of
+parameters on this machine (an M4 Pro, 24 GB), which float32 alone rules
+out -- TinyLlama's 1.1B parameters are 4.4 GB, a 7B model 28 GB. Two
+pieces of groundwork, then a model runtime on top.
+
+**Ten dtypes, one compute type.** `DType` grew from `float32` to
+`float32`, `float16`, `bfloat16`, `float64`, `float8_e4m3`,
+`float8_e5m2`, `int8`, `uint8`, `int32`, `int64`. The design decision
+that kept this tractable: float32 stays the *only* compute and autograd
+dtype. Everything else is a storage format. Every compute op promotes a
+low-precision operand with `to(float32)` (itself differentiable), runs
+the existing float32 kernel and casts back when the inputs were all
+low-precision; float64 and integer arithmetic raise a clear error rather
+than silently computing in float32; data-movement ops (`reshape`,
+`transpose`, `slice`, `cat`, `index_select`, ...) are byte-generic and
+never convert. `data_ptr()` throws on non-float32 tensors, so a kernel
+can't be handed the wrong width by accident. `tests/test_dtypes.py`
+checks decoding exhaustively -- all 65,536 float16 and bfloat16
+bit patterns and all 256 of each fp8 format decode to the right value
+(against a reference that shares no code with the converters) -- and
+encoding against a brute-force nearest-representable search over
+~20-85k samples per format (random values plus ties, boundaries, subnormals),
+including ties-to-even, subnormals, saturation (fp8 saturates, float16
+and bfloat16 overflow to infinity like IEEE) and NaN. One test bug worth
+recording: the first encode reference wrongly saturated float16
+overflow; the converter was right and the reference was wrong.
+
+**Packed weights.** `PackedWeight` stores a weight matrix as 16-bit
+(`f16`/`bf16`), 8-bit (`q8`) or 4-bit (`q4` uniform, `q4nl` NormalFloat)
+codes with one float16 scale per group of 32-256 weights (4.25 bits per
+weight at group 64). The point is that it is *used* compressed:
+`packed_matmul` never builds a float32 copy of the matrix. Decoding one
+token reads every weight once, so it is memory-bandwidth-bound and
+reading 4.25 instead of 32 bits per weight raises the ceiling by up to
+7x. The 4-bit layout (32 weights in 16 bytes, low nibbles then high
+nibbles) lets NEON unpack a block with two vector ops, and the 16-entry
+codebook is applied with a table lookup (`vqtbl1q_s8`); NormalFloat only
+swaps the table, so it is the same speed as uniform 4-bit and measurably
+lower error on bell-shaped weights (the table is the quantiles of a
+normal distribution, derived and cross-checked in the tests rather than
+copied). A scale search per group tries a few shrunken scales and keeps
+the one with the lowest squared error. For prefill (more than one row of
+activations) tiles of the matrix are dequantized in parallel and handed to
+Accelerate's `sgemm`; `packed_gemm_t` computes the gradient with respect
+to the activations, so adapters over a quantized base (QLoRA) are
+possible even though they aren't built yet. `tests/test_packed.py`
+checks every format against float64 references: error bounds that follow
+from the format (one step for the uniform 4-bit grid -- the first
+version of that test had the wrong bound, because the signed grid
+reaches -8 but only +7), exact round trips of weights built from codes,
+all the shape/group/dtype rejections, gradients through the frozen
+weight.
+
+**Memory-mapped checkpoints.** `MappedFile` maps a file and hands out
+tensors that alias the mapping (zero copy; the mapping lives as long as
+any tensor does), and `Storage` learned to wrap external memory.
+Quantizing straight out of a bfloat16 mapping means the process never
+holds a float32 copy of anything: peak memory while loading a
+checkpoint equals the compressed model, measured with the OS's own
+`phys_footprint` rather than max-RSS (which counts clean file pages and
+looks 5x worse than reality). A bug caught by a test: `from_tensors`
+accepted a 10-byte buffer because `Storage::nbytes()` reports the page-
+rounded allocation; it now validates against the tensor's logical size.
+
+## A Llama-family runtime, and what it was checked against
+
+On top of that: `python/kansai/llm/`. New differentiable ops --
+`silu`, `swiglu` (fused), `rms_norm`, `rope` (rotate-half layout, with a
+position offset for decoding), `causal_softmax`, `slice_assign_` (KV-cache
+writes) and `token_nll` -- each with a forward checked against the
+definition and a backward against central differences, plus the
+properties that make them what they are (RMSNorm is invariant to input
+scale, RoPE preserves norms, is the identity at position 0, is inverted
+by negating sin, and makes q.k depend only on the relative position; a
+decode step with a position offset equals that row of the full-sequence
+rotation). The model fuses q/k/v into one matrix and gate/up into one
+(quantization is per row, so a fused matrix is bit-identical to its
+parts), does grouped-query attention by folding each KV group's query
+heads into the sequence axis (one batched matmul scores a whole group;
+the cache is never replicated), computes logits only for the last
+position, and supports Qwen2's qkv biases, tied embeddings, Qwen3's
+per-head q/k norms, and Llama-3 rope scaling.
+
+*Verification.* `tests/test_llm_model.py` writes a random bfloat16
+checkpoint in real safetensors format, loads it through the whole
+pipeline and compares full-sequence logits against an independent
+float64 numpy implementation (its own softmax, RoPE, per-head attention
+loop) for three architectures: separate head with GQA, Qwen2-style
+(biases, tied head, head_dim != hidden/heads), Qwen3-style (q/k norm,
+one KV head, rope scaling). The bfloat16 path agrees to ~5e-7 relative;
+for the quantized formats the reference is run on the *dequantized*
+weights -- the exact function the compressed model should compute --
+and agrees to the same ~5e-7, which is what proves the packed kernels
+and the fusion are wired right (comparing against the unquantized model
+only shows the quantization error, ~1-3% for q8 and 14-30% on these tiny
+random models for 4 bits). Incremental decoding through the KV cache,
+prefill in uneven chunks, and batching all match the one-shot reference.
+Then the real thing, against Hugging Face `transformers` in float32:
+
+- TinyLlama-1.1B-Chat: tokenizer ids identical; bfloat16 logits agree to
+  2e-6 relative (2.5e-6 decoding token by token); greedy generations of
+  three chat prompts match token for token in `bf16` and `q8`; chat
+  template text and ids identical.
+- Qwen2.5-1.5B-Instruct (byte-level BPE, qkv biases, tied head): same
+  checks, bfloat16 logits within 9e-6 (1.2e-5 token by token); greedy
+  generations match in `bf16` and `q8`. The first comparison *looked*
+  like a divergence after 5 tokens in both -- it turned out to be the
+  reference: Qwen's `generation_config.json` carries a repetition
+  penalty of 1.05 that Hugging Face's `generate` applies even with
+  `do_sample=False`. Kansai's logits at the diverging position matched
+  Hugging Face's to 2e-4; with the penalty disabled in the reference the
+  texts are identical.
+
+The tokenizer reads `tokenizer.json` directly (no `tokenizers`,
+`sentencepiece` or `regex`): rank-ordered BPE with a heap and linked
+list, byte-level and SentencePiece-style (`▁`, byte fallback) variants,
+added/special tokens, and the pre-tokenizer regexes -- which use `\p{L}`
+and `\p{N}`, unsupported by Python's `re`, so they are translated to
+explicit Unicode ranges built from `unicodedata` (a character class
+containing a property escape becomes an alternation or a lookahead).
+`tests/test_tokenizer.py` pins merge priority, round trips of arbitrary
+text, special tokens, byte fallback and streaming detokenization across
+split multi-byte characters on hand-built vocabularies.
+
+## Making decode fast
+
+Decoding speed on TinyLlama `q4nl`, measured at each step (tokens/s,
+~300 tokens of context unless noted), because several guesses were
+wrong:
+
+| Step | tok/s |
+|---|---|
+| First working version | 44 |
+| `softmax(scores + mask)` replaced by a fused causal softmax | prefill 4.7x faster (116 -> 546 tok/s); the generic softmax and broadcast-add had been 80% of prefill |
+| int8-activation `sdot` kernels | 58 |
+| Spinning thread pool instead of `dispatch_apply` | 106 |
+| Fused decode attention (qkv -> context in one kernel) | 146 |
+| Attention inner loops (4 keys at a time, register-held V accumulators) | at 1k context: 100 -> 131 |
+
+*The 4-bit kernel was compute-bound, not bandwidth-bound.* Profiling the
+first version: every projection ran at ~90 G weights/s regardless of
+size, because converting 4-bit codes to float32 and multiplying costs
+~30 instructions per 32 weights. Quantizing the activation vector to
+int8 per block of 32 turns the inner loop into table-lookup + two `sdot`
+(16 multiply-adds each) + one convert: ~2x faster in isolation, with the
+rounding of x as the only added error. `tests/test_int8_kernels.py`
+checks it two ways: the kernel equals a float64 product with a numpy
+re-implementation of the activation rounding (so every integer lane,
+block scale and group scale is placed correctly, across formats, group
+sizes and row counts that exercise the 4-row blocking and its tail), and
+differs from the exact float32 kernel by no more than the provable bound
+sum|w|*scale/2. The flag is on for single-vector products only; prefill
+keeps float32 activations.
+
+*Then dispatch overhead became the wall.* A 2048x2048 projection took 69 us
+through `dispatch_apply` and a decoded token runs ~90 projections. A persistent pool whose workers spin
+for 150 us after a job before sleeping (re-entrancy- and
+multi-caller-safe: nested or concurrent calls just run inline) took that
+projection to 19 us and the whole decode from 58 to 106 tok/s.
+Spin time mattered in the other direction too: at 1 ms of spinning,
+prefill got slower because the idle workers competed with Accelerate's
+own threads for the cores; 150 us fixed it. The pool also sustains
+~250-350 G weights/s on mid-size matrices (up to ~190 GB/s, cache-
+resident) and ~150 GB/s on matrices larger than the cache, close to what
+this CPU can pull from memory.
+
+*Fused attention for short chunks.* `decode_attention` goes from the
+fused projection's output to the attention context in two parallel
+regions (norm+rotate q and k, write the cache; then softmax(qK^T)V per
+head), replacing ~20 small ops per layer. It is used for chunks of up to 8
+tokens; longer prefill chunks keep batched matmuls, where Accelerate's
+matrix units beat any loop written here. It is checked against a
+from-scratch Python loop and the cache contents are verified to be
+exactly the new rows with older rows untouched.
+
+## What quantization costs
+
+Perplexity over the first 30,000 characters of tinyshakespeare
+(512-token windows; 9,861 / 8,159 scored tokens). An unusual corpus for
+these models, so read it as a *relative* measure:
+
+| | TinyLlama-1.1B | Qwen2.5-1.5B |
+|---|---|---|
+| bfloat16 | 21.896 | 30.539 |
+| `q8` (8.25 bits/weight) | 21.908 | 30.553 |
+| `q4nl` g64 (4.25 bits) | 22.671 (+3.5%) | 33.348 (+9.2%) |
+| `q4` g64 (uniform) | 23.786 (+8.6%) | 35.958 (+17.7%) |
+| `q4nl` g32 | 22.381 | 33.635 |
+| `q4nl` g128 | 23.115 | 34.111 |
+| `q4nl`, first+last 2 layers `q8` | 22.433 | 32.632 |
+| `q4nl`, first+last 3 layers `q8` | 22.223 | 32.346 |
+
+8-bit is lossless for practical purposes; NormalFloat 4-bit beats uniform
+4-bit by a clear margin on real weights (5-21% lower relative weight
+error per matrix, most on heavy-tailed ones -- kurtosis over 100 in some
+attention matrices -- and 3.5% vs 8.6% perplexity loss on TinyLlama), and
+per byte of extra precision the layers nearest the embedding and head
+recover the most. Qwen2.5-1.5B is much
+more sensitive than TinyLlama. Which tensor types matter: an experiment
+quantizing each of qkv/o/gate_up/down at 8 bits while the rest stayed at 4
+showed no single culprit (ppl 32.1-32.9 vs 33.35 all-4-bit), so error is
+spread evenly; the cheap fix that works is `edge_layers`. On Qwen the
+smaller group (g32) was not better than g64 at model level even though
+the per-matrix weight error is lower -- noise at this scale, not a
+quantizer defect (per-layer errors were checked and all go the expected
+way). Round-to-nearest 4-bit is the floor here; calibration-based methods
+(GPTQ/AWQ-style) would do better and are not implemented.
+
+Memory (dirty footprint after a 500-token prompt, KV cache included):
+TinyLlama `q4nl` 670 MiB, `q8` 1.1 GiB; Qwen2.5-1.5B `q4nl` 936 MiB, `q8`
+1.5 GiB. A saved compressed Qwen2.5-1.5B (1.4 GB file) maps in 5 ms and
+generates at a footprint of 127 MiB, because the weights are clean file
+pages; the logits are bit-identical to quantizing the original checkpoint
+fresh.
+
+*Honest limits.* Only 1.1B and 1.5B models were run for real; larger
+Llama-family models use the same code but are untested here. Supported
+architectures are Llama/Mistral/Qwen2/Qwen3-shaped SwiGLU decoders
+(no Gemma, Phi, MoE, sliding-window attention); `rope_scaling` types other
+than default/linear/llama3 raise. The KV cache is float32. Generation is
+single-stream. Sampling happens in C++, but the layer loop is Python, so
+roughly 1-2 ms/token is interpreter and allocation overhead. No Metal
+path for the packed kernels. The int8 activation rounding is on by
+default for decode; `core.set_packed_int8_activations(False)` restores the
+exact float32-activation kernels.
+
+## GGUF, K-quants and speculative decoding
+
+The next target after compressing models Kansai quantizes itself: run the
+models already sitting in `~/.ollama` (Qwen2.5-Coder 7B/14B/32B in Q4_K_M,
+Q5_K_M, Q3_K_M), without converting or re-downloading anything, and see
+whether speculative decoding makes the big ones faster.
+
+**GGUF reader.** A GGUF is a header of typed metadata (architecture
+hyper-parameters, the tokenizer's vocabulary and merges, the chat template),
+a tensor table and aligned data. `GGUFFile` memory-maps it and parses only
+the header (0.16 s for a 20 GB file). One cheap, strong check of the format
+knowledge: the byte size of every tensor, computed from the block sizes
+(Q4_K 144, Q5_K 176, Q6_K 210, Q3_K 110 bytes per 256 weights), sums to the
+file size exactly, for all four files. GGUF lists dimensions innermost-first;
+shapes are reversed to row-major on read.
+
+**K-quants as native packed formats.** `Q3K`/`Q4K`/`Q5K`/`Q6K` joined
+`QFormat`, read in their own block layout (scales and minimums packed inside
+the block, 6-bit scale unpacking, the split high bits of Q3/Q5/Q6).
+`kquant_dequant_row` is the definition; `tests/test_kquant.py` checks it
+against a numpy reference written per element (a different formulation than
+the C++), then checks the dot-product kernels against the exact product.
+The dot kernels quantize the activation to int8 in blocks of 256 with
+sixteen per-16 sums (these carry the minimum terms of Q4_K/Q5_K) and
+accumulate with SDOT. Verification against the outside world: Kansai vs
+llama.cpp through the running Ollama server (`/api/generate` with
+`logprobs`) on the 14B `Q5_K_M`: same top token at 40/40 positions,
+log-probabilities of the 200 listed candidates within 0.0009 on average
+(max 0.0074). Q3_K had no counterpart loaded in Ollama (memory: see below),
+so it was cross-checked differently: the Q3_K_M and Q4_K_M files are the same
+model, so their dequantized `Q3_K` vs `Q4_K` tensors must be close and are
+(cosine 0.986, relative difference 0.17 ≈ Q3's own error; a layout bug would
+give ~0), as are `Q5_K` vs `Q6_K` (cosine 0.9992).
+
+*Composite weights.* A layer's q/k/v are often Q4_K, Q4_K, Q6_K: different
+formats, so no single fused matrix. `PackedWeight.concat` stacks matrices of
+any formats row-wise; each part's kernel writes its slice of one output.
+Quantized embeddings (`gather_rows`) never expand the table.
+
+*Llama-architecture files.* llama.cpp stores Llama/Mistral q/k weights with
+rows permuted for interleaved-pair RoPE; this runtime uses rotate-half. The
+inverse permutation is derived from the two RoPE definitions (new[2i] =
+old[i], new[2i+1] = old[i + hd/2]) and applied with `take_rows` on packed
+rows. Tested with synthetic llama-style files (including a tied quantized head
+and `rope_freqs.weight` frequency factors); not yet with a real llama-
+architecture file, because none is on disk — stated, not assumed.
+
+`tests/test_gguf.py` writes real GGUF files from scratch (typed metadata,
+tensor table, 32-byte alignment) with mixed K-quants of random valid blocks
+and checks the whole path against the float64 numpy model on the
+element-wise-dequantized weights: Qwen2-style (biases, quantized embedding)
+and Llama-style, plus the embedded tokenizer, truncated/garbage files, and
+Ollama manifest resolution.
+
+**Batch-invariant kernels.** The first real-model speculative runs came back
+`identical=False`: the greedy output of speculative decoding differed from
+plain decoding. Not a logic bug (the unit tests, on random models, were
+exact) but floating point: the single-row and multi-row kernels summed the
+same numbers in different float orders, ~1e-7 apart, and a real model's
+logits have near-ties that such a difference flips. The fix is structural:
+every K-quant kernel now computes each 256-block's total in exact integer
+arithmetic and then runs one fixed float sequence (an fma per block, in
+block order) — single-row SDOT, multi-row SDOT, and the SMMLA kernel all do
+the identical float operations, so a row's result is *bit-identical* alone
+or in a group of 2–8. `test_kquant.py` asserts byte equality across the
+three kernels. After that, every real speculative run is identical to plain
+decoding.
+
+**Multi-row kernels.** Verifying k guesses means multiplying k+1 activation
+rows against each weight at once. SDOT kernels were generalized to S rows
+(decode a weight block once, dot it with each row); then SMMLA (I8MM:
+2 weight rows × 2 activation rows × 8 deep per instruction, selected at
+run time with a `target("i8mm")` function attribute so the binary still runs
+on M1) for Q4_K and Q6_K, with the minimum terms of Q4_K also done as SMMLA
+by splitting the 32-sums into `64*hi + lo` int8 halves. Measured, 7B `Q4_K_M`,
+one `ffn_gate` matmul (µs, ratio to one row): S=1 190, S=2 226 (1.2×), S=4 324
+(1.7×), S=8 530 (2.8×). Honest assessment: instruction count, not bandwidth,
+still limits multi-row work (by my count each (row, activation) pair costs
+~40 vector instructions per block where memory bandwidth would allow ~30 at
+S=4; removing the minimum term alone took 19% off the Q4_K kernel, which is
+how the SMMLA minimum trick came about), so a whole-model pass over 4 tokens
+costs about 2.1–2.6× of one (7B, measured repeatedly; the spread is real
+noise — the machine was sharing memory with a local LLM server and was swapping). The Kansai-format `q8`/`q4`/
+`q4nl` weights got an S ≤ 16 int8 kernel as well; before that, decoding even
+2–3 tokens (a draft's catch-up, a short chat turn) dequantized the entire
+matrix into float32 tiles.
+
+**A thread-pool race, found by the speculative tests.** The first
+`test_speculative.py` runs on the new kernels segfaulted about one run in
+three, inside `lm_head.matmul`. The cause was in the spinning pool added
+earlier for decode speed: a worker that woke late for job g read the job's
+function/context/size *before* checking the job generation, so if the main
+thread had already posted job g+1 it could pick up g+1's parameters with g's
+chunk index and run a chunk that main also ran. Fix: the generation, chunk
+count and next index live in one 64-bit word and a worker reads the job
+parameters only after successfully claiming a chunk (a claim proves the job
+is live, and a live job's parameters can't change). `tests/test_parallel.py`
+hammers the pool with 20,000 regions of random sizes plus 6 Python threads
+at once, asserting every index runs exactly once; the original crash stopped
+(6/6 clean runs). The test passes after the fix; I did not re-create the old
+bug to watch it fail.
+
+**Speculative decoding.** `SpeculativeSession`: a draft proposes up to k
+tokens; one pass over `[current token] + guesses` returns k+1 logit rows;
+greedy keeps the longest prefix the target agrees with plus the target's own
+next token, sampling uses the Leviathan/Chen rule (accept w.p. min(1, p/q),
+else resample from max(0, p − q) normalized). `tests/test_speculative.py`:
+greedy output equals plain decoding for lookup, an always-right oracle, pure
+noise, an unrelated draft model and the target drafting for itself at k = 1,
+3, 7 (all paths of the roll-back logic, stop tokens inside accepted runs,
+length limits mid-draft, prefix reuse on a second turn, repetition penalty);
+and for sampling, the joint distribution of the first two tokens over 4,000
+trials matches the exact one computed from the target's logits within 0.013
+for a one-hot guesser, an unrelated draft model, a 4-bit twin (accepted 3/4
+of the time, q ≠ p) — the case that exercises accept, reject and residual.
+
+Adaptive control: calibrate T_S/T_1 on the real model, track the acceptance
+rate as an exponentially forgotten estimate, choose k maximizing
+`(1 + a + ... + a^k) / (T_{k+1}/T_1 + k * draft_cost)` (k = 0 is plain
+decoding), probe occasionally. Against pure noise it drafts 11 guesses where
+a fixed k drafts 339.
+
+*What it bought, measured (7B `Q4_K_M`, greedy, medians):* rewriting a
+module with type hints, lookup draft: 1.10× (accept 0.74, 1.73 tokens/round);
+writing new code: lookup 1.09×, a 1.5B draft 1.00×; explaining code: lookup
+0.85×, 1.5B draft 0.54× — but those draft-model runs include the draft's
+own prefill of the 630-token prompt (probably a couple of seconds; I did not
+time it separately) inside a 128-token generation, so they say more about
+short replies than about steady state. Fixed-k runs before
+the controller were worse (0.6–0.9×). Why the ceiling is low: with p = 0.8
+acceptance and k = 3 a round yields 3.4 tokens but a 4-token pass costs 2.1×,
+plus draft time. The lever is the verification cost: at 1.3× it would be ~2×.
+Candidate routes: a repacked weight layout for SMMLA (the decode and operand
+building around each SMMLA currently outweigh it), SME on the M4, or Metal.
+
+*What I could not test, and an incident.* The 14B and 32B were meant to be the
+interesting targets, but another large process keeps an 11.4 GB model
+resident on this 24 GB machine. A 14B speculative benchmark here pushed swap
+to 9.3 of 10 GB and crawled for 25 minutes before I killed it; that is also
+why Q3_K never got a llama.cpp counterpart. The 32B models were never loaded.
+The numbers above are 7B-class and below because that is what fits next to that
+server.
+
+## Kansai Protocol, Gate 1(b): how sparse can a trained model's activations be, with no retraining?
+
+First experiment of the Kansai Protocol plan (`KANSAI_PROTOCOL.md`). Question: the dense-1T research track
+assumes ~100x from activation sparsity; before training anything, how far does a *finished* model tolerate
+zeroing the inputs of its projections? Method (re-implemented on Kansai's runtime through a new
+`LlamaModel.act_filter` hook, which is a no-op when unset): per (projection, layer) magnitude thresholds
+calibrated on 2,048 tokens so a target fraction falls below them; zero those entries at evaluation; compare
+perplexity on text not used for calibration (Shakespeare and this repo's DEVLOG). Models: TinyLlama-1.1B,
+Qwen2.5-1.5B (bf16), Qwen2.5-Coder-7B (Q4_K_M GGUF, through the Ollama reader).
+
+Uniform sparsity (perplexity ratio): 25 % costs 1-5 %, 40 % costs 6-19 %, 50 % costs 20-59 %, 60 % costs
+1.6-3.6x, 70 % 4-41x, and from 80 % the models are destroyed (x24 to x400+); at 90 % the loss is x400 to x14,000.
+Per input kind the picture is sharp: the `gate_up` input (58 % of the weights) is the fragile one; the `o` and
+`down` inputs tolerate 90 % at x1.2-4.7 and x1.3-1.7. Allocating sparsity per kind ((0.3, 0.6, 0.2, 0.6) for
+(qkv, o, gate_up, down)) reads 1.5x fewer weight bytes for +5-14 % perplexity on all three models; asking for
+~2.4x costs a factor 2-22.
+
+What it does and does not say. It is a training-free measurement, so it says nothing about whether a model
+*trained* for sparsity reaches 90-99 % (that is Gate 1(a), not yet run). It does not reproduce the published
+"40-50 % nearly free" result on these models and texts; I list possible reasons in KANSAI_PROTOCOL.md and tested
+none. What changes in the plan: the 100x activation factor is unsupported, published trained results suggest
+~10x, so the planning case becomes the "Partial" branch (whole stack ~1,900x: 10^9 tokens ~ 6 weeks, 10^10
+~ 14 months). The raw per-run numbers are in `experiments/protocol/results/`.
+
+## Kansai Protocol, Gate 1(a): trained activation sparsity fails at two sizes, and the plan changes
+
+Gate 1(a) trained small decoder models from scratch on WikiText-103 with per-token top-k magnitude sparsity on the
+input of every projection (masked gradient), against a dense baseline with identical settings and no tuning
+(`experiments/protocol/gate1a_*.py`, thresholds frozen in `KANSAI_PROTOCOL.md` before the first run). Results
+(validation cross-entropy, gap vs dense): size S (0.8 M body parameters, 3 seeds) 50 % +4.1 %, 90 % +11.2 %,
+99 % +24.5 %; size M (4.8 M, one seed) 90 % +12.6 %. The frozen limits were 2 % at 90 % and 5 % at 99 %, and the gap
+was not to grow with size; it grew slightly (11.2 % to 12.6 %). That is the Kill clause, so the dense-1T track is
+on hold. I stopped the run early at the owner's request: the L runs and M seeds 1-2 never ran and the M 99 %
+run was discarded. M is one seed, but the distance from the limit is about ten times the dense seed spread.
+
+What it does not say: the models saw only 30-45 M tokens, the sparse runs were not tuned, SwiGLU has no true zeros,
+and the straight-through reference never ran. Candidate follow-ups (ReLU-squared at S, sparsity on the down-projection
+input only, four times the tokens) are post-hoc, on hold, and could not turn this into a pass.
+
+The conversation afterwards changed the framing. The goal (a 1T model trained to its limit) cannot be run on this
+machine, so `KANSAI_PROTOCOL.md` gained section 8, the *Scaling Case*: three levels of "can train a 1T model",
+the 6ND arithmetic for machine classes (a better PC does not change the dense-1T answer; it would train a
+compute-optimal dense model of roughly 10-30 B parameters in a year), and six pre-registered pieces of evidence (cost-model
+validation, scaling-law fit, hyper-parameter transfer, an out-of-core step, exact resume, sharding invariance).
+Section 9 adds a compression track: lossless 80 TB to a few GB is not possible (about 16,000 to 1 against a limit near 8-10
+to 1), a zip-bomb ratio needs near-pure repetition, and the lossy answer is the model itself; compression lowers bytes, not
+FLOPs, and on this machine compute, not data storage, is the limit. A budgeted streaming decoder and five measurements
+(C1-C5) are listed. Nothing in sections 8-9 has been run. A background service of the owner's was paused 12:53-15:20 and is restored.
+
+Later the same day the owner named the data format hyperzip (`.hzip`) and set the MVP: read training data from a `.hzip`,
+train on the Protocol's store, run a 1T dense configuration with a scaling case. Written into the document: an
+MVP definition in five stages (hyperzip v0, reader to batches with exact resume, train on the Protocol, a 1T dense
+forward pass and one gradient step streamed from the SSD, the Scaling Case), a hyperzip format sketch (safe container,
+caps that refuse, per-chunk selection metadata, tokens stored as uint16), and a FLOP ledger in section 2. The ledger's
+main point is the square-root law: compute-optimal dense size grows as the square root of compute, so even a
+combined 50-100x on the dense path moves this machine from about 0.5 B to about 5 B parameters, not to 10^12; only
+cutting the active parameters (Track A) reaches a trillion slots. Experiments C6 (hyperzip v0) and C7 (does selection
+buy about 2x in effective tokens on WikiText-103?) were added. Still nothing run.
+
+## hyperzip v0: a safe, seekable container for training data (stage 1 of the MVP)
+
+`python/kansai/hzip.py` and `tests/test_hzip.py`. A `.hzip` file is a 72-byte header (magic, version, payload kind,
+tokenizer hash, caps, checksum), independently decodable chunks (raw, zlib or xz), and a table with per-chunk checksum and
+selection metadata (quality, duplicate-cluster id, difficulty). It is a container, not a new algorithm: the ratio comes
+from zlib/xz. What it adds is that reading it is safe and reproducible. Each chunk is decoded with an output limit equal to
+its declared size, the caps (total output, expansion ratio, bytes per chunk) are checked at open before anything is
+decoded, and the reader may only tighten them; xz additionally has a 256 MiB decoder-memory limit (a hostile xz stream
+can request ~1.5 GB, which the first version of the test exposed and I fixed). `batch(step, ...)` is a pure function of
+(file, recipe, seed, step) using a splitmix64 shuffle rather than Python's `random`, so a run resumes exactly at any step.
+
+Results: all tests pass, including 2,100 randomly corrupted files (every one refused, none decoded to different data,
+none raised another exception, with an unmodified control through the same path), a 32 MiB bomb stored in 5 KB refused at
+open, and a table lying about the size refused with bounded memory. On 20 M real WikiText-103 tokens: xz stores them in
+19.7 MB (2.03:1 against uint16 tokens, 4.05:1 against the text, 7.89 bits per token) and reads back at 4.7 M tokens/s,
+about 140x the trainer's speed. A pointer worth a proper test (C2): the Gate 1(a) validation losses imply the M model
+needs ~5.25 bits per token against xz's 7.89, before counting the model's own size. Not done: zstd, a model codec, the
+selection scorer (C7), C++ reader. Next is stage 2: training from a `.hzip` must give losses identical to raw arrays.
+
+## hyperzip stage 2: training from a .hzip is bit-identical to training from the raw array
+
+`tests/test_hzip_training.py` trains a small Kansai transformer (embedding, one block, layer norm, linear head; AdamW and
+gradient clipping) for 24 steps. Results: two raw-array runs give identical losses; the xz-compressed `.hzip` run gives all
+24 losses bit-identical to them; a selection recipe is reproducible and really changes the stream; and a reader thrown
+away and reopened at step 12 continues exactly. My first attempt failed the control, and the cause was my own test:
+`randn(seed=0)` means "use a random seed" (`seed ? seed : random_device`), so the "identical" runs started from different
+weights; with non-zero seeds the runs match. I also checked a larger model (width 256, batch 16, block 64): still
+bit-identical across runs, so CPU training here is deterministic at that size. Limits: toy data, CPU only, and the model
+and optimizer state stayed in memory across the reader reopen (saving and reloading them is separate work).
+
+While recording this I corrected an error in `KANSAI_PROTOCOL.md`: it said Kansai had no collective communication. It has
+`DeviceMesh`/`DTensor` with all-reduce and all-gather for forward and backward, but only across backends sharing one
+machine's memory, with no multi-process, multi-machine or network layer.
+
+## C2: a language model as a compressor
+
+Measured the cross-entropy (ideal code length, no arithmetic coder) of three models on text they did not train on, in bits
+per byte, against zlib, bzip2 and xz on the same bytes (`experiments/protocol/c2_model_as_compressor.py`, results in
+`experiments/protocol/results/c2/`). 72-83 KB of text per cell, 512-token windows. On the WikiText-103 test set: classical
+2.6-2.9, S (1.85 M parameters, trained on half the corpus) 1.46, TinyLlama-1.1B 0.92, Qwen2.5-1.5B 0.88. On this repository's
+DEVLOG (unseen by every model): classical 2.6-3.0, S 5.07 (worse than bzip2: out of its domain), TinyLlama 1.33, Qwen 1.23.
+So a model that knows the text compresses 2-3x better than the classical tools at this size, and a model that does not is
+worse than bzip2. Against a large-file xz baseline (about 1.98 bits per byte on 80 MB) the big models' real advantage on
+unseen text is about 1.5x. The big models' WikiText numbers are probably inflated by overlap with their training data.
+Cost: about 1 KB/s of text on this machine, roughly 100x too slow to feed training, so the model codec stays an optional
+reserved id in hyperzip. For the 80 TB question the best case is 6-9 to 1, so about 9-13 TB; my earlier 12-15 to 1 guess
+was too optimistic. Memory note: running these 2-3 GB models next to the other large process's 11 GB model pushed swap to
+3.9 GB; nothing was killed.
+
+## C7: choosing training data by a reference model's loss does not help here
+
+Pre-registered in `KANSAI_PROTOCOL.md` before any run: score 33,065 WikiText-103 chunks of 4,096 tokens with two
+size-S reference models (each scoring the half it had not trained on), drop near-duplicates (394 chunks, 1.2 %; the detector
+was validated on a synthetic file first), then train size-S on the lowest-loss 20 % (arm E, selected through hyperzip's
+`select` on the stored scores), a random 20 % (R) and a median band (M), three seeds each, 30 M tokens.
+Result (validation loss): R 4.1935 +- 0.0356, E 4.2372 +- 0.0230, M 4.2260 +- 0.0222; full corpus at 30 M tokens
+4.1759. The primary arm is 1.04 % worse than random against a bar of 5 % better: fail. A random 20 % trains as well as
+30 M distinct tokens of the whole corpus. Calibration runs (15 M: 4.5147, 60 M: 3.8884) show a doubling of tokens lowers
+the loss by 7-8 %, so my frozen note that a 5 % gain is "about 2x in tokens" was wrong: 5 % is about 1.5x. Not tested:
+a quality classifier, hardest-first selection, larger references, noisier corpora; WikiText-103 is curated and nearly
+de-duplicated, so there is little for selection to remove. Effect on the plan: the 2-5x selection factor in the FLOP
+ledger is unsupported by this experiment, and with Gate 1(a) the two cheapest levers tested so far both failed.
+
+## The slot store: a 10^12-slot parameter space that costs disk only where it was written
+
+`python/kansai/slotstore.py` and `tests/test_slotstore.py`, the reference implementation of the Protocol's lowest layer.
+Unwritten slots are a pure function of (master seed, address): a sum of twelve 16-bit uniforms from counter-based
+splitmix64 hashes, using only integer arithmetic and exact power-of-two scaling before one float cast, so it is
+bit-identical on any IEEE machine and independent of batching (checked against a separate plain-Python version and
+statistically). Each slot has fields (weights seeded, Adam moments zero), so optimizer state exists only where a slot was
+written. The store is an append-only log of page records with checksums, an atomically published commit length, snapshots
+(a snapshot is a committed length) and compaction.
+
+The first version wrote whole 64-slot pages and the test exposed the cost: 60,000 scattered writes into a declared 10^12-slot
+space took 737 MB, because 63 of every 64 rows in each page were just seed values. Records now hold only the slots
+ever written (12.8 MB for the same content, 58x less). The test then passed: 60 Adam steps (weights and moments, repeated ids in
+a batch) are bit-identical to a dense table; restore-from-snapshot and close-and-reopen mid-training reproduce the
+uninterrupted run exactly; an uncommitted write and a torn tail are discarded on reopening; corruption inside the committed
+log is refused; two identical runs write identical bytes. Not done: concurrency, low-precision slots, a C++ version, any SSD
+measurement, and connecting a real model to it (the P1-lite memory-layer runs use a dense table in RAM).
+
+## The memory layer on the slot store: bit-identical to a dense table
+
+`experiments/protocol/p1_store_equiv.py` trains the size-S transformer with a product-key memory layer for 40 steps on
+CPU, with the slot table either a NumPy array (twice, as a control) or a `SlotStore` (read for each batch, lazy Adam on
+the touched rows, write back, commit every step). First attempt: the dense control was not repeatable run to run, so the
+comparison meant nothing; the cause was multi-threaded CPU PyTorch reductions, fixed by `torch.set_num_threads(1)` and
+`use_deterministic_algorithms(True)`. Then all 40 losses and the final table are bit-identical between the dense and the
+store-backed runs. The cost it exposed: committing every step made the log 35x the live data, since at 4,096 slots every
+page is rewritten every step; the Protocol will need hot rows coalesced in RAM, batched flushes and background compaction
+(Gate 4 in miniature). Not shown: speed, learning at scale, an SSD.
+
+## Checking the claims made from memory, and the P3 protocol
+
+Searched the literature for every figure the Protocol document had marked "from memory" and for prior art on the flagship
+idea (summaries in section 4.1 of `KANSAI_PROTOCOL.md`). Confirmed: memory layers to 128B parameters (ICML 2025), PEER,
+Engram (hashed n-gram lookup, January 2026), infini-gram (n-gram suffix arrays over up to 5 trillion tokens, complements neural
+LMs), the 8-month halving time of compute needed for a given language-modelling quality (90 % interval 2-22 months), the
+NanoGPT speedrun (45 min to about 3 min), and pooled open training (INTELLECT-1, BLOOM). Two findings change how I
+word things. First, huge sparse tables on SSD already exist in recommender systems (Baidu's AIBox, about 10 TB on one
+node; Persia, 100 trillion parameters), and product-key memory and hashed n-gram memory are published, so any novelty
+claim has to rest on the combination: a commodity-machine reference implementation with bit-reproducible lazy seeds, exact
+resume, snapshots, a safe data container and pre-registered tests. Second, the best published perplexity-pruning gain is
+about 1 %, while I froze a 5 % bar for C7, so C7 was nearly bound to fail; the measured -1 % is consistent with "no effect
+at this scale". P3-lite (does free, gradient-less count memory from unseen text help held-out text?) is now frozen; it is
+expected to pass because infini-gram shows the effect, so it checks the mechanism here rather than adding novelty. Not run.
+
+## Two new protocols drafted from theory: S1 and L2
+
+S1 tests the idea that the slot values need not be learned or stored at all: freeze the memory layer's value table at its random
+initialisation and train only the keys, query and output projection. Theory: random features read through a learned
+selector carry capacity. Prediction: loss still falls as slots grow (bar: at least 2 % below both the 1,024-slot run and the
+no-memory control, with 2 seeds, 4 sizes). If it holds, the table can be regenerated from the lazy seed on every lookup and
+costs no storage; if not, the lazy seed is only an initialiser. L2 fits power laws to the data P1, S1 and P3 produce (slot law,
+ingest law, and a check of the Kansai formula's fill dynamics against measured table occupancy), each with a held-out point
+and an explicit rule for rejecting the power law. Both are frozen before any code exists; the `--freeze-values` change is
+deliberately held back until the P1-lite grid has finished, so a running experiment's script is not touched. Novelty
+not checked beyond the searches in section 4.1 (random features, feature hashing and SeedLM are related).
+
+## The fast engine: a hashed n-gram count memory, and the P3-lite pipeline
+
+`python/kansai/countmemory.py` and `tests/test_countmemory.py`. Ingest is counting (no gradient): for context lengths 1-4 a
+saturating 16-bit table of (context, next token) counts and a 32-bit table of context totals, addressed by seeded splitmix64
+hashes of the token tuple. Tests: counts agree with a dictionary reference on 398 of 400 queries (the two misses are collisions in
+the small test tables); block size does not change a single byte; removing a document restores the tables exactly, so
+forgetting is exact (until a cell saturates, which is counted); and a memory built from shuffled text predicts nothing while
+the real one does, so the effect comes from token order. My first saturation test failed because it repeated a pair 40,000 times,
+below the 65,535 ceiling; the test, not the code, was wrong. Wrote the whole P3-lite pipeline (split, core scoring, memory
+evaluation with mixing weights fitted on a separate calibration set, analyzer applying the frozen bar, driver) and
+smoke-tested the CPU part on synthetic data. Nothing of P3 has been run on WikiText; the GPU is held by the P1 grid.
+
+## P1-lite verdict: a small real effect, and a fail on the frozen bar
+
+All 21 runs finished (control plus slot counts 1,024 to 1,048,576, 3 seeds each). Mean validation loss falls from 4.1752 (no memory)
+to 4.0660 at 1M slots (-2.61 %, about three standard errors); the frozen bar asked for 5 % total improvement from 1K to 1M and
+no step up by more than 0.25 %. Measured: 2.36 % total, and a +0.56 % step at 262K, so the explicit Fail clause applies (the
+frozen text also lists 2-5 % under Partial, a drafting defect I recorded). Seed 0 alone had shown -4.56 % at 1M, which
+the other seeds did not support: single runs overstate effects of this size, since seed spread is about 1 % of the loss. The
+frozen slot-law fit (L2-a) is not rejected and the held-out 1M point lies inside its 90 % prediction interval, but the exponent
+is not identified (bootstrap interval 0.005 to 3.0), so that pass is weak. Consequence: the S1 protocol I wrote just before
+this result cannot realistically pass as written (it would need frozen values to capture ~80 % of a 2.6 % gain against a ~1 %
+noise floor); I added a review note proposing an amendment and will not run S1 until the owner decides. The learned
+memory layer needs a stronger effect first (more tokens, tuned table learning rate, placement), tried as labelled
+exploratory runs; P3-lite (count memory from unseen text) is now the more promising test of the fast engine.
+
+## P3-lite: free count memory from unseen text helps held-out text (after four runs)
+
+Question: does memory written without gradients, from 104 M tokens the core never trained on, help held-out WikiText?
+Run 1 looked like a 27 % win and was meaningless: the shuffled-text control gained 30 %, tripping the frozen "control >= 1 % means a
+bug" rule. A diagnostic showed my untagged hash tables returned phantom counts, so the "probabilities" of all possible next
+tokens summed to over a thousand and the mixture was cheating. Added check tags and a pre-registered normalisation audit.
+Run 2: plausible numbers (+8.5 %, control 0.00 %), audit failed (3 % of contexts above probability 1). I blamed under-counted
+context totals, changed totals to over-count only and declared the sum valid "by construction". Run 3: audit failed again
+(2 %). My argument had a hole: a 16-bit tag falsely matches a foreign key with probability 2^-16, harmless for one
+lookup per position but multiplied by 8,192 in the audit's vocabulary sweep (about 6 % of contexts expected, 2-3 % seen). Switched
+pair tags to 32 bits. Run 4: audit clean (maximum vocabulary sum 1.000, none above 1.001), control 0.00 %, **primary gain 8.49 %,
+a pass** (bar 5 %). The counts capture 94 % of the gain from training the core by gradient on all the data, at about
+1/12 of the wall-clock and no GPU. The gain rises about 0.058 nats per doubling of ingested text up to 63 M tokens, then
+flattens, probably table capacity. Known effect (infini-gram), same-domain text, so it confirms the mechanism and measures
+its size; it is not a new result. A test also found a stale-tag bug in exact forgetting, fixed.
+
+## X1: adding the learned memory layer on top of the count memory does not help, and its own gain did not replicate
+
+Frozen before running: train six size-S cores with a product-key memory layer (3 seeds at 1,048,576 and at 65,536 slots) on A only,
+mix each with the validated count memory, and ask whether the learned layer adds at least 1 % to core + counts (every seed at least
+0.5 %). Result: mean change -0.26 % at 1,048,576 slots (+0.30, +0.09, -1.16 per seed) and -1.28 % at 65,536 slots (all
+negative): fail. More important: the same layer trained alone on A gave only +0.06 % over the plain core on average (range
++0.73 % to -0.94 %) and was 0.9-1.8 % worse in every seed at 65,536 slots, against the -2.61 % I reported in P1-lite. The two
+setups differ in data (random windows from the whole 135 M-token corpus against windows from a 30 M-token subset, so about a third
+repeat); whether that is why is untested. I withdraw the claim that the learned layer helps until it shows a gain in a setup not
+chosen after the fact, and shelve S1. The count memory remains the working fast engine. This is a small-scale regime (0.8 M
+core parameters, 30 M tokens) and says nothing about memory layers at the scale where the literature reports gains.
+
+## K1: knowledge packs through hyperzip; new domains in seconds, exact removal only without eviction
+
+Added to hyperzip: `write_pack` (a token file whose chunks are documents, chunk i has cluster id i+1), `tokenizer_hash_of`,
+`require_tokenizer`; and to the count memory `ingest_hzip` (one chunk at a time, so no context straddles two documents) with a
+non-strict removal that reports counts it could not find. Tests: ingest from a pack equals direct ingest, pack X + pack Y equals one
+pack of all documents, removing document 2 by re-reading its chunk equals building without it (all byte-identical in an
+eviction-free configuration), a pack for another tokenizer and a pack with a flipped byte are refused. At scale (3 GB
+Wikipedia memory built from its pack in 137 s, same as from a raw array) a Shakespeare pack lowered held-out Shakespeare loss
+39.6 % (the Wikipedia-trained core is worse than uniform there, 9.26 against 9.01). Removing the pack restored the
+Wikipedia loss to 3e-6 but not the Shakespeare-side loss (0.0138 off, bar 0.001) and not the tables: the big tables
+are lossy, so adding a pack permanently evicts some entries of the older one and many of the new pack's entries never get stored
+(the combined memory is worse on Shakespeare than the Shakespeare pack alone). Frozen verdict: fail. Conclusion: exact
+add/remove/compose needs a store with no eviction, i.e. the slot store with 62-bit hashed addresses; that is the next build.
+
+## V1: the count memory's gain follows from text statistics, and the flattening was table capacity
+
+Exact coverage (no tables) of the validation set by prefixes of the ingest corpus: pair coverage of order-4 contexts rises
+7.2 % -> 13.2 % -> 20.5 % -> 26.2 % -> 30.2 % over 3-100 % of B. A one-parameter law fitted on the three smallest sizes, gain ~ 0.32
+points per percent of order-4 pair coverage, predicts the 60 % size within 0.43 points and the 100 % size 1.27 points too high
+(measured 8.49 %). Frozen rule: fail (bar 1.0 point). The reading: the data keep supplying new 4-gram pairs, but the lossy
+tables kept about 1.3 points less than coverage predicts, so the flattening seen in P3-lite is capacity, not data. An exact store
+should recover most of it (estimate 9.8 %). The frozen recipe (sum of coefficients on four regressors, three data points) was
+under-determined; I chose the best non-negative subset and recorded it.
+
+## G1: a learned mixing gate gains only 0.2 %
+
+Gate with 8 hidden units seeing memory order, log context total, core entropy and core max probability (nothing that depends on the
+true token), trained on the calibration set, against the 20 fixed mixing weights: +0.22 %, +0.19 %, +0.21 % in the three cores
+(bar 0.5 % each). Consistent and small; the core's uncertainty adds little over order and count. The hyperzip-built memory
+mixes about 0.25 % worse than the single-stream memory of P3-lite (no contexts across 8,192-token chunk boundaries,
+different eviction order); comparisons within each experiment use the same memory.
+
+## H2: the pack as a shared dictionary for hyperzip
+
+Ideal code length of the 1.1 MB WikiText-103 validation text: xz 2.318 bits per byte, bzip2 2.223, core alone 1.473, core plus
+the count memory built from the Wikipedia pack 1.348 (5.93 : 1). Against a large-file xz (1.98) that is 32 % smaller; the 137 MB that
+would have to be shared (the pack as a .hzip plus the core) pays for itself after about 1.7 GB of text. Domain-specific (out of
+domain the same core was worse than bzip2) and not a built codec: no arithmetic coder, no cross-machine bit-identity test of the
+combined probabilities.
+
+## R1: training the core only on tokens the count memory handles poorly makes things worse
+
+Nine cores, 3 seeds per arm, equal compute; the loss kept the top 50 % of each batch under a score. Core plus counts: all tokens
+3.8407, "where the memory is weak" 4.0075 (-4.3 %), the Rho-1 recipe with the memory as reference 4.0744 (-6.1 %), every seed worse.
+The memory gives the true token probability 0 at half of all positions, so the "weak" score kept mostly rare tokens and the core
+lost ordinary ones; the Rho-1 score kept what the memory already covers. Frozen verdict: fail. Third failed selection lever.
+
+## Knowledge files: hyperzip as the container for what a corpus teaches, not for the corpus
+
+`python/kansai/knowledge.py`, `tests/test_knowledge.py`. A knowledge file is a .hzip holding exact n-gram statistics (contexts of
+1-4 tokens seen at least m times, their totals and their K most frequent continuations, counted by 64-bit sorting, nothing
+evicted), read through the budgeted reader, refused if written for another tokenizer or corrupted, and able to expand itself
+into synthetic text under an explicit token budget (the safe version of the "zip bomb" idea). The frozen primary design
+(m=2, K=8) failed badly: 204.7 MB, larger than the corpus's own token pack, and only 2.79 % gain against the count memory's 8.49 %.
+Two causes, found with the frozen variants and then confirmed with labelled exploratory ones: the cap of 8 continuations zeroes the
+true token at every frequent short context, and rare contexts make worse guesses than shorter, better-informed ones. With every
+continuation kept and rare contexts pruned the frontier is: m=10 95 MB and 9.38 % (more than the full memory), m=20 70 MB and 8.73 %,
+m=50 47 MB and 7.29 %. Because those settings were chosen on validation results, I froze a confirmatory test on the WikiText-103 test
+split, which nothing had touched: the 47 MB file kept 85.1 % of the full memory's gain there (bar 80 %; 84.7-85.3 % per core), the
+70 MB file 101.6 %. Pass. A 47 MB file, 8.9x smaller than the 417 MB of text it came from, loaded in 7 s into 0.31 GB, gives 85 % of
+what the 3 GB memory gives. It does not reproduce the text and its knowledge is 4-token local; one corpus, same-domain evaluation.
+
+## A loader bug in knowledge files, found by re-reading code; corrected numbers; HZ3
+
+While planning a streaming save I re-read `KnowledgeMemory.load` and saw it summed the per-chunk key deltas across all chunks of an
+order; each chunk starts with an absolute key, so every context after the first 1,048,576 of an order got a wrong key and was never
+found. The files were fine. Checking every built file confirmed it exactly where an order spans more than one chunk. Fixed (per-chunk
+sums), guarded (keys must stay in the 51-bit range) and tested (a file with 37 contexts per chunk must load back identically; the old
+loader fails that test). Re-measured from the same files, the story changes: the frozen primary (m=2, K=8) gains 8.91 %, not 2.79 %
+(still a fail, on size: 205 MB); more stored contexts help steadily (m=50 7.29 %, m=20 8.73 %, m=10 9.61 %, m=5 10.30 %, m=2 11.09 %), so
+my "rare contexts hurt" was the bug talking and is withdrawn; the exact file beats the lossy 3 GB count memory (11.09 % vs 8.49 %).
+The confirmed HZ1b files (m=20, m=50) never had a second chunk, re-measured identically, and their pass stands. HZ2's synthetic
+arm had been generated from the wrongly loaded file and is being re-run.
+HZ3 (unaffected): at fixed m the file grows almost as fast as the corpus (slope 0.975, bar < 0.85: fail), but the share of the
+count memory's gain it keeps rises with the corpus (m=50: 39 % -> 59 % -> 86 % over 10 % -> 100 % of B). The on-disk bucketed builder
+writes a byte-identical file but peaked at 0.58x the in-RAM memory (bar 0.33x: fail); its buffer and in-RAM output tables set the
+peak, so the next step is streaming the output bucket by bucket.
+
+## HZ2: expanding a knowledge file into training text does not teach; it hurts
+
+Re-run after the loader fix (the first synthetic arm used the wrongly loaded file and is kept apart). 32 M tokens of synthetic text
+from the primary knowledge file (291 k tokens/s), locally fluent, globally incoherent. Training the size-S core for
+60 M tokens, half of every batch from A: A only 3.9315, plus real text 3.9073, plus synthetic text 4.1802; the synthetic arm is
+worse than A alone in every seed. Frozen verdict: fail. The safe "zip bomb" works as a mechanism but misleads the network; use
+knowledge files at inference (HZ1b), not as training data. Also: one Metal test failed on a timing assertion while HZ2 held the GPU
+and passed when re-run on an idle GPU; the full suite otherwise passes (54 files).
+
+## HZ4: ten times more Wikipedia does not make a knowledge file of the same size better
+
+Downloaded (with approval) 8 of 41 English Wikipedia parquet files (2.48 GB, every size checked) and pyarrow; removed every article whose
+title is in WikiText-103 (6,465), converted the rest to WikiText's format and tokenized 1,163,024,349 tokens. The 10x build
+crashed on hyperzip's 256 MB chunk cap (a 416 MB chunk); chunks are now capped by continuations as well as contexts, in both writers,
+tested to produce identical chunks. Result: at a 50 MB file the 10x corpus gives 3.29 %, the 1x corpus 3.94 % (frozen bar: +0.5 points;
+fail). A bigger corpus needs a stricter cut to fit the same size, so the budget fills with generic phrases. The total gain keeps rising
+when the file may grow (8.29 % at 420 MB from 1.16 B tokens), and relevance beats volume: 47 MB from WikiText's own pool gives 6.69 %.
+Leak check clean (0.5 % / 2.1 % against 3.8 % for B). Also cleaned up for the download, with approval: my own 2.35 GB of leftovers
+deleted, a 54.6 GB run folder from another project moved to the Trash (the owner emptied it).
+
+## A research ledger
+
+`RESULTS.md` lists every test this project has run (25 so far), the bar each had to clear before it ran, how it ended, the dead
+ends not to retry, every claim taken back with the right number beside the wrong one, and what the controls taught. A companion
+page (a private claude.ai dashboard, shared only if the owner chooses) draws the same results from the result files: the size-gain
+frontier of knowledge files, the ingest curve against the coverage law, the memory-slot experiment, and the searchable ledger.
+Its data files are generated by a script from `experiments/protocol/results/`, so no number on it is typed by hand.
+
+## T1: Kansai's own training path, made about 10x faster without changing a single forward bit
+
+Every experiment above was trained in PyTorch because Kansai's training was too slow; measured, it ran at about 1 % of
+what this CPU can do (the Shakespeare model: 1.84 s per step, PyTorch 0.110 s). Timing single ops found the causes:
+the general broadcast kernel decomposed every element's index with one division per axis (a bias add cost 10x a
+same-shape add); softmax, LayerNorm and GELU were chains of those ops; gradients were computed for constants;
+`reshape` copied (with a zero fill first); every op zero-filled outputs it then overwrote; a `(..., K) @ (K, N)`
+matmul's backward was per-batch products reduced afterwards; and attention's large score matrices were fresh memory
+each time, paying a page fault per 16 KB page.
+
+Changed: coalesced, threaded broadcast/reduce/transpose kernels; fused softmax (with scale and mask), LayerNorm,
+cross-entropy from integer targets and AdamW (`backend/cpu/src/TrainOps.cpp`, `core/src/TrainOps.cpp`); `reshape` as
+a view (the memory planner skips storage flagged as aliased, which a Conv1d Metal test caught when the planner
+recycled an input still in use); a parameter's gradient always gets its own buffer (two leaves could share one
+before, and in-place clipping would have scaled it twice); one GEMM for `(..., K) @ (K, N)`; batched matmuls in
+parallel; a cache for freed large blocks; and a backward profiler (`core.set_backward_profiling`). The forward kernels
+do the same float operations in the same order as the compositions they replace (no fused multiply-adds), so forward
+results are bit-identical to before, and so is the fused AdamW (it mirrors `axpy_`'s own FMA). A training step gives
+the same bits with 1, 3 and 12 threads. `tests/test_train_kernels.py`; all 55 test files pass.
+
+Shakespeare model: 1.843 -> 0.189 s per step (9.8x). The frozen bar (KANSAI_PROTOCOL.md 12.1) asked for PyTorch-CPU
+parity within 1.25x on the research-size configs S and M: measured 6.34x and 2.36x, **a fail**. The benchmark
+had used the old one-hot cross-entropy (1.0 s of S's 2.9 s step, and 7.7 GB of peak memory), and running PyTorch in the same
+process pushed swap from 1.5 to 3.6 GB. T1b re-measures with `cross_entropy_index` and separate processes, under the
+same bar frozen before it ran.
+
+T1b (with a cache for freed large blocks, added before the run and logged as an amendment: attention's `q @ k^T`
+went from 10.2 to 2.7 ms once its 134 MB output stopped being fresh memory): 1.37x PyTorch-CPU on S, 1.26x on M,
+**a partial** (both within 2x, neither within 1.25x). S is 4.9x and M 1.9x faster than at T1. Left on the table:
+a fused attention kernel (PyTorch's CPU attention never stores the score matrices) and memory (Kansai peaks at 1.8x
+PyTorch's). PyTorch on the GPU is 2.5-3.2x faster than either CPU path; that is T2.
+
+## T3b: training the core through its mixture with a knowledge file is worse, and the design was mine, not the paper's
+
+Two size-S cores were trained on split A with exactly the baseline cores' seeds, initial weights and batches (the
+first logged losses match to the digit), but on the loss of the mixture (1 - w) p_core + w p_file with the 46.8 MB
+knowledge file and learned per-group weights. Evaluated by HZ1b's unchanged recipe (which first reproduced HZ1b's
+numbers exactly), the mixed test loss is 6.14 % and 6.07 % *worse* than mixing a normally trained core afterwards
+(frozen bar: 1 % better): a fail. The cores leaned on the file (w about 0.6; alone they score 5.6 against 4.1).
+Checking the cited paper afterwards showed the error: "N-gram Is Back" combines the models in log space,
+softmax(logits + alpha log p_ngram), and reports that the probability-space combination is far worse than the neural
+model alone. So T3b tested the variant the paper argues against. Recorded as a correction and a process lesson (read
+the method section before freezing). T3b' is the paper's method with the knowledge file's full back-off
+distribution computed on the GPU (checked against `KnowledgeMemory.features` to 2e-6), frozen before it runs.
+
+T3a (Muon against AdamW with 80 % of the steps, both swept, two sizes, two seeds) is running.
+
+## A kernel that gives the same bits on any chip, and MX1's verdict
+
+The owner asked to start on the fast kernel: the open question from Track VC was whether two different Macs give the same bits, because Accelerate and MPS pick their own order of arithmetic.
+
+**The definition.** `kansai.use_fixed_order()` makes every matrix product a chain of fused multiply-adds over k in increasing order, starting from zero. IEEE 754 rounds each fma once, so that chain has one correct answer on any chip. The kernels may vectorize across outputs and split the work any way they like, but never reorder inside one output. A block of k left for later resumes from the float32 value it stopped at.
+- **NEON** (`backend/cpu/src/FixedGemm.cpp`): BLIS-style packing, 8 × 12 tiles in registers, about 110 GFLOP/s on one core (80 % of its peak), 700–950 on 8–12 threads.
+- **SME** (`FixedGemmSme.cpp`, the M4's matrix unit): its outer-product instruction rounds each multiply-add once, the same chain. 32 × 32 tiles in ZA. About 1,250 GFLOP/s on one thread; 1,100–3,150 on 12, against Accelerate's 1,800–3,200. It's built into one file with `+sme` and called only when the chip reports SME, so the same binary still runs on an M1, on NEON.
+- **Checked:** 144 products (every layout, tile edges, k blocks, subnormals, signed zeros) equal a scalar `std::fma` loop bit for bit on both kernels. The whole suite of 74 tests passes, both normally and with fixed order forced on everywhere, and the Linux-style portable build (which now always uses it) passes too.
+- **VC1's bar A for the new mode: PASS.** 64 training steps are identical at all 65 states twice, on 12 against 1 thread, and on SME against NEON.
+- **A surprise:** this Mac's normal Accelerate mode gave the same 65 hashes. On the M4, Accelerate evidently also adds up k in order on its matrix unit. Nothing promises that on an M1 or a later macOS; the fixed mode guarantees it. A sweep of 2,048 product shapes (M and N from 1 to 512, K from 1 to 1,000) found the same: Accelerate equals the fixed chain bit for bit on every product with at least 4,096 outputs, and differs on 436 of the smaller ones, so small products evidently take another path.
+- **Cost, development timing only:** 0.28 s a step on SME and 0.49 s on NEON, against 0.25 s normal: 1.13× and 1.97×. VC2's bar is 1.6×; its judged measurement is queued at the end of the queue, alone on the machine.
+- **Getting there:** the first version ran at 2.15×. A shape log of one step showed the culprits. The weight gradients (k = 4,096) had too few parallel tasks and packed serially, and the 128 small attention products per layer cost more in packing than in arithmetic. Smaller tasks and parallel packing gave about 10 %; SME gave the rest.
+- **Not done:** exp, log, tanh and erf still come from the system's maths library, the same on two Macs with the same macOS but not promised across versions or on Linux. Linux on Arm runs NEON, since SME is only detected through Apple's report so far. x86 is exact but slow without `-mfma`. The main build can't be rebuilt while the queue runs, so the mode lives in `~/KansaiData/vc_fixed` until then.
+
+**Making NEON faster for M1–M3 (2026-11-04, after the frozen build).** Those chips have no SME, so the fixed mode there runs on NEON, the vector unit in every core.
+- **Changes:** each operand is now packed once for all of k, and each thread takes its own tiles through every k block without waiting for the others. Packing uses 4 × 4 NEON transposes instead of one float at a time, and loads are paired.
+- **Gains:**
+  - The products that were losing time to copying got faster. Small attention products on one thread went from 71 to 91 GFLOP/s, and on SME from 156 to about 400.
+  - In alternating runs, a whole NEON step was about 5 % faster (0.54 s against 0.57 s), and an SME step about 5 % too.
+  - The new kernel gives the same 65 VC1 hashes as the frozen one, as it must.
+- **Tried and dropped:** reading a panel in place when the matrix is already laid out as one (no gain, and twice as slow on a 32 KB stride), padding panels against cache-set aliasing (no change), and 2 to 8 tasks per thread (no change). Leaving out the efficiency cores (8 threads, not 12) made no difference either.
+- **The ceiling:** a NEON core runs this kernel at 85–92 % of its peak, alone or on all 8 performance cores. A step costs 2× because Accelerate uses the chip's matrix unit, and a matrix unit does several times more multiply-adds per cycle. On an M1–M3 that unit (AMX) is undocumented and only Accelerate uses it. So the gap there is hardware, not code, and it widens for larger models, where products are a larger share of the step.
+- **Two ways around it:**
+  - If M1–M3's Accelerate also adds up k in order, as the M4's evidently does for this model, the normal mode is exact there at no cost. A second Mac answers this in VC1 bar B.
+  - Every Mac's GPU has far more arithmetic than its CPU, so a fixed-order Metal kernel could do the same. Every other GPU op would then also have to be fixed, which is a project of its own.
+- The frozen package `~/KansaiData/vc_fixed`, which VC1 and VC2 judge, keeps the first version.
+
+**VC1's bar A complete, and VC2: PASS (2026-11-04).** The portable build's runs ended Track VC's long run. Twice and on 1 against 12 threads, they agreed at all 65 states, so all 8 pairs of bar A hold. Portable doesn't equal the other CPU modes after the first step. Its loops were frozen before the fixed kernels existed, and that's allowed. VC2, alone on the machine, timed the fixed mode at **1.11× a normal step** (0.2245 s against 0.2024 s), under the 1.6× bar. NEON forced was 1.99×, the portable build 352×. Bar B, across Macs, is now the one open question of VC1 and needs a second Mac.
+- **DL1's reruns:** seed 3 finished alone at 5.027, so DL1 fails on all 4 seeds, a mean of 5.030 against 3.955. The data-parallel arm stopped at step 0 in every seed again, though nothing else of mine was running. In the first run it had also stopped at step 0, so I was wrong to blame it all on my side work. A batch of 64 in one pass doesn't fit beside the other large process under the swap guard. It runs unchanged once that process is paused.
+- **VC4 seed 2 stopped** at 10.3 GB of swap, during its third arm. It was running beside VC1's portable runs and started with 5.5 GB already in swap. Seeds 2 and 3 rerun unchanged, alone, after DL1's reruns.
+- **VC4: FAIL, both arms.** Modules that never talk lost to one model at the same compute.
+  - Branched (a shared start, then 4 copies each on its own cluster) was 5.1 % worse than Dense: 4.130 against 3.928, and no seed below.
+  - Separate (4 modules from scratch) was 18.4 % worse.
+  - The modules did specialize, at 3.96–4.28 on their own cluster's text against 4.96 on the others'. But the smallest got only 501 steps of its own, and at 6.9 M parameters one model has room for all four clusters.
+  - With DL1 failing too, neither way of training on many machines without a fast network works at this size yet. Both are untested at a size where one model runs out of room, which is where Branch-Train-Merge reports its gains.
+- **DL1's data-parallel arm, with the other large process paused:** 3.999 over 4 seeds, only 1.1 % above one machine. A batch of 64 barely costs anything, so DiLoCo's 27 % is the price of syncing every 100 steps as set up here. That narrows the open causes to the outer step's settings, starting from scratch, or a bug in `kansai.diloco`. The arm wired about 18 GB at its peak, which is why it never fit beside the other process.
+- **The field, checked again (two searches and one paper):**
+  - Gensyn's Open-1B (September 2026) is a 1.6 B model trained on 48 H100s with their reproducible operators, RepOps. They call it "the first fully auditable open source LLM". Its arithmetic is unfused multiply-adds with subnormals flushed to zero. It runs 5–7× slower than stock PyTorch, and the paper calls RepOps proprietary. It claims the same bits on NVIDIA, x86, Arm and Apple GPUs but reports no match between two kinds of hardware.
+  - Microsoft's RepDL (October 2025) is a research library for the same thing.
+  - So exact training isn't new, and Kansai shouldn't say "first". What it can claim, once bar B holds: exactness *measured* across chips at about 1.1×, with fused multiply-adds and subnormals kept, and open code.
+
+**The fixed-order GPU kernel (2026-11-04).** The owner asked to start on it. Every Mac's GPU has more arithmetic than its CPU, which matters most on M1–M3, where the CPU's fixed mode can only use NEON.
+- **`fixed_gemm` in `backend/metal/src/TrainKernels.mm`:** a 64 × 64 tile per threadgroup and 4 × 4 outputs per thread, with a 128 × 128 version holding 8 × 8 outputs per thread for larger products. Each output is `fma` over k in order from zero, and steps past K are never taken. Padding a partial block with zeros could turn a −0 into +0, so the loop stops instead. With `fixed_order` on, every GPU product (`gpu_gemm` in `core/src/Compute.cpp`) uses it.
+- **Exact:** forward products and both backward layouts (through autograd), plus batched ones, equal the CPU's scalar `std::fma` chain bit for bit: 60 of 60 in development and 36 plus a batched one in `tests/test_fixed_order.py`, subnormals and signed zeros included. So Metal's `fma` rounds once, like the CPU's, and keeps subnormals.
+- **Speed:** 2.0–2.4 TFLOP/s against MPS's 4.0–5.3, with DL1 sharing the GPU. A whole MX1 step on the GPU took 0.21 s against MPS's 0.12 s (1.78×), already faster than the CPU's SME fixed step (0.28 s). The first version ran at 1.2 TFLOP/s; 8 × 8 outputs per thread nearly doubled it once the accumulators were float4s (as scalar arrays they spilled and it ran at 0.4), and loading 4 floats at a time changed little.
+- **Not yet the CPU's step:** a GPU training run repeats bit for bit, but differs from the CPU's from the first step. Softmax, LayerNorm, GELU, cross-entropy and Adam on the GPU sum in a different order and use the GPU's own exp and erf. So the next stage is Kansai's own exp, log, tanh and erf, built from fma's on both CPU and GPU, plus reductions in one fixed order on both. That would also remove the macOS maths-library caveat.
+- **A finding:** Apple doesn't document how the GPU's 8 × 8 matrix unit (`simdgroup_multiply_accumulate`) rounds. On this M4 Pro, run over k blocks in order, it gave exactly the fma chain on 200 of 200 test products, K from 8 to 256, extreme values included. A kernel built on it ran at only about 600 GFLOP/s in three attempts, so it isn't used. The check stays as a diagnostic (`core.gpu_matrix_unit_matches_fixed_chain()`) and VC1 records it on every Mac. If M1–M3 match too, a tuned kernel on the unit could be exact at MPS's speed.
+
+**KD1: FAIL.** A student learning from D5-M's distillation pack at half the steps reached 4.287, against plain training's 4.187 at all the steps; no seed got there. It breaks even at 0.60 of the steps, so a good pack saves about 1.67× of a student's training, not 2×. It's still 0.28 nats better at equal steps.
+
+**R2 (Kimi K2), run 1: stopped after 19 minutes, no verdict.** K2's own file reads at 0.627 GB/s from the SSD, and a token needs 7.79 GB of experts, so about 12.4 s of reading per token with no cache hits. The stop came from llama.cpp, the reference. Its loader repacks weights into its own CPU layout, copying them into ordinary memory, about 330 GB for K2's file. Swap reached 27 GB and the frozen stop rule ended the run, before llama.cpp produced a token. It never showed on R2a–R2g's 12–16 GB files. The fix is llama.cpp's own `--no-repack`, plus `--cache-ram 0`, frozen as an amendment before any rerun. A rerun needs the other large process paused again for 4–5 hours, so it waits for the owner's go-ahead.
+
+**DL1: FAIL, and a mistake of mine.** Four simulated machines syncing every 100 steps (DiLoCo) reached a validation loss of 5.03 against one machine's 3.955: 27 % worse, where the bar allowed 2 %. Syncing every 500 steps barely learned (8.26 and 7.40, near a uniform guess's 9.01). Five of the 10 runs (seed 3, and the whole data-parallel arm) were stopped by the run's own swap guard. I caused that, by running the test suite, fingerprints and GPU benchmarks alongside it while the other large process and an emulator were up. They rerun unchanged at the end of the queue. The data-parallel arm is what tells whether the gap comes from the 4× larger batch or from syncing rarely, so the cause stays open until then. Track O's plan for a community run rests on this gate and can't go ahead as written.
+
+**hyperzip, more useful (2026-11-04).** The owner asked to make hyperzip more useful. Its own list of gaps, and the fact that the command line could pack a file but not unpack it, set the order. A helper agent built these, and I reviewed the code and reran its tests.
+- `unpack`, `cat` and `ls`. A refused unpack leaves no file.
+- Parallel packing on threads, since zlib and xz release Python's lock, so there's nothing to pickle. The file is byte-identical for any number of workers. xz on 16.8 MB went from 5.5 s to 1.15 s on 8 workers.
+- `merge` copies stored chunks after checking them, and keeps the tighter caps.
+- `pack-text` takes a folder of .txt files or a .jsonl file.
+- `HzipDataset` reads shards as one, with the same batches as a single file, and slices by position.
+- `digest` is a SHA-256 of the content alone. Codec, merging and sharding don't change it, so with a recipe and seed it fixes exactly which tokens a model saw. That's the data half of VC5's "proof of what a model learned from".
+- No format change. One web search found no other HyperZip or `.hzip`.
+
+**LP1: FAIL.** Rounding every training product's inputs to 8 bits per row diverged once the backward products were rounded too, ending at a validation loss of 17.7 against float32's 4.0. Rounding the forward pass alone cost 2.1 %, twice the bar. So int8's speed for running models doesn't carry over to training as built.
+
+**MX1: PARTIAL.** A plain mixture of experts did not beat dense by 1 % at 30 M tokens (moe64 0.33 % better, on 3 of 4 seeds). A shared expert with small experts was 1.29 % better at 0.84× the math. At 120 M tokens moe64 was 4.1 % better on both seeds, so the experts were short of data at 30 M.
+
+## Kimi K2 on this laptop: R2's run 2
+
+**R2: FAIL, on speed alone (2026-11-04, 10:27–13:32).** The owner paused the other large process, and the rerun went through with llama.cpp's `--no-repack` amendment. llama.cpp loaded K2 in 12.5 minutes instead of copying it into memory, and swap stayed under the stop rule the whole way.
+- **Accuracy: all three bars met.** Kansai's normal mode is 0.0013 from llama.cpp in mean KL over 192 positions. Against a float64 model computed from the file, at 48 positions, it's 0.0016, with the same top token at every one. llama.cpp itself is 0.0016 from float64. Exact mode is 3.2e-12 from float64, which is float64's own rounding.
+- **Speed: the bar missed.** Prompt 0 calibrates: 9.9 s a token, of which 8.6 s is reading experts. Prompts 1 and 2 took 12.86 s against the 9.36 s the cost model predicts from that, 37 % slower where the bar allowed 30 %. Reading took about what the model says. The rest of the step went from 1.4 s to 3.2–3.8 s, in spikes up to 13 s. My guess, untested: K2's always-read tensors (8.5 GB) and 8 cached experts per layer (7.8 GB) don't both fit beside everything else, so macOS drops pages that fault back in from the drive one at a time. Spotlight was also indexing the drive in those minutes.
+- **Reported:** llama.cpp ran at 0.077–0.081 tokens/s, so Kansai is about as fast, faster on the calibration prompt. Greedy text agreed with llama.cpp on none of the 3 prompts in normal mode and on 2 of 3 in exact mode, over 16 positions. The published config's YaRN betas give 0.8807 nats on held-out Wikipedia against the file's 0.8838.
+- **What I take from it:** a 1 T model runs here, from a USB drive, and gives the right numbers. It doesn't meet the bar I set for it, and at 0.08 tokens/s it's a demonstration, not something to use. The owner asked to make it faster; the plan is R2h's diagnostics, then a before-and-after test frozen as R2i.
+
+**Making K2 faster: R2h measured, R2i FAIL (2026-11-04).** `WeightStream` gained four options, all off by default and all bit-identical to no stream in `tests/test_stream_overlap.py`:
+- `pin()` locks the always-read tensors in RAM.
+- `overlap` lets a layer run its shared expert and resident experts while its reads land. The outputs are still summed in the router's order, which keeps the bits.
+- `ahead` guesses the next layer's experts with its router, one layer early.
+- `piece` splits reads.
+
+R2h then measured where the time goes:
+- **The drive is the wall.** Every combination of threads, read size and waiting read at 0.61–0.64 GB/s.
+- **R2's slow spikes mostly didn't come back.** Rerunning its step 3 gave 10.37 s a token and a normal compute time, so R2's 37 % miss came mostly from something outside the code.
+- **The cache can't grow, and hot experts don't pay.** Bigger caches would help but don't fit in 24 GB. Expert use is too even for a hot set on the internal disk: 30 GB of them would serve 12 % of reads.
+- **The next layer's router names 77 % of its experts a layer early.**
+
+R2i put all of it together, against R2's settings in the same window:
+- **The output stayed bit-identical, and the speed didn't move:** 10.43 s against 10.50 s, 1.007× where the bar was 1.10×.
+- **Read-ahead did what it was built for,** pre-reading 71 % of what tokens needed and halving the time spent waiting on reads. But the drive was already reading almost the whole token, so starting a read earlier doesn't make it finish earlier. The time showed up elsewhere in the step, and I haven't pinned down exactly where.
+- **The prompts ran 15–19 % faster.** A long chunk has enough compute to hide reads behind.
+
+My earlier "1.5–2×" to the owner was wrong. I made it before measuring the drive. On this laptop, K2's decode speed is set by bytes per token over 0.62 GB/s, and only fewer bytes (more RAM, a better cache policy at 12 slots for about 10 %) or a faster drive can change it.
+
+**Pooled experts (2026-11-04).** If one drive caps K2, more drives are the way past it: several machines, each streaming its share of the experts from its own disk, adding up their read speeds and their caches. `kansai.llm.pool` does the plumbing.
+- **How it works:** a layer sends the experts it doesn't own to another Kansai process, with the layer's input and the rows that picked each one. It computes its own experts while it waits, and then sums every expert's output in the router's order, as before.
+- **Same bits:** because nothing about the arithmetic changes, the output is the same to the bit. `tests/test_pool.py` shows that on the tiny K2 fixture: two servers with a third of the experts each, prompts and decoding, both activation modes, with or without a `WeightStream` on either side.
+- **Plain data only:** only numbers cross the socket, never pickle or code, and a server drops a malformed request and serves the next client.
+- **Smaller caches allowed:** `WeightStream` now accepts fewer slots than a token needs, since the rest can be computed elsewhere.
+- **PX1 is frozen:** the same check on the real 1 T model, with half the experts in a second process on this Mac. It waits for a window with the other large process paused. It can't show speed, since both processes would share one drive. That needs a second Mac, as VC1's bar B does.
+- **What I found already done (one round of searches):** experts split across Mac Studios in RAM, RAM pooled across Macs, and single-Mac SSD streaming. I didn't find per-machine SSD streaming with output identical to one machine's, or bit-exact checks of each machine's work.
+
+**PX1: PASS (2026-11-04, 16:47–18:02).** The owner paused the other large process for 72 hours, from 16:46. With every odd-numbered expert of K2 computed in a second process, all 192 positions came out bit-identical to R2's run 2. So pooling keeps every bit of a 1 T model's output.
+- **It ran at 22 s a token,** twice as slow as one process, while the prompts took the same time.
+- **The diagnostic narrowed it down without finding the mechanism.** The client re-reads from disk about everything it touches each token, about 7.7 GB, with two thirds of memory free. It isn't the cache size, mapping the file twice, or the server's evictions. A loaded server that's sent no work already raises the client's faults threefold.
+- **My best guess, untested:** it comes from two processes sharing one page cache on one machine, which machines on a network wouldn't.
+
+**R2j: FAIL (18:48–20:18).** A 12-slot LFU cache hit 0.401 of experts, exactly what R2h's replay projected, and cut the time waited on reads from 8.6 s to 2.0 s a token. It still ran slower: 13.52 s against 11.50, 0.85×. macOS dropped the extra cached pages (171,000 major faults a token against 66,000) while reporting 69 % of memory free, so the hits were paid for again in small reads during the computation. That's the same limit PX1 ran into. On this Mac the page cache holds about one process's 8 slots plus the always-read tensors and no more. A bigger cache would need memory the OS can't take back, locked or owned by Kansai, within macOS's 19.6 GB wiring limit, for at most about 10 %. Today's speed work leaves K2 at the drive's limit on this machine: about 10–11 s a token.
+
+## Quantized files anyone can rebuild, and receipts for a 1 T model's answer
+
+**Q1: PASS (2026-11-04, 21:49–22:56).** The owner picked this from a list of things I couldn't find done.
+- **The quantizer:** Kansai had no K-quant quantizer, only the readers. `backend/cpu/src/KQuantize.cpp` ports ggml's reference algorithm (`make_qkx2_quants`, `make_qx_quants`, Q4_K, Q5_K, Q6_K, Q8_0), built with `-ffp-contract=off` and software float16 conversion, so every operation is rounded on its own as written.
+- **The input:** Ollama ships llama-quantize as a universal binary, so this Mac could run llama.cpp's quantizer as arm64 and, under Rosetta 2, as x86_64, on the same F16 file. Qwen3-30B-A3B, converted once by llama.cpp from its Q2_K_XL file (61 GB), was the common input.
+- **The result:**
+  - llama.cpp's two builds disagree in 470,886 of 119 million Q4_K blocks (0.39 %). Its arm64 build fuses a × b + c, and its x86 baseline build can't.
+  - Kansai's quantizer gives one digest whatever runs it: 12 or 3 threads, arm64 at -O0, x86_64 at -O3. Its bytes equal llama.cpp's x86 output on every one of the 119 million blocks.
+  - A control build with fused multiply-add allowed changed every K-quant hash on three sample tensors and no Q8_0 one, which pins down the cause.
+- **What it's for:** a hub could ship one float model and the recipe, and anyone could rebuild the exact quantized file and check its hash, on a Mac or a Linux box.
+- **Not yet covered:** importance-matrix quants (most published ones), Q2_K and Q3_K, a native x86 CPU.
+- **Correction (2026-11-05): this wasn't undone.** ggufpacker (July 2026) already re-derives published GGUF quants from their source and checks the bytes, importance-matrix ones included, and its author's llama.cpp patch (PR #25353) applies the same `-ffp-contract=off` fix to llama.cpp itself, with identical K-quants reported on x86, arm64 and MSVC. The protocol credited that author with the cause, but my list to the owner called the whole idea undone. What Q1 adds is narrower: an independent port that gives llama.cpp's x86 bytes from an unpatched arm64 Mac, on a whole 30 B model.
+
+**Receipts (built, VR1 frozen).** `kansai.llm.receipt` records, while a model runs, hashes of every layer's output, its cache rows and, in a mixture-of-experts layer, the experts' input, the router's picks and each expert's output, with a witness holding the states those hashes cover.
+- **Checking:** because the bits repeat, anyone with the file can recompute one step of one call (`check_layer`) or one expert (`check_expert`, 16 MB of Kimi K2) and compare.
+- **Disputes:** two receipts narrow by binary search to the first step and part they differ on, and a referee recomputes only that.
+- **Groundwork in the model:** the model's layer loop became `_layer`, plus `forward_layer` for one layer alone, which keeps every bit (the fixture's decode digest is unchanged).
+- **On the tiny K2 fixture,** in both activation modes:
+  - every step and expert of an honest run checks out;
+  - a forged witness is refused;
+  - an expert's output nudged by one part in a million, a swapped router pick and a nudged cache row are each found at the exact call, layer and part, with the referee siding with the honest run.
+
+**A finding that shaped the prompt cache:** Kansai isn't batch-invariant. Prefilling 12 ids in one call and decoding them one at a time wrote different cache rows at every position, so a row computed alone and in a batch don't share bits. The shared prompt cache (`kansai.llm.prompt_cache`, PC1 frozen) therefore addresses a cache by the receipt of a one-call prefill.
+- Two publishers agree on that address.
+- Decoding on from a loaded cache is bit-identical to prefilling it yourself.
+- Rows changed after export are refused.
+- A cache of a different document passed off under the original's ids is caught by its address and by layer 0. Later layers don't catch it, and that limit is written into the test.
+
+**VR1: PASS (22:56–23:14).** Receipts on Kimi K2: prompt 0 and 16 tokens recorded, with the logits bit-identical to R2's, so recording costs no bit and, at 10.3 s a token, no time either.
+- **Spot checks:** a referee in a fresh process, every expert evicted, checked 24 random steps (median 0.36 s each, 1.5 s at most for the prompt's layers) and 24 random experts (0.028 s each, the time to read 16 MB), and all reproduced their hashes.
+- **Cheats:** three cheating workers each changed one thing at a place fixed in advance: an expert's output by one part in a million, the router's last pick, the latent key/value projection. Each dispute narrowed to the exact call, layer and part (`expert 61`, `picks`, `k`), and the referee recomputed only that part and sided with the honest receipt, in 0.03 to 0.40 s.
+- **Size:** the receipt is 1.2 MB for 17 calls.
+- **Caveat:** all of this is on one Mac. Another machine's check holds only where its kernels give the same bits.
+
+**PC1: PASS (23:15–23:59).** Kimi K2's prompt cache for 512 tokens of held-out Wikipedia:
+- **Content address:** two publishers, at 12 and 3 threads in separate cold processes, got the same address.
+- **Reuse:** a third process loaded the 136 MB cache in 0.5 s, instead of 12 minutes of prefill, and decoding on from it gave logits bit-identical to a publisher's own.
+- **Tampering:** a copy with one value changed was refused.
+- **Checks:** recomputing four layers of the prompt (3–14 s each) matched.
+- **A forgery** (one token of the text changed, published under the original ids) had a different address and failed layer 0. Its later layers passed, as predicted: they're consistent with the forged text. So the cheap defences are layer 0 and a second publisher's address.
+- **My crash:** the consumer step first crashed on a hard link the external drive's filesystem doesn't support. I changed it to a copy and reran only that step.
+
+**UL1: FAIL, on the bar I set for the tolerance verifier (00:02).** The question was whether a proof of unlearning can be forged when training replays bit for bit.
+- **Setup:** a small model trained 512 steps on 2,047 windows with a batch schedule fixed by the seed, the step and the dataset's hash. The honest model is retrained without the 16 forgotten windows. The forgeries claim that schedule, but mix the forgotten windows back in at strength α wherever the full dataset's schedule would have shown them.
+- **The forgery is real:** at full strength it kept their influence, 0.415 nats lower loss on them, as much as the original had.
+- **Kansai's exact verifier** rejected every forged segment at every strength down to α = 10⁻⁵.
+- **The tolerance verifier,** with ε set to what this Mac's own CPU and GPU disagree on, caught the strong forgeries. At α ≤ 10⁻⁴ it let through 9–72 % of forged segments, so a few spot checks would usually pass a forgery, though it never let through all of them.
+- **Why it's a FAIL:** I had required that for a leak; the data shows a partial one, and the bar stays.
+- **My bug, caught earlier:** in the smoke test before freezing, every run started from the end of the one before, which made a GPU step look as if it changed later CPU runs. Fixed before the freeze.
+
+**EA1: PARTIAL (00:02–00:13).** For three tokens of Kimi K2's answer, each of the 8 experts picked at each of the 60 MoE layers was knocked out in turn, and the token recomputed from that layer on: 1,440 runs at 0.43 s each.
+- **Exactness:** the controls, with nothing knocked out, gave the receipt's logits bit for bit, so every difference is the knockout's own.
+- **The hypothesis failed:** I'd bet on a token resting on a few experts, and it doesn't. The top 10 carried only 9–15 % of the summed effect.
+- **What the knockouts showed:**
+  - None of the 1,440 changed the top token.
+  - Every one changed the log-probability.
+  - Many made the token more likely.
+  - The effect is spread across early, middle and late layers alike.
+- **What it means:** at this scale, an answer isn't held by a handful of experts. That's useful to know before reading anything into one expert's name.
+
+**TZ1: PASS (00:13–00:14).** 2,048 characters of WikiText-103, coded one token at a time with Qwen3-30B-A3B's probabilities and an exact integer arithmetic coder, took 190 bytes: 0.74 bits per character, against xz -9e's 3.72, gzip's 3.46 and bzip2's 3.57. A fresh process decoded them to the identical text in 24 s.
+- **Not new:** coding text with a language model is known (ts_zip, LLMZip).
+- **What Kansai adds:** it works as written because the bits repeat. On the fixture, coding from a one-call prefill instead couldn't be decoded, the batch-invariance finding at work.
+- **Untested:** decoding on another machine needs VC1's bar B.
+
+## Proof of first sample, batch invariance, and what the owner asked for next (2026-11-05)
+
+The owner asked for all the items from my last list, a fine-tune that runs automatically, and anything else that could change how models are trained. My answer to the last: version control for training, where a step's state is named by what made it, so runs share steps, check what they fetch, bisect and undo. I found branching from snapshots (Akka), deterministic replay (DETrain) and world-size-invariant training (det-train) done, but not steps shared between runs and people with a replay check.
+
+- **Bar B kit (VC1):** GitHub's `macos-15` runner is an M1 with no SME, so it can be the second Mac.
+  - `experiments/protocol/vc1b_kit.tar.gz` holds the frozen packages, the scripts and the token file. `.github/workflows/vc1b.yml` runs it there and compares every state's hash with this Mac's.
+  - This Mac's reference, run from the kit, reproduces bar A's hashes for fixed, fixed-neon and gpu-fixed.
+  - It needs the owner to push and start it by hand.
+- **Prior art, corrected:** ggufpacker (July) already rebuilds GGUF quants and checks their bytes, and its author's llama.cpp patch applies the same `-ffp-contract=off` fix. I had called Q1 undone. RESULTS now has a correction row. opML (2024) is now credited in VR1's prior art.
+
+**PS1: PASS (09:10–09:59).** `kansai.llm.firstsample`:
+- **The rule:** the seed is the SHA-256 of the model's id, the settings and the prompt, and each step's random number is the SHA-256 of the seed and the step. So a prompt has one answer.
+- **Checking:** a proof is that answer with a receipt that includes each call's logits. Every draw checks from the logits alone, in 0.01 s for all 16. A call's logits or a layer check with the model in under 0.2 s.
+- **What was caught:** four answers drawn with other seeds, at their first differing token (0, 2, 2, 0); a forced token at step 9; logits made up at call 5, which pass the draw check and fail the logits check there and only there.
+- **Not covered:** prompt shopping, and another machine.
+- **My error, first attempt void:** I edited `model.py` for batch invariance while the queue ran. The second proof's process loaded the edited file and stopped on a function the running build didn't have. Lesson: a queue's later steps load the source as it is when they start, so nothing a queued step imports may change until the queue ends, Python included.
+  - I rebuilt and checked that default mode's bits hadn't changed: 6 of 6 fixture digests matched. Then I reran everything.
+  - The rerun's honest proof came out byte-identical to the first attempt's, which shows the new build changes nothing on the 1 T model itself.
+- **A gap in my harness:** at call 5 the filtered distribution held one token, so "the likeliest other candidate" had to come from the raw logits. I clarified that in the protocol before the doctored proof ran.
+
+**BI1: PASS (10:05–10:26).** `kansai.use_batch_invariant()`:
+- **How it works:**
+  - Every row of a quantized product is computed exactly as it is alone. K-quants run in groups of up to 8 rows, through kernels whose float sequence per row was already group-independent. Other formats run one row at a time.
+  - Float products use the fixed-order kernels.
+  - Attention takes the same path at every length.
+  - Each token adds its experts in its own router order.
+  - Default mode is untouched.
+- **Qwen3-30B:** one call, chunks of 64 and 512 one-token calls give identical logits and cache rows (default mode: 0 of 512 positions agree).
+  - Prefill got *faster*: 5.3 s against 9.5 s, because grouped int8 kernels beat dequantize-then-float.
+  - Decoding costs 1.25×.
+  - Textzip coded from one call decodes exactly one token at a time, encoding in 6.1 s instead of 36.5 s.
+- **Kimi K2:** 64 ids, identical. One call took 270 s against 774 s, so an answer can be checked 2.9× cheaper already at 64 tokens.
+- **Not new as an idea:** CUDA has batch-invariant kernels, and I found none for Apple Silicon.
+- **Worth trying in default mode:** the grouped int8 prefill alone would make default prefill about 1.8× faster, though it changes default bits.
+
+**VT1: PASS (10:33–10:36).** `kansai.lineage`, on MX1's 6.9 M model:
+- **The sweep:** four schedules sharing 96 warm-up steps went through one store. Each ended bit-identical to training it alone, with 256 steps of work instead of 512.
+- **Forgery:** a forged checkpoint was refused by replaying its segment, and the run fell back one checkpoint and still ended exactly.
+- **Bisect:** it found a poisoned step (a memorised random sequence) at step 101 with 10 probes in 2.5 s.
+- **Undo:** it cost nothing, since the clean run's state was already stored.
+- **How the probe was chosen:** a development check on another canary showed that 16 different random rows barely move, while one sequence repeated drops 1.8 nats and stays there.
+- **Prior art:** branching (Akka), deterministic replay (DETrain), restarts (a patent), bisect-to-divergence (VC3). Not found: sharing identical steps between runs and people with a replay check.
+
+**SW1: PASS (10:37–11:09).** `kansai.llm.swarm.CheckedPool`: three pool servers on this Mac, every routed expert of K2 sent to two of them and taken only if both agree byte for byte.
+- **Honest servers:** one machine's bits at all 17 calls.
+- **A server lying on 30 % of answers:** caught at its first lie (call 0, layer 1, expert 327) and dropped. The output was still one machine's, and the evidence rechecks in 0.11 s.
+- **Two servers lying alike:** they pass agreement and change the output, as designed. With 5 % audits both were caught in call 0, but their first lies had already changed that run.
+- **The open problem:** an exact answer under collusion needs a rollback to the last audited point, not built.
+- **Speed:** 23 s a token here, since the experts are computed twice on one drive. Speed needs machines with their own drives.
+
+**FT1: PASS (11:08–14:29, after a void first attempt).** `python -m kansai.llm.finetune` on Kimi K2, with KansaiML's own documents as data:
+- **The plan it chose:** adapters on layer 60, since one layer's experts fit its memory budget and two didn't.
+- **The run:** the frozen part (60 layers over 20,480 tokens) took 99 minutes with each weight read once, then 120 steps of training took 28 minutes. It stopped by itself when held-out loss stopped improving.
+- **Test text it never chose on:** 8.0 % lower loss (2.784 → 2.562). The frozen output was byte-identical to K2's own, and a run stopped after step 6 and resumed matched an uninterrupted one at every step. Peak 5.71 GB.
+- **A greedy continuation:** with the adapters it picked up how these documents phrase things.
+- **My bug, first attempt void:** `causal_softmax`'s backward captured its own output. That is the reference cycle the old `exp`/`sqrt`/`sigmoid` leak had, so every step's whole graph stayed alive. The footprint reached 15.5 GB by step 14 and swap 10.4 GB.
+  - The fine-tuner's guard paused, then resumed too early, and I stopped it.
+  - Fixed with a detached capture, as in softmax. The leak test now covers it and fails on the old build. The fine-tuner also stops itself if its own footprint passes its budget.
+  - The rerun reproduced the first attempt's 14 steps bit for bit, as it should, since the bug held memory and changed no arithmetic.
+- **Lesson:** a fixture test too small to show memory growth passed a leak that a real run found in ten minutes. A training test should assert that held storage is flat across steps.
+
+**Full suite after the round:** 84 of 86 files passed at first. `test_net` and `test_cli` failed because discovery listed this Mac twice, on loopback and on its LAN address (192.168.68.122), now that its broadcast comes back on this network. That was a real bug: the LAN entry can't be reached when the host listens on loopback only. `discover` now drops an answer from one of this machine's own addresses when loopback answered on the same port, and all 86 pass.
+
+## bfloat16 and float16 training: half the activation memory (2026-11-05)
+
+The owner chose the order for making Kansai worth choosing for big models on a Mac: bfloat16/float16 first, then a compiler that fuses ops, then breadth (more models and ops). This is the first part. Nothing here is a frozen experiment yet: the numbers below are development measurements, and MP1 will be frozen before the measured runs.
+
+**What was there.** float16 and bfloat16 were storage formats. Every op upcast its inputs through `Tensor::to`, which is differentiable, ran the float32 op and cast back. Correct, but the graph then kept the float32 copies and the float32 op's own saved tensors, so a bfloat16 model trained in *more* memory than a float32 one, and slower.
+
+**What changed** (core/src/DTypeDispatch.hpp, Tensor.cpp, TrainOps.cpp, LlmOps.cpp, Compute.cpp, TrainKernels.mm, backend/cpu TrainOps.cpp and Cast.cpp, nn.py, optim.py):
+- **The rule.** An op on low-precision inputs is the float32 op on float32 copies, rounded once to the inputs' dtype. The graph keeps only the inputs in their own 2-byte dtype. Three ways to get the gradient:
+  - `lowp_apply` recomputes the float32 op in backward (the fallback, any op);
+  - `lowp_apply_shapes` keeps the float32 op's backward when that keeps only shapes (add, sub, cat, slice);
+  - `lowp_apply_vjp` takes an explicit backward from the saved inputs (gelu).
+- **Ops with their own path:**
+  - matmul: backward straight from float32 copies of the operands, no recompute. The three float32 backward closures now call one shared `matmul_grads`, the same kernels in the same order.
+  - residual add/sub: the gradient passes through unconverted.
+  - reshape: a view.
+  - transpose and index_select: bytes.
+  - softmax: backward from its saved, rounded output, as Megatron does.
+  - LayerNorm: float32 row statistics kept.
+  - cross-entropy: float32 log-sum-exps kept, a float32 loss.
+- **Conversions.** GPU kernels for float32 to and from float16/bfloat16. They use the CPU's own integer rounding, so a value is the same whichever side converted it. Large CPU conversions now run on all cores.
+- **Optimizer.** `Adam(..., precision=...)` for low-precision parameters:
+  - "master": a float32 copy is the true value, which is float32 Adam exactly;
+  - "kahan": the rounding error is kept in a second bfloat16 tensor;
+  - "stochastic": bfloat16 rounded up with probability equal to the dropped remainder, from a counter-based hash of (seed, step, parameter, element), so a run still replays bit for bit;
+  - "nearest".
+  `moments=bfloat16` halves m and v, as DeepSeek-V3 does. There are CPU and GPU kernels for each.
+- **Also new:** gradient clipping for low-precision gradients on the CPU and GPU, `Module.to(dtype)`, and the fused LayerNorm and softmax paths taking bfloat16.
+- **Two memory fixes that also apply to float32, with no change to its bits:**
+  - backward now drops each intermediate gradient once its node has run, instead of holding every one until the end;
+  - with GPU compute on, buffers whose GPU work has completed are freed every 32 deferred frees, not only after a wait.
+
+**Float32 is untouched.** VC1's 64-step digests are identical to this morning's reference in all five modes: cpu, gpu, fixed, fixed-neon and gpu-fixed, 65 states each. `tests/test_lowp_training.py` checks the rest:
+- each op's value is float32's result rounded once, bit for bit;
+- gradients agree with float32's;
+- a GPT in all four precisions ends within 1 % of float32's loss;
+- bfloat16 training (master and stochastic) gives the same bits on 1 and 12 threads;
+- the GPU matches the CPU's loss.
+
+**Measured (development, one machine, not judged):** the pre-LN GPT of t0_train_bench.py with a 256-token vocabulary, so activations rather than the output layer dominate. Peak live memory was measured with the block cache off (KANSAI_CACHE_MB=0).
+
+| | float32 | bfloat16, float32 master | bfloat16, stochastic |
+|---|---|---|---|
+| d 256, 8 layers, 16 x 256 tokens: peak | 1,318 MB | 759 MB (0.58x) | 734 MB (0.56x) |
+| d 128, 4 layers, 8 x 128 tokens: peak | 96 MB | 62 MB (0.65x) | 58 MB (0.61x) |
+| CPU step (d 256) | 243 ms | 279 ms (1.15x) | 284 ms |
+| GPU step (d 256) | 74 ms | 232 ms (3.1x) | 238 ms |
+
+**What isn't good yet:**
+- **Time on the GPU.** A bfloat16 step has about 1,700 GPU dispatches against float32's 570, and the GPU is busy 239 ms against 72. Nearly all of it is conversions: every op converts its inputs to float32 and its output back, and each conversion is a full pass over memory.
+- **Memory on the GPU.** The peak is *higher* than float32's (3.5 GB against 2.45 GB): the CPU queues work far ahead of the GPU, and the float32 copies wait to be freed until their GPU work completes.
+- **Time on the CPU.** It is 1.15x slower for the same reason, on a smaller scale.
+
+The fix for both is kernels that read and write bfloat16 themselves and keep intermediate values in registers. That is the fusion compiler, the next item.
+
+**Why the gain is memory, not speed:** F2 found float16 gives MLX only 1.24x and 1.15x on this GPU at these sizes, and PyTorch nothing. bfloat16's job here is to fit about twice the model or batch in the same memory, at float32's quality.
+
+
+## bfloat16 on the GPU without conversions: compiler step 1 (2026-11-05)
+
+The owner said to go ahead with step 1 of the fusion compiler: kernels that read and write float16/bfloat16 themselves, the building blocks any fusing compiler emits. A development build, not a frozen experiment; MP1 is still to be frozen.
+
+**Four findings set the design (this M4 Pro, 16-core GPU, macOS 15.6):**
+- **The GPU's 8 x 8 matrix unit is slow on float32 and fast on 2-byte floats.** In a microbenchmark it ran at 1.3 TFLOP/s with float32 fragments, against 5.9 with float16 and 6.2 with bfloat16 fragments (float32 accumulators in both); plain float32 fma's ran at 5.9. My first bfloat16 product loaded bfloat16 and multiplied in float32 fragments, and ran at 0.8 TFLOP/s. That is likely also why the earlier fixed-order attempts on the unit, in float32, got about 600 GFLOP/s.
+- **MPS's GEMM can't take bfloat16.** `MPSMatrixMultiplication` asserts that its inputs are float32, float16, int8 or int16. With float16 inputs it gave its float32 result's bits on 10 shapes.
+- **On bfloat16-valued inputs, MPS's float32 product is an in-order chain.** It equalled an fma chain over k from +0 at 4,000 sampled outputs on each of 15 shapes, the GPT's own included. Products of two float16 or bfloat16 values are exact in float32, so any sum that adds them in k order gives that chain, whatever adds them.
+- **So a bfloat16 kernel on the unit can match both.** One that adds k in order equalled MPS's float32 result rounded once, at every output of 14 shapes. It is the fixed-order product's bits by construction.
+
+**What was built:**
+- **`gemm_lp`** (backend/metal/src/TrainKernels.mm), compiled as its own Metal 3.1 library so the float32 kernels build exactly as before:
+  - 64 x 64 output tiles, or 32 x 32 when 64s would leave the GPU idle (a 256 x 256 weight gradient);
+  - 4 SIMD groups, float16 or bfloat16 fragments, float32 accumulators, k in order from 0; steps past K are never taken;
+  - the output stored as float32 or rounded once to the operands' dtype, with the CPU's rounding.
+
+  On first use it checks itself against a CPU fma chain: 6 shapes, both dtypes, both tiles, both output kinds, with signed zeros, sums that cancel exactly, and bfloat16 products far below float32's smallest subnormal, which round at every step. It is used only if every output matches (`core.gpu_low_precision_gemm_exact()`); otherwise products convert as before. On the GPT's shapes it ran at 2.7–5.0 TFLOP/s, against MPS float32's 1.2–5.3 (a noisy harness).
+- **Kernels for any dtype.** Twelve existing kernels take each operand's dtype as a Metal function constant: softmax, LayerNorm, GELU and cross-entropy, forward and backward; broadcast add/sub/mul; reductions; column sums; gather and scatter of rows; strided copies. They load each operand in its own dtype, compute exactly as before in float32, and round once on store. Copies between two tensors of one 2-byte dtype keep the bits. The float32 pipelines are built with no constant values, so they are the same kernels as before.
+- **Native paths in the ops.** With GPU compute on, these ops run the kernels above on the tensors' own dtypes:
+  - matmul, for two matrices, (..., M, K) @ (K, N), and batched products with equal leading axes;
+  - add and sub;
+  - gelu, transpose and embedding lookup;
+  - LayerNorm, the fused softmax and cross-entropy.
+
+  Where a kernel can't run (a product too small for the GPU, a shape or dtype it doesn't take), the op converts as before, and a gradient comes from float32 copies (`lowp_recompute_grads`).
+- **A cap on memory waiting for the GPU** (`KANSAI_GPU_BACKLOG_MB`, default 256). The CPU queues a whole step ahead of the GPU, so every buffer freed during the step stayed held until the GPU caught up: about as much again as the live tensors. Past the cap, the thread freeing a buffer waits until the GPU has finished the older half of the backlog. The GPU still has the newer half queued, so it stays busy. This applies to float32 too, with no change to its bits.
+- **Smaller fixes:**
+  - LayerNorm's weight and bias gradients are no longer reshaped into views. A view made each leaf gradient a CPU copy that waited for the GPU: 17 waits a step.
+  - `gpu_copy` now takes small copies whose source the GPU still writes.
+  - LayerNorm's bias gradient is rounded to the bias's own dtype, where it used the weight's.
+  - An encoder is ended if encoding throws.
+
+**Bits:**
+- **float32 is unchanged.** VC1's 64-step digests match this morning's reference in all five modes (cpu, gpu, fixed, fixed-neon, gpu-fixed), on the final build.
+- **The native path changes no bits.** Three GPU training steps of the test GPT gave the same parameter bits as the previous build's converting path in all of these: bfloat16 with a float32 master, stochastic rounding and Kahan; float16 with a master; the fixed-order GPU mode; and the CPU.
+- **New checks in `tests/test_lowp_training.py`:**
+  - `check_gpu_native`: 12 ops, in both dtypes. Each value and gradient equals the float32 GPU op on the upcast inputs, rounded once; products are compared with the fixed-order product. The one exception is softmax's gradient, which comes from the saved, rounded output, so it is checked to the dtype's precision. Every result is the same with fixed order on and off. A training step's profile contains `gemm_lp` and neither conversions nor MPS's GEMM.
+  - `check_gpu_memory`: bfloat16's GPU peak against float32's.
+- **The suite:** 87 of 87 files pass.
+
+**Measured (development, one machine, not judged):** the GPT of t0_train_bench.py, d 256, 8 layers, 16 x 256 tokens, 256-token vocabulary. Each figure is the GPU step's median over 10 steps, in two rounds that agreed within 0.3 ms.
+
+| GPU | float32 | bfloat16, float32 master | bfloat16, stochastic |
+|---|---|---|---|
+| step, before (converting) | 74 ms | 232 ms (3.1x) | 238 ms |
+| step, now | 68.8 ms | 69.0 ms (1.00x) | 68.9 ms (1.00x) |
+| dispatches per step, before → now | 567 → 567 | 1,683 → 567 | |
+| peak memory, now, no cap | 2,413 MB | 1,276 MB (0.53x) | 1,250 MB (0.52x) |
+| peak memory, now, 256 MB cap (default) | 1,555 MB | 978 MB (0.63x) | 955 MB (0.61x) |
+
+The CPU path's code and bits are unchanged. This script, which also times clipping and the optimizer step, measured it at 249 ms against float32's 197 (1.26x); the earlier 1.15x came from a different script.
+
+**What it means and what it doesn't:**
+- **bfloat16 now costs nothing on the GPU,** and roughly halves the memory a model's activations and weights take. Time hasn't improved on float32's, and it couldn't much: the products are about 60 % of the step, and the unit's bfloat16 rate is the float32 fma rate.
+- **The rest of the gain needs fusion.** Fused attention would never store the scores, the largest activations. Product epilogues and fused elementwise chains would cut the remaining passes over memory. That is steps 2–4.
+- **Not yet measured against MLX or PyTorch-MPS.** MP1 will do that.
+- **Other Macs are untested.** `gemm_lp` checks itself on each GPU at first use, and where the check fails, products convert as before. Its speed on other chips is unknown.
+- **The CPU still converts,** at 1.26x float32's time here.
+
+
+## Fused attention: compiler step 2 (2026-11-05)
+
+The owner said to go ahead with step 2: attention as one fused kernel, so the (sequence x sequence) scores, the largest activation, are never stored. A development build, not a frozen experiment.
+
+**What it is.** `core.attention(q, k, v, scale, mask=None, causal=False)` (core/src/TrainOps.cpp; kernels in backend/metal/src/TrainKernels.mm), following FlashAttention-2 (Dao, 2023). It isn't new on Apple GPUs: Philip Turner's metal-flash-attention (2024) runs forward and backward there, and splits its backward the same way, into a dQ kernel and a dK/dV kernel with 7 products instead of 5, because Apple GPUs have no native float32 atomics.
+- **Forward.** Each SIMD group owns 8 query rows. For each block of 32 keys it computes its scores in registers, updates a running row maximum and sum, rescales its output, and adds the block's probabilities times V. The probabilities are rounded to the operands' dtype before that product, as FlashAttention does. It keeps each row's log-sum-exp (float32, one per row) for backward.
+- **Backward.** The scores are recomputed a block at a time from those log-sum-exps. One kernel accumulates dK and dV per block of keys, with the scores computed transposed so the products need no reshuffling. Another accumulates dQ per block of queries. Each runs in a fixed order with no atomics, so a run repeats bit for bit; the price is computing the scores twice (7 products, against FlashAttention-2's 5).
+- **Masks.** Causal attention skips the blocks past the diagonal, and its masked keys within a block are excluded. An additive mask is read where it's used, broadcast as `fused_softmax` broadcasts it.
+- **Coverage.** float16, bfloat16 and float32; head sizes that are multiples of 8, up to 128 (up to 64 in float32).
+- **Fallback.** On the CPU, or for a mask that needs a gradient, `core.attention` is the composition: q k^T, then `fused_softmax`, then v.
+- **`nn.MultiHeadAttention(fused="auto")`** uses it for float16/bfloat16 with GPU compute on. Float32 keeps the separate ops unless `fused=True`, so no float32 result changes: VC1 is identical in all five modes.
+- **Causal masks are recognized.** An additive mask of 0 on and below the diagonal and at most -1e9 above it is run as `causal`, and gives the same bits. That's checked once per mask object.
+
+**How the kernel got here:**
+- **Version 1** had 4 SIMD groups sharing 32 x 32 score tiles through threadgroup memory, with four barriers per block. It was correct at once, but at a sequence of 1,024 its attention (8.3 ms forward, 28.6 backward per step) was slower than the separate ops (about 34 ms).
+- **Version 2** gives each SIMD group its own rows, so scores, probabilities and statistics stay in registers; a row's reductions are two shuffles. The backward went from 28.6 to 21 ms.
+- **The forward needed 8 rows per group, not 16.** With 16 it got 2.6x slower, likely from too many values per thread; with 8 it was back to 8.1 ms.
+- **What didn't help:** 8 or 16 groups per threadgroup instead of 4, and the fast `exp`. The remaining limit appears to be reading 8 x 8 fragments from threadgroup memory: a group of 8 rows uses each K fragment once. That is where to tune next.
+- **Achieved rate:** about 2.1 TFLOP/s forward and 2.9 backward, counting the causal work done.
+
+**Checks** (`tests/test_fused_attention.py`, new):
+- **Accuracy.** Against float64, values and all three gradients are within 6.5e-3 relative (bfloat16), 6.9e-4 (float16) and 1.0e-6 (float32): about one ulp of each dtype. That holds over head sizes 16–128, uneven lengths (100 queries, 77 keys; 37), causal and masked.
+- **Determinism.** The causal flag gives the same bits as its -1e9 mask, and runs repeat bit for bit.
+- **CPU.** Without the GPU it is the composition, bit for bit.
+- **Module.** `MultiHeadAttention` in bfloat16 runs the fused kernel and agrees with the separate ops.
+- **Training.** At 512 tokens per sequence: peak memory 0.47x the separate ops', and the same loss to 1 %.
+- **The rest:** `tests/test_lowp_training.py` still passes, now with the fused path inside its GPU training, and so does the suite (88 files).
+
+**Measured (development, one machine, not judged):** the GPT of t0_train_bench.py (d 256, 8 layers, 4 heads of 64), always 4,096 tokens per step, on the GPU, median of 10 steps (5 at 2,048). The 256 and 1,024 rows are two rounds each; their times varied by up to 2 ms.
+
+| tokens per sequence (batch) | float32 | bfloat16, separate ops | bfloat16, fused attention |
+|---|---|---|---|
+| 256 (16): step | 70.1 ms | 70.4 ms | 68.8–70.3 ms |
+| 256: peak | 1,555 MB | 978 MB | 827 MB (0.53x float32) |
+| 1,024 (4): step | 99.5 ms | 92.7–94.9 ms | 89.6–90.4 ms (1.10x faster) |
+| 1,024: peak | 2,422 MB | 1,442 MB | 835 MB (0.34x) |
+| 2,048 (2): step | 152.5 ms | 133.6 ms | 116.6 ms (1.31x faster) |
+| 2,048: peak | 3,474 MB | 1,994 MB | 849 MB (0.24x) |
+
+**What it means:**
+- **Memory no longer grows with the sequence:** 827–849 MB from 256 to 2,048 tokens, where float32 grows from 1.6 to 3.5 GB. Longer contexts and bigger models fit on the same Mac.
+- **Speed improves with length:** at 256 the three are within noise, at 2,048 bfloat16 with fused attention is 1.31x faster than float32.
+- **Not yet compared with MLX or PyTorch-MPS.** MP1 will do that.
+- **The kernels have headroom:** they run at 2–3 TFLOP/s against the product kernel's 3–5.
+- **Exactness:** the fused kernel is deterministic, but it isn't the separate ops' bits, nor the CPU's. So "auto" leaves fixed-order mode and float32 on the separate ops.
+
+
+## Linear epilogues: compiler step 3 (2026-11-05)
+
+The owner said to go ahead with step 3: fusing what follows a product (bias, GELU, a residual add) into the product's kernel. A development build, not a frozen experiment.
+
+**The rule held here: a fused kernel rounds like the separate ops, so fusing changes no bits.** The epilogue of `gemm_lp` (backend/metal/src/TrainKernels.mm) works in registers, on each output as it leaves the matrix unit:
+- the float32 sum is rounded to the operands' dtype, as the product's output is;
+- the bias is added and the sum rounded, as `add` rounds it;
+- GELU is applied and the result rounded (its input is stored for backward);
+- the residual is added and rounded.
+
+Each step is the separate kernel's own expression; GELU is the same `erf_` code, copied. Only the passes over memory and the dispatches go away. The GPU fusions are float16/bfloat16 only: the float32 product is MPS's, which takes no epilogue.
+
+**What was built:**
+- **`core.linear(x, w, bias=None, gelu=False, residual=None)`** (core/src/TrainOps.cpp) computes [residual +] [gelu(] x @ w [+ bias] [)]. On the GPU in float16/bfloat16 it is one product, with one autograd node. That node's backward uses the separate ops' kernels: GELU's backward from the saved pre-activation, the bias's gradient summed down, and two products.
+- **The fallback replays the separate ops.** Where one of those kernels can't run (a weight gradient over 100 rows, not a multiple of 8), the node recomputes the separate ops in the operands' own dtypes and runs their backward, each with its own fallback. So the gradients are still the separate graph's bits. An earlier version recomputed in float32 and rounded once at the end; the test caught that the bits differed.
+- **Where it's used:** `nn.Linear` adds its bias through it. `TransformerBlock` passes its residual into the attention's output projection (`MultiHeadAttention(..., residual=x)`), and runs fc1 + GELU as one call and fc2 + bias + residual as another. Anything else (another activation, a non-`Linear` layer, kir's tracing placeholders) takes the separate ops.
+- **A bug found on the way, and older than this step:** `lowp_recompute_grads` ran its backward with gradients off when called from inside another node's backward. There a leaf keeps no gradient, so it returned zeros. It hit fused attention's fallback, which `check_backward_without_gpu` now covers, and step 1's add/sub fallback, which in practice never runs.
+
+**Checks** (`tests/test_fused_linear.py`, new):
+- **Every combination is bit for bit.** Bias, GELU and residual in all six combinations, in bfloat16 and float16, on three shapes (36 fused cases), the fallback shape included: value and every gradient equal the separate ops' bits.
+- **GELU on every value.** The epilogue's GELU equals `gelu()` on all 65,280 finite bfloat16 values.
+- **CPU and float32.** On the CPU and in float32, `core.linear` is the separate ops.
+- **Training is unchanged.** Three GPU training steps of the test GPT give the same parameter bits with the fused epilogues as with the separate ops: bfloat16 with a master, stochastic, and float16.
+- **The rest:** VC1's float32 digests are identical in all five modes, and the suite passes (89 files).
+
+**Measured (development, one machine, not judged):** the same GPT and setup as step 2, bfloat16 with fused attention in both columns, on the GPU. The float32 column is step 2's measurement; float32 is unchanged by this step.
+
+| tokens per sequence | float32 | bfloat16, separate epilogues | bfloat16, fused epilogues |
+|---|---|---|---|
+| 256: step / peak | 70.1 ms / 1,555 MB | 69.1–70.3 ms / 827 MB | 65.2–66.1 ms / 713 MB |
+| 1,024: step / peak | 99.5 ms / 2,422 MB | 89.3–89.8 ms / 835 MB | 85.4 ms / 721 MB |
+| 2,048: step / peak | 152.5 ms / 3,474 MB | 114.6 ms / 849 MB | 112.1 ms / 735 MB |
+
+- **About 4–6 % less time and 14 % less memory than the separate epilogues.** The memory falls because the product's output before the bias, and the bias sum before GELU, are never stored.
+- **Against float32,** the three steps together give: at 256 tokens 1.07x faster in 0.46x the memory; at 1,024, 1.17x in 0.30x; at 2,048, 1.36x in 0.21x.
+- **Dispatches per step at 256 tokens:** 567 → 503 with fused attention → 462.
+
+**Where a step's time goes now** (256 tokens; profile mode, which serializes kernels, so the parts sum to more than the step):
+- products: 38.4 ms (29.4 plain, 9.0 with an epilogue);
+- attention: 9.3 ms;
+- the transposes that split and merge heads: 3.4 ms;
+- adds, mostly gradients accumulating where a tensor is used three times: 3.8 ms;
+- GELU's backward: 3.3 ms;
+- Adam: 2.4 ms.
+
+The next fusions are attention reading q, k and v in the (batch, sequence, heads, d) layout so the transposes disappear, and gradient accumulation folded into the products' output. That is step 4's general fusion work.
+
+
+## Heads in place, gradients folded: compiler step 4 (2026-11-05)
+
+The owner said to go ahead with step 4: the two targets step 3's profile pointed at. A development build, not a frozen experiment. Like step 3, it changes no bits: three GPU training steps give the same parameter hashes as step 3's build (`8d4c2346…`, `7ec41619…`, `c41f9a19…`), and float32 is unchanged (VC1 identical in all five modes).
+
+**(a) Attention reads the projections as they come.** q = x @ w_q is (batch, seq, heads * d), each row holding every head. Until now `MultiHeadAttention` reshaped and transposed it to (batch, heads, seq, d) before attention, and back after: four copies forward and four backward per layer.
+- **What changed:** the attention kernels take a head count and a row stride per operand (`slice_base` in TrainKernels.mm), so they read q, k and v in that layout and write the output, and the gradients, in it too. `core.attention(q, k, v, scale, mask, causal, heads=H)` takes that layout, and `MultiHeadAttention` passes its projections straight in.
+- **Bits:** only addresses change, so the results are bit for bit those on split heads, values and gradients, in all three dtypes. On the CPU, `heads=` splits and merges around the composition, as the module did.
+- **A trap I fell into:** a kernel parameter named `T` collided with the `T` dtype macro. The library failed to compile, every call fell back to the composition, and my first "identical" check passed vacuously. The checks now confirm the fused kernels ran (`attention_fwd`/`attention_bwd` in the GPU profile); `test_fused_attention`'s dispatch count couldn't tell the difference.
+
+**(b) Gradient sums folded into kernels.** Where a tensor feeds several ops, backward added their gradients with separate kernels. In a GPT:
+- the first LayerNorm's output feeds the q, k and v projections;
+- each residual stream feeds a LayerNorm and a skip connection.
+
+That was 2 adds per layer for each, 4 kernels and 4 passes per layer.
+- **New in autograd:** `GradNode::backward_acc_fn`. Tensor::backward offers it, for each input, the gradient accumulated so far (not for an input that appears twice in one node). The node may add that sum inside the kernel computing its own gradient, with the separate add's rounding (`round(partial + round(own))`), and then marks it as folded.
+- **Who folds:** the low-precision product's node (both operands' gradient products, through the residual epilogue of step 3), `core.linear`'s, and LayerNorm's (its dx kernel gained an accumulate input, a function constant off in every float32 pipeline).
+- **Bits:** the same as separate adds, because float addition is commutative and these sums have two terms at a time in the walk's order. `core.set_fold_gradients(False)` turns folding off, to check exactly that.
+
+**Checks** (`tests/test_gradient_folding.py`, new):
+- **Heads layout:** 16 cases (dtypes, uneven lengths, causal, masks, head size 128) give split heads' bits, with the fused kernels confirmed running.
+- **Training:** three GPU training steps give the same bits with folding on and off. With it on, a GPT's backward runs no add kernel: the 16 separate adds of the 4-layer test GPT become 8 product epilogues and 8 LayerNorm accumulations.
+- **A repeated input:** x @ x + x isn't folded where x appears twice, and its gradient matches float64.
+- **The rest:** `test_fused_attention` now checks its kernels ran. In the full suite, 89 of 90 files passed. `test_checkpoint` failed its last check once: it compares `ru_maxrss` deltas, a lifetime high-water mark, and measured 4.2 MB without checkpointing where it usually measures 16–19 MB. Rerun alone, it passed 3 times of 3 (5–7x less growth with checkpointing). It runs float32 on the CPU, whose bits this step doesn't change, so the failure is the measurement's. Making that check use Kansai's own storage counters is filed as a separate task.
+
+**Measured (development, one machine, not judged):** the same GPT and setup as steps 2 and 3 (bfloat16, all fusions; float32 from step 2, unchanged since). Two rounds at 256 and 1,024 tokens, one at 2,048.
+
+| tokens per sequence | float32 | step 3 | step 4 | step 4 vs float32 |
+|---|---|---|---|---|
+| 256 | 70.1 ms / 1,555 MB | 65.2–66.1 ms / 713 MB | 57.4–57.7 ms / 645–651 MB | 1.22x faster, 0.42x memory |
+| 1,024 | 99.5 ms / 2,422 MB | 85.4 ms / 721 MB | 77.8–77.9 ms / 653 MB | 1.28x, 0.27x |
+| 2,048 | 152.5 ms / 3,474 MB | 112.1 ms / 735 MB | 103.3 ms / 667 MB | 1.48x, 0.19x |
+
+- **About 12 % faster at 256 tokens and 8–9 % at 2,048,** with dispatches per step down from 462 to 366. That is more than the profile's 7 ms of transposes and adds predicted, likely because those buffers' allocations and frees went too.
+- **Since the converting bfloat16 path of this morning (232 ms, 1,683 dispatches),** the four steps together cut a 256-token step to 57.6 ms.
+
+**What's left, by the profile** (256 tokens, profile mode): products 38.7 ms (27.5 plain, 11.2 with an epilogue) of a 60 ms step, attention 9.0, GELU's backward 3.3, LayerNorm 2.3, Adam 1.6. The products are about two thirds of the step and run at 3–5 TFLOP/s. The next real gain is in the products and attention kernels themselves (tuning, or larger fused blocks), not in removing more passes. A general elementwise compiler over KIR, the plan's original step 4, has little left to fuse in this GPT. It pays for models with longer elementwise chains, such as SwiGLU, RMSNorm and rotary embeddings, which come with Hugging Face import.
+
+
+## MP1: KansaiML against MLX and PyTorch-MPS on real models (2026-11-05/06)
+
+The owner asked for benchmarks on real models against MLX and PyTorch-MPS, after compiler steps 1–4. Both parts were frozen in the protocol before their measured runs, and both passed.
+
+**MP1a, GPT-2 small (124 M) from scratch, bfloat16, 300 steps, 3 seeds: PASS.**
+- Kansai ran at 0.91× compiled MLX's speed (0.813 s a step against 0.742 s) and 1.36× PyTorch-MPS's (1.109 s).
+- Its peak live memory was 0.60× MLX's (4.28 against 7.10 GB) and at most 0.47× PyTorch's.
+- Its validation loss was within 0.008 % of PyTorch's.
+- Memory is each framework's own count of live allocations. The process footprint undercounts what Kansai's GPU path touches, so it is reported, not judged.
+- **A correction found while preparing MP1b:** MLX's `AdamW` has no bias correction by default, and MP1a's harness didn't turn it on. MLX's losses therefore came from a different optimizer than the frozen text says. Speed, memory and the quality bar (decided against PyTorch) are unaffected. MLX's arm was rerun with bias correction as a reported addendum: its loss came out at 6.5242 against 6.5217 without, still 0.55 % above PyTorch's and Kansai's. So the optimizer setting wasn't the cause; MLX's pure-bfloat16 recipe, with no float32 master weights, remains the likeliest one.
+
+**What MP1b needed: `kansai.hf`, and five new GPU kernels.**
+- **`kansai.hf.load(path, dtype, lora=...)`** builds a trainable Llama, Mistral or Qwen2 model from a Hugging Face checkpoint directory:
+  - RMSNorm, rotary positions, grouped-query attention, SwiGLU, q/k/v biases;
+  - a tied output head, the embedding transposed once and frozen;
+  - LoRA adapters on any of the seven projections.
+- **Correctness:** in float32, Kansai's logits match transformers' to a relative 1.5e-5, with 100 % top-1 agreement and the same loss. In bfloat16, Kansai and transformers each differ from float32 by about the same: 0.142 and 0.148 maximum relative error, 97.3 % and 97.7 % top-1.
+- **Kernels:**
+  - `rms_norm_fwd`, `rms_norm_bwd_dx`, `rms_norm_bwd_w`, `swiglu_fwd`, `swiglu_bwd` and `rope`, for bfloat16 and float16 natively. `rope` works on (batch, seq, heads·d) as the projections come, and runs inverse for backward.
+  - The fused attention kernels take a key/value head count, so 14 query heads read 2 key/value heads without copies.
+  - Against float64, the kernels agree to about 3e-3 in bfloat16 and 3e-4 in float16.
+- **`core.lora_linear(x, W, b, A, B, scale, residual)`:** a LoRA projection in three products, u = x·A, then t = scale·(u·B) in the epilogue, then y = x·W + b + t + residual, with t and the residual added in the base product's epilogue. Its backward folds the LoRA path's input gradient into the base product's. It gives the separate ops' bits, values and gradients.
+
+**Memory: autograd held what nobody needed.** Kansai's first MP1b smoke run took 8.60 GB, more than MLX's.
+- **The cause** wasn't the adds I suspected: each autograd node's `inputs` kept its parents' tensors, storage included, for the whole step. Every intermediate lived until backward, saved or not.
+- **The fix:** `set_grad_node` now replaces a node's inputs with storage-free twins (`TensorData::graph_twin`), sharing shape, dtype and the grad node, except leaves that need a gradient. Backward still walks the same graph, but an intermediate nobody saved is freed when the program drops it.
+- **The result:** 6.2 GB of activations became 2.5 GB, and the step fell from 1.40 s to 1.245 s. VC1's digests and the bfloat16 training hashes (`8d4c2346…`, `7ec41619…`, `c41f9a19…`) are unchanged.
+
+**MP1b, Qwen2.5-0.5B LoRA (rank 8 on all 168 projections), 200 steps, 3 seeds: PASS.**
+
+| | Kansai | MLX (mlx-lm, compiled) | PyTorch-MPS (transformers + peft) |
+|---|---|---|---|
+| step | 1.210 s | **1.047 s** | 1.485 s |
+| peak live memory | **4.49 GB** | 10.04 GB | ≥ 9.22 GB |
+| validation loss, before → after | 2.8297 → **2.5898** | 2.8296 → 2.5903 | 2.8302 → 2.5909 |
+
+- Kansai ran at 0.87× MLX's speed and 1.23× PyTorch's.
+- It used 0.45× MLX's memory.
+- All three validation losses agree within 0.04 %, and the seeds rank the same in every framework: the three train the same thing.
+- **The gap to MLX grew from 10 % to 16 %.** The likeliest cause is the rank-8 LoRA products, 8 columns wide, which Kansai's product kernel tiles as if they were wide. That is the next thing to measure.
+
+**CR1: how to show crowd training without a second Mac.** It was frozen before any run. The design:
+- GitHub's macOS runners are four separate machines (M1 virtual machines). Each trains a quarter of a round from a published start, in VC1's exact CPU mode, and publishes a claim.
+- One runner is a lazy cheat.
+- After all claims are published, 4 of each worker's 16 steps are drawn for checking. Each worker reveals the states those steps start from.
+- A fifth runner replays the drawn steps, rejects any worker whose steps don't replay, and averages the rest.
+- The result must be bit-identical to the same round computed on the M4 Pro.
+
+The kit and the workflow are ready locally; the runners need the owner to push.
+
+**After MP1b: where the gap to MLX went (development, not judged).** A profile of Kansai's MP1b step (3 steps in profile mode) showed it GPU-bound: 1.165 s of kernel time in a 1.173 s step.
+- **Products:** 941 ms. The base and output products run at about 5.3 TFLOP/s. The rank-8 LoRA products run at 0.2–0.75, about 140 ms in all.
+- **Elementwise:** 67 ms of multiplies and adds, 168 of them the adapters' gradient scaling (dv = g · scale, a separate pass over a 20 MB gradient in each gate and up adapter).
+- **SwiGLU:** 49 ms. Its kernels did one 2-byte element per thread and reached about 60 GB/s.
+
+What I tried:
+- **A narrow-product kernel: slower, removed.** It was one fma chain per output, so the same bits as the tiled kernel by construction (products of 2-byte floats are exact in float32), and it passed its own check against the CPU's chain. But in a real step its 672 products took 205 ms, against 87 ms on the tiled kernel. That held with one thread per output and also with one per row holding all 8 accumulators. Apple's matrix unit beats scalar fma chains even when three quarters of its 32-wide tiles are empty.
+- **The scale folded into the tiled kernel's loads: kept.** `gemm_lp` can multiply an operand's elements by a constant as it loads them, rounding each as the separate mul would (function constants 9 and 10, `GemmEpilogue::scale_a/scale_b`, `core gpu_gemm_lp_scaled`). LoRA's backward now feeds g and the scale straight into du = dv Bᵀ and dB = uᵀ dv, and dv is never written out. `core.lora_linear` still gives the separate ops' bits (`test_hf_llama`).
+- **SwiGLU four elements per thread: kept.** When every operand is one 2-byte type and the size is a multiple of 4, `swiglu_fwd4`/`swiglu_bwd4` move 8 bytes per access, with each element's arithmetic written exactly as before. On 1.2 M elements with zeros, infinities and extremes, the outputs and both gradients are bit-identical to the one-element kernels', in bfloat16 and float16.
+
+Result, the same profile:
+- elementwise time 67 → 8 ms, SwiGLU 49 → 16 ms;
+- the step 1.16–1.21 → 1.07–1.11 s (wall, 5 steps each; this machine's GPU varied by about 5 % across the evening).
+
+Against MP1b's MLX median of 1.047 s, that is about 1.04×, from MP1b's 1.16×. Not judged: MP1b's verdict stands on its frozen runs, and a new comparison would need its own frozen entry.
+
+Checks:
+- VC1's digests are identical in all five modes;
+- the three bfloat16 training hashes are unchanged (`8d4c2346…`, `7ec41619…`, `c41f9a19…`).
+
+**What's left:** products are about 88 % of the step (957 of 1,090 ms of kernel time). The output layer alone (896 × 151,936) is about 105 ms forward and as much backward.
+
+## The website, the community run's signed switch, and new icons (2026-11-06)
+
+The owner asked for three things: a website on GitHub Pages in the app's own look, with the benchmarks; a way for Kansai
+Odysseus 1.0, the community run and KansaiML's global test fire, to appear only when they say so; and quality icons made
+with ZMode, their own 2.5D sprite editor.
+
+**The signed switch** (`python/kansai/community.py`, `kansai community`, `tests/test_community.py`).
+- **The key:** the owner holds an Ed25519 key made on their Mac (`kansai community keygen`, `~/.kansai/owner/community.key`, 0600).
+  Its public half is `community.OWNER_KEY`, built into every copy of KansaiML and into the website.
+- **Opening the run:** `kansai community announce` signs an announcement (run, status, summary, opening time, how to join, host,
+  links) and writes `docs/community.json`. Publishing that file opens the run.
+- **Who checks:** the website, `kansai community` and the app each check the signature against the built-in key before
+  showing anything. A copy of the site, a hijacked address or a man in the middle can't open a run and lure volunteers to
+  its own host.
+- **The format:** `{format, key, payload, signature}`. The signature covers the payload text's UTF-8 bytes exactly as
+  written, so nothing is re-serialized before checking, and the payload is parsed only after it checks.
+- **Ed25519 itself** is RFC 8032's reference algorithm in plain Python, because the standard library has none and a verifier
+  mustn't need anything installed. It matches the RFC's three test vectors: keys, exact signature bytes, verification
+  (about 10 ms each). The page carries the same algorithm in JavaScript, with BigInt and Web Crypto's SHA-512.
+- **What's refused:** a swapped host, a forged, malformed or out-of-range signature, a wrong format, an oversized file and
+  an expired announcement, in Python and in the page. With nothing announced, the real address answers 404, and the
+  command says "hasn't been announced yet".
+- **Privacy:** nothing is fetched in the background. The app checks only when someone presses "Check whether it's open",
+  and PRIVACY.md now says so.
+
+**The website** (`site/` builds `docs/`).
+- **Same materials as the app:** titles in the app's 5×7 pixel face, drawn as SVG with its one-pixel shadow. Panels,
+  buttons, wells, chips and the rail's selection are 9-slice SVGs of the app's `PixelFrame` in its palette, and the
+  ground carries the app's Bayer-dithered band.
+- **Layout:** a sidebar rail like the app's on desktop, and a tab bar on a phone.
+- **Numbers:** every benchmark figure, and the ledger's 111/32/46, is read from the verdict files and RESULTS.md at build
+  time.
+- **The community section** is empty and hidden until a signed announcement checks; its rail item appears with it.
+- **Checked in the browser** at 1440, 800 and 375 px:
+  - a genuine announcement, signed with the real key in a preview copy only, renders;
+  - a tampered one stays hidden;
+  - nothing overflows sideways.
+- **A frame bug found and fixed:** stray line segments appeared at the middle of every panel edge. The cause was the 9-slice
+  corner slices being smaller than the inner rings' stepped corners (inset plus two steps), so the stretched edge slices
+  weren't uniform. The build now asserts that each corner slice is large enough.
+
+**Icons.**
+- **New icons:** four, in the app's art script (`app/art/build_art.lua`): chart, book, globe and branch, each with a red
+  tile. Re-running the script first reproduced all 44 existing sprites pixel for pixel, so no hand edits were lost.
+- **ZMode animations:** the logo tile and the Odysseus emblem, each as a flat slab with a thin edge, swaying 28° either way
+  with an 8° tilt: 24 frames at 12 fps, a seamless loop (`site/zmode_sprites.sh`).
+- **Spin tried first:** a full 360° turn showed glitches near edge-on, and depth taken from the artwork extruded the white
+  strokes into streaks, so the sway replaced it.
+
+**The app:** the empty Runs page and the About dialog have the check button, and show a verified run's details with
+"Signed by KansaiML's owner". A closed announcement looks like none. The app's self-test passes against the real
+command line, and the new screen is `app/shots/03c-runs-community-open.png` (demo content).
+
+## MP1c, a model only Kansai fits, and a faster product kernel (2026-11-07)
+
+The owner asked for a model that only Kansai fits, then a speed improvement. First, 30 GB of the internal disk was freed
+(caches, installers of installed apps, unused models, with the owner's approval). The new model went on the external SSD.
+
+**Choosing the model.**
+- **The GPU's limit:** macOS lets the GPU use at most 16 GiB of this Mac's 24 GB (Metal's recommended working set). A 7B
+  model's bfloat16 weights alone are 14.2 GiB, so nothing can fine-tune one here.
+- **The pick:** Qwen2.5-3B. Scaling from MP1b's measured peaks predicted about 14 GiB for Kansai and about 28 for MLX's
+  standard LoRA setup. It's under the Qwen Research License, which the owner accepted for the test.
+- **The other apps:** the first smoke run didn't fit even for Kansai. Safari's 22 page processes held about 11 GB, so the
+  owner's apps were closed for the day's runs.
+
+**MP1c (frozen; PASS, KANSAI_PROTOCOL.md).** MP1b's recipe ran unchanged on the 3B model.
+- **Standard setups:** Kansai trained in 14.15 GiB at 5.68 s per step. MLX's and PyTorch's overflowed into swap during
+  their first step, on both attempts.
+- **With gradient checkpointing,** both of the others fit: MLX in 12.48 GiB at 6.67 s, PyTorch at 9.24 s. All three ended
+  within 0.011 % of each other.
+- **What a reader should take from it:** Kansai fits by default, and it is faster than the others' way to fit. It is not
+  the only framework that can.
+- **A rule fixed before any measured run:** the queue's memory gate first counted the model's own file cache as used, and
+  it stopped the queue before its first run. It now counts memory that no program holds.
+
+**The product kernel.** After MP1b's speed work, Kansai's MP1b step was 1.12 s today; products were 87 % of it.
+- **Measuring first:** a per-shape comparison with MLX's matmul on MP1b's shapes showed MLX's kernel 15–27 % faster on the large ones. That
+  is where the gap was.
+- **No help on their own:** prefetching the next tile's reads, a swizzled grid (so a block of the second operand is reused
+  from cache), and an aligned variant without bounds checks.
+- **The change that paid:** 16 values of k per tile instead of 32, giving 5.1–5.4 TFLOP/s against 4.6–4.9. With it, the
+  three changes above did help on the real step: 1.082 s with none of them, 1.03 s with all three.
+- **Tried and removed:**
+  - float32 fragments: exact, but 5 × slower on this matrix unit;
+  - per-lane fragment reads: no faster than `simdgroup_load`;
+  - 64 × 128 tiles: 12 × slower, as 32 accumulators per SIMD group spill;
+  - k-steps of 8 and 32: slower.
+- **Bits:** k still runs 0, 1, …, K − 1 in order through every accumulator, so nothing rounds differently.
+  - The library's self-check against the CPU's in-order chain passes, now with two more aligned cases.
+  - The three bfloat16 training hashes are unchanged (`8d4c2346…`, `7ec41619…`, `c41f9a19…`).
+  - VC1 is identical in all five modes, and the suite passes 92 of 92.
+  - Kansai's MP1b losses repeat MP1b's frozen seed-1 run bit for bit, so neither round of speed work changed any arithmetic.
+- **Result:** 1.12 → about 1.03 s per step in development.
+
+**MP1d (frozen; PASS).** It reran MP1b's Kansai and MLX arms side by side, in alternating order.
+- **Speed:** Kansai 0.964 s against compiled MLX's 0.990 s, so **1.03 × MLX's speed**. Kansai was faster in every seed.
+- **Bits:** every one of the 600 training losses, and every validation loss, equals MP1b's frozen runs exactly.
+- **What the code did:** MLX's own step was 0.95 × its MP1b time, so the quiet machine accounts for about 5 % of Kansai's
+  1.210 → 0.964 s, and the code for the rest.
+- **Also seen:** MLX's losses repeat MP1b's exactly too.
+
+**The website** now shows MP1d and MP1c from their verdict files. MP1a stays beside a short note on where the speed
+came from.
+
+## Version 1.0.0 (2026-11-07)
+
+The owner set the version to 1.0.0 for the public release.
+
+**What changed:**
+- `pyproject.toml` (with the PyPI status "Production/Stable"), the command line's fallback, the app's and installer's
+  build defaults, and their demo screens.
+- The website's footer now reads the version from `pyproject.toml` when it builds.
+- The app's community-run line no longer says the run opens "when KansaiML is released": it opens once it's announced.
+
+**Before publishing, a full check:**
+- **Tests:** the suite passes 92 of 92; VC1's exactness check is identical in all five modes.
+- **Packaging:** a wheel built the way CI builds it (`kansaiml-1.0.0`) installs into a clean environment, trains XOR there
+  outside the source tree, and `kansai --version` says 1.0.0.
+- **The app:** it builds at 1.0.0 and its self-test passes against the real command line. All 23 screenshots were
+  re-rendered from the bundle.
+- **The installer:** its end-to-end test passes 53 of 53 checks. Its 10 screenshots were re-rendered.
+- **Files:** all 300 Python files parse, all 764 JSON files load, the shell scripts' syntax checks pass, the 4 workflows
+  parse, and no relative link in the docs or on the built website is broken. Every pinned GitHub action points at a real
+  release.
+- **Privacy:** no keys or tokens, no model weights, the owner's key appears nowhere, and the private plan stays out of the
+  repository. Two old scripts named the owner's private services; they now don't (`run_r2.sh` reads the labels from a
+  local file), and the protocol records both edits.
+- **Frozen files:** MP1b, MP1d and CR1 (after its clarification) match their hashes. MP1a's harness gained a flag after
+  its runs, and MP1c's library was rebuilt after its runs, both as recorded.
+
+## Track VC: training anyone can check, and a referee that needs one step
+
+The owner asked what could make KansaiML revolutionary. My answer: none of its ideas is new, but three directions could matter, and all three rest on Kansai's bit-exact training:
+- **Many machines as one cluster,** with modules trained apart and combined (Branch-Train-Merge, DiPaCo).
+- **A model anyone can audit** by replaying disputed steps.
+- **Knowledge that can be deleted exactly** from a store beside a small core (SILO, memory layers).
+
+Checking the field before answering corrected me. I had said nobody verifies volunteer work exactly, but Gensyn's Verde does that on GPUs, at about 60 % extra cost, and Nous Research's Psyche trains across the internet. So what Kansai could add is narrower: Macs, exactness built in rather than added, and an open run with no blockchain.
+
+The track is frozen in the protocol (VC1–VC4, plus VC5–VC8 planned). Tonight:
+- **VC3 passed.** `kansai.verify` is a state hash over weights and Adam's state, a binary search over two machines' hashes, and a referee that replays one step. It caught 40 of 40 cheats of four kinds at their own step and never blamed an honest machine, always with 7 hash requests a side and one replayed step. Honest machines on 1 and 8 threads agreed at all 65 states.
+- **VC1's bar A holds so far** for the CPU and GPU paths: the same bits on every run, and across thread counts.
+- **The hard question is still open:** do *two different* Macs agree? Kansai's large matrix products go through Apple's Accelerate on the CPU and MPS on the GPU, which may run different code on different chips. Kansai's own loops (the portable build) are fixed in the binary, but at about 80 s a step they're far too slow to use. So a fast fixed-order kernel is likely the real work, and VC2 sets its bar at Verde's 1.6×. Answering VC1 needs a second Mac.
+- **VC4 is queued after KD1:** modules that never communicate against one model at equal compute.
+
+## Security 5: checking this machine instead of scanning it, and trust that's earned
+
+The owner asked whether KansaiML should search a computer for malicious software and refuse to let it join if it finds any. I advised against it:
+- **It would prove nothing to a run.** A member who wanted to cheat would run a changed copy that reports itself clean.
+- **It would break the privacy promise.** PRIVACY.md says a host learns nothing outside a short list, and a scan of a member's files contradicts that.
+- **Antivirus is its own craft,** and a weak one gives false comfort.
+
+A run is protected by what it accepts, and a member by nobody else being able to tamper with their KansaiML. Four pieces do that:
+- **`kansai doctor`.** It checks only KansaiML's own files and process.
+  - Critical: running as root; `~/.kansai` or a secret in it readable by others; a symlink in it; KansaiML's code or its Python writable or owned by another user; `DYLD_INSERT_LIBRARIES`; a `PYTHONPATH` folder others can write to.
+  - Warnings: `PYTHONSTARTUP` or `PYTHONINSPECT` set; a joined run without a well-formed pinned certificate.
+  - `join`, `host` and `work` refuse while anything critical is found. `--unsafe` goes ahead and says so, and `--fix` repairs permissions without deleting anything. On this Mac it found nothing.
+  - It found a real bug: `os.makedirs` creates intermediate folders with the default 0755, so the folders it made in `~/.kansai` (jobs, models, a run's folder) could be listed by other users. They're now closed explicitly.
+  - Its own test found that it followed a planted symlink when reading a pinned certificate. It no longer does.
+- **Every file from a host is checked before use** (`kansai.scan`). The GGUF reader now has hard limits on its header, keys, tensors, strings, arrays, nesting and dimensions. safetensors offsets must fit the file, and JSON is size- and depth-checked before parsing. Hostile files built to exhaust memory or the parser were each refused in under 2 seconds, and a download that fails is deleted.
+- **Probation.** Results used to be sampled from the start, so a machine falsifying one window got through more often than not (5 times in 9, with 4 of 9 windows rechecked). Now every window is checked until a machine has 5 results accepted, and again for a week after any rejection. In the test, a new machine that falsified one window of its first result was caught.
+- **Bans.** `kansai ban WHO|ADDRESS` keeps an address, or every address a user joined from, out of the run. An IPv6 address counts as its /64. The ban is checked before an invite is even tried. The list holds keyed pseudonyms, and `forget` leaves them, since erasing them would lift the ban. PRIVACY.md and the Odysseus notice now say so.
+
+The collaboration and security suite (10 test files) passes.
+
+## Kansai Odysseus 1.0: a plan, a look, and keeping a privacy notice true
+
+The owner wants to host a public run when KansaiML is released, to train its first community model: Kansai Odysseus 1.0. Its plan (`ODYSSEUS.md`, kept out of the public repository for now) works out how big that can be. Kansai trains at an estimated 3 TFLOP/s per Mac (2.5 measured on a small model, 4.7 on large matrix products). A compute-optimal model costs 6·N·D operations on 20 tokens per parameter. 350 M parameters is the size every 16 GB Mac can train, and it finishes in about a week with 20 volunteers at half their power. 1 B needs 32 GB machines and about six weeks; 7 B would take years. The quality to expect is GPT-2 Medium's. What's new is who trains it.
+
+The plan's gates come before any of that: DL1 tonight, then DiLoCo between real machines (DL2), and DL3, the most important for a public run: what one dishonest volunteer can do to the model, and whether clipping, a trimmed mean and replaying sampled rounds stop it.
+
+A public run is a service, so it needs terms and a privacy notice. Drafts are in `odysseus/` for a lawyer to check. Writing the notice exposed two promises the software couldn't keep:
+- **IP addresses for a limited time.** The audit log is append-only, with each entry holding the previous one's hash, and it stored addresses directly, so they could never be deleted. It now stores an HMAC pseudonym. The addresses themselves are in a separate file only the owner can read, dropped after 90 days.
+- **Deleting a member on request.** The log only ever referred to members by random ids. `kansai forget` now erases a removed member's names, keys and addresses, and the hash chain stays whole.
+
+The art now follows the owner's logo (assets/KansaiML.png, 80 × 80 pixels in four colours):
+- **Style:** solid white shapes with a black shadow one pixel down and right, and red tiles with the logo's frame and cut corner. I measured both from the logo's pixels.
+- **How it's made:** a Lua script run by Aseprite builds editable `.aseprite` sources: 33 icons as named frames with separate glyph and shadow layers, 8 tiles, and an emblem for Odysseus, a galley under a sail with the logo's K cut out of it. A second script exports them after hand edits.
+- **What one look fixed:** a thin envelope, a muddled eye, and a sail that read as the character 中.
+
+## Security 4: file descriptors, floods, and the papers a public project needs
+
+**A host could be taken offline by idle connections.** macOS starts apps with a soft limit of 256 open files, and a host launched from the app inherits it. A few hundred idle TCP connections, from 8 addresses to get past the per-address cap, used them all up. Honest machines then couldn't connect, and the owner's next change failed to save, leaving the host's memory and its disk disagreeing (demonstrated). The host now raises its own limit as far as the system allows and keeps 256 descriptors in reserve. A save that fails now drops the unsaved change from memory too, so memory always matches what's on disk.
+
+Three more came from reading the code:
+- **Log floods.** A member re-reading a model's first chunk, or changing its key in a loop, wrote a line to the audit log and synced it to disk each time. That's about 5 GB a day of log, and a disk sync on every request. Now a download is logged once an hour, and a key can change once a minute.
+- **Invite pile-up.** Anyone allowed to invite could make invites without limit, and dead ones stayed in `state.json` forever, which every change rewrites. Now each user can have 50 open, and dead ones are dropped.
+- **IPv6.** The lockout and connection limits counted each IPv6 address separately, though one machine usually holds a whole /64. They now count the /64.
+
+No terms of use or cookie policy is needed: KansaiML runs no website or service and sets no cookies, and the Apache licence is its terms. What a public project does need, now added:
+- **SECURITY.md:** how to report a vulnerability, how collaboration is protected, and its known limits.
+- **PRIVACY.md:** KansaiML collects nothing, and the page lists what a run's host learns about members and keeps.
+- **A notice before joining** that says the same.
+- **`THIRD_PARTY_NOTICES.txt`:** nanobind's BSD licence and tsl::robin_map's MIT licence require their notices to ship with any binary that contains them, and Kansai's compiled extension does. That was missing until now.
+
+## Security 3: a white-hat pass, exploit first
+
+This time every suspicion had to become a working exploit before it counted, and every fix a regression test. Four held up against the hardened code:
+
+- **One unauthenticated message froze the host for 3.3 s.** Python 3.9 parses a decimal integer in time quadratic in its length. The host parses JSON on its event loop, so a hello holding a million digits stopped every other connection while it was read. A few such connections in a loop would freeze the host for good. Now no number may be longer than 20 digits, nothing before login may exceed 64 KiB, and a deeply nested message is refused rather than raising an error no one catches. The exploit now gets its connection closed in 0.01 s.
+- **A viewer could break the owner's app.** Python's JSON reader accepts `NaN` and `Infinity`, which aren't JSON. One status report with `NaN` went into every member's view, and the app's strict JSON reader can't read it. Both directions now refuse them, and shares must be numbers.
+- **A host could write files outside `~/.kansai` on a joining machine.** The run's name comes from the host and became a file name. A host that called its run `../../Library/LaunchAgents/com.evil` got `com.evil.json` written there. A `.json` in that folder isn't run, but the same trick could overwrite any JSON file the user owns. Names from a host are now reduced to safe characters, and every path in `~/.kansai` is checked.
+- **A member that stopped reading broke the owner's moderation.** Its connection still had a reply waiting to go out when the owner made a change. The host then waited on the same connection a second time to send it a notice, which asyncio refuses with an assertion. The owner's command failed, and the rest of the notices and disconnections in that pass never went out, the disconnection of a just-suspended machine among them. Notices are now queued without waiting, and a machine that falls 8 MB behind or stops reading for 30 s is cut off.
+
+Two more came from reading the code; neither can be shown reliably with a single exploit:
+- **Thread races.** A teacher's check and a model read ran on worker threads, and from there wrote the run's state and audit log while the event loop did too. Every change to the run now happens on the loop, and only the heavy part runs elsewhere.
+- **Jobs of any size.** A volunteer took jobs of any size. It now refuses one over 65,536 tokens or k = 32.
+
+Also: invites last at most 30 days with at most 1,000 uses, and the interactive session no longer keeps invite codes in its history file. And a limit is now written down rather than left implicit: anyone who reads a run's `state.json` can join with any of its open invites, because over the network the stored hash is what a joiner proves it knows. Only a PAKE would avoid that.
+
+A second tester took the newest code: model downloads, key changes, the app, the installer and the release pipeline. It found:
+- **The installer trusted whoever controls the GitHub release.** Its only check was a checksum from the same release, and it then turns off macOS's first-launch check for the app. Releases are now signed with an Ed25519 key you keep offline (`packaging/sign-release.sh`). The installer carries the public key and refuses a release it can't verify. The build jobs lost write access; only the job that publishes the release has it.
+- **Two `kansai` processes changing a machine's key at once could lock it out for good** (demonstrated). Key changes now hold a file lock and re-read the key first, and each write uses its own temp file. Twenty key changes from two processes at once left the machine able to log in.
+- **The installer ran Python with whatever environment it was started in.** It now runs isolated, with a clean environment.
+- **Smaller ones:**
+  - A file model and a folder model could share a hash; hashes now carry what they name.
+  - A cached model was used without being checked again.
+  - Downloads had no size cap (now 100 GB unless raised).
+  - The app passed ids from a host where the command line could read them as options.
+  - `install.sh` overwrote an existing `kansai` command.
+
+The symlink tricks it tried against downloads were all refused.
+
+## KD1 frozen, models for volunteers, and a second hardening pass
+
+KD1 is the test of the claim behind "hyperzip feeds the AI": does a student taught from a pack need less training? The D-series had already settled which packs teach. Top-8 labels, the format volunteer jobs produce today, kept almost none of the gain (D1, D2b-tail8). The teacher's 4-bit hidden states, or product-quantized codes at 64 bytes per token, kept about 90 % (D3c). A teacher about 3.7× the student's size taught best (D5-M, 0.28 nats better than plain training). None of them measured training saved. KD1 trains students from D5-M's pack on a half, a third and a quarter of the steps, against plain training on all of them. It passes if half the steps does at least as well. It's queued after R2.
+
+If it passes, volunteer jobs should switch from top-8 labels to that format. That isn't built yet, and shouldn't be until KD1 says it's worth it.
+
+Volunteers can now fetch the model their jobs need from the host, over the same session, in checked chunks they can resume. Only formats Kansai reads without running anything can be shared: pickled PyTorch files can run code when loaded, so a run can't publish them. The machine checks the host's file list again before writing a byte, writes only inside its download folder and never past a file's listed size, and checks every file's SHA-256 and then the whole model. A test plays a hostile host sending `../../.zshrc`, extra bytes and corrupted data; all are refused. `kansai work --model auto` fetches the run's teacher by itself.
+
+The second hardening pass:
+- **Ciphers:** TLS 1.2 is limited to forward-secret key exchange with AES-GCM or ChaCha20. Apple's Python ships LibreSSL 2.8.3, which has no TLS 1.3.
+- **Secrets:** machines replace their secret every week. The new one is written down before the host is told, so a crash in between can't lock the machine out; a test crashes it on purpose.
+- **Jobs:** a machine holds one job at a time, so nobody can take the whole queue. Three results failing their check within a day suspend the machine on the owner's authority.
+- **Limits:** a machine may have 4 sessions open and make 200 requests a second.
+- **Logging:** model downloads are logged.
+
+Keychain storage for secrets is still not done. The macOS Keychain asks the user before a program reads an item, and it can ask again whenever Python's path changes. An unattended `kansai work` would then stall on a dialog nobody sees. Secrets stay in files only you can read, as SSH keys do.
+
+## Collab 3 and J1: machines join over the network, a command line, and the first volunteer work
+
+The network part waits on DL1 only where it moves weights. Joining, identity and permissions are the same whatever DL1 says, so they're built now (`kansai.net`). A host serves a run over TLS with a certificate it makes for itself. A joining machine never sends its code: the host sends each open invite's salt, and the joiner proves it holds the code with an HMAC that also covers the certificate it saw. The host then proves the same back. A machine in the middle with its own certificate fails both checks. The test builds exactly that, a relay that reads everything, and the join through it failed while the code itself never showed up in what the relay saw. After joining, a machine pins the host's certificate and sends nothing to any other. Every request is checked against the machine's permissions at that moment. Suspending or removing it closes its connection at once, and a run that moves to another server sends its machines there.
+
+What protects a code: anyone who connects can try guesses offline, at one 100,000-round PBKDF2 each, so about 10^20 hash operations for a 15-digit code that's single-use and expires in a day. A proper short-code key exchange (SPAKE2) would leak nothing at all, but Python's standard library has none, and I'd rather not write one.
+
+`kansai` is the command line. With no arguments it opens an interactive session like Claude Code's, with a box, a context line and commands with or without a slash. Hosting runs in the background there while you keep typing. Every command also takes `--json` for scripts and for the app.
+
+J1 is the first work a volunteer can do without syncing: label text with a teacher model's top-k next-token log-probabilities, for distillation. A job is data in a fixed binary format, and the result comes back in one. The host recomputes a random sample of windows from every untrusted result. With half of a result's windows falsified and 4 of 9 rechecked, it caught 37 of 40, about what 1 − 2⁻⁴ predicts. `kansai work --model PATH` takes jobs, runs them within the machine's limits and hands them in. Accepted labels pack into a hyperzip file for training. Whether they make training faster here is an experiment still to freeze.
+
+Linux: Kansai's C++ already fell back to plain loops wherever it used Accelerate, so a Linux build needed only OpenBLAS wired in and a bindings fix. `KANSAI_PORTABLE` builds that path on this Mac, into its own folder so tonight's runs kept the real build. 63 of 65 test files passed. One test assumed a GPU and now skips without one. The other asserts a speed gain that slow plain-loop matrix products drown out. The resource limits read `/proc` on Linux. CI builds and tests it on Ubuntu from the next push, without failing the workflow until it has passed once.
+
+Installing: `packaging/install.sh` makes a private environment, installs `kansaiml` and links `kansai` into `~/.local/bin`, without root. It worked here with Apple's own Python on a hand-assembled wheel. The Debian package, the apt repository script and the Homebrew formula are written but can't be tested on this Mac. Publishing any of them needs the owner's accounts and a signing key. The package is now `kansaiml` on PyPI; the import name stays `kansai`.
+
+R2 is ready to run. Its open details are frozen in the protocol: prompt 0 calibrates the speed model and prompts 1 and 2 are judged, the float64 reference covers 48 sampled positions, and YaRN's two settings are scored on 512 held-out tokens. Decoding one K2 expert in float64 takes 0.54 s, so checking every position would have taken about 8 hours. The decoding now runs on several processes, and the sums run in the same order, so the result is bit-identical (checked). A dry run on GLM-4.7-Flash found three bugs before K2 ever ran. The float64 pool's processes re-ran the script. In zsh, `log` is a built-in, so the USB-reset check read nothing. With `/usr/bin/log`, it matched its own command line, the same trap as this morning's `pgrep` stall.
+
+The Mac app and its installer (`app/`, `installer/`) use a pixel look in five colours of red. The app is a front end to `kansai --json`, so it can't drift from the command line. The installer downloads a release and refuses it unless the SHA-256 matches. It installs the app, makes a private Python environment for the command line, and links `kansai` into `~/.local/bin`. Its end-to-end test passed 32 of 32 checks against a fake local release, and the app's live check against the real command passed 25 of 25. Neither has been used in a real window yet.
+
+Then a security review, by a fresh reviewer told to attack the network layer, membership, jobs, command line, app and installer, and to report rather than fix. It found three serious holes, each shown with a working script:
+- A member could lift the owner's suspension of one of their machines from another of their machines, so suspending a machine did nothing.
+- One status report of a megabyte from any member made every `members` answer too big to send. Every moderation command looks members up first, so the owner couldn't even remove the attacker without stopping the host.
+- Invites made by an admin kept working after that admin was removed.
+
+Restrictions now remember who placed them and come off only by that person or someone who outranks them. Status reports are a few hundred bytes of known fields, and an answer that's still too big becomes an error rather than a dropped connection. An invite works only while its maker could still make it.
+
+The smaller findings are fixed too:
+- Wrong session secrets used to count toward the invite lockout, so they could lock out everyone behind one address; they no longer count.
+- A hostile host can make a joining machine do at most 32 million rounds of key derivation (about 10 s), not 11 minutes.
+- Names must be printable, and anything printed from another machine is stripped of control characters, so no terminal escape codes can come through.
+- Discovery answers with the port alone, once a second per address.
+- Redirects can't point at link-local or loopback addresses.
+- There are connection caps.
+- Run files are created readable only by their owner.
+- The workflows' actions are pinned to commits.
+- The install script builds from GitHub until someone registers `kansaiml` on PyPI, since until then anyone could.
+
+The reviewer's own scripts are now refused. The GGUF reader, the job formats, TLS, the installer and the app's way of running commands held up.
+
+Writing the fixes had a bug of its own: the discovery rate limit used 0 as the time of "no answer yet". On this Python the monotonic clock starts near zero, so that blocked every first answer. The test caught it.
+
+Bugs and lessons along the way:
+- A host started in the background by a shell ignores Ctrl-C (SIGINT), so three of my test hosts outlived their tests. `host` and `work` now also stop cleanly on SIGTERM, and on SIGINT even when started that way.
+- macOS's LibreSSL writes `-newkey ec` keys with explicit curve parameters, which no TLS server accepts ("no shared cipher"), so hosts use RSA.
+- My first `members` showed a command-line call as an online machine; "online" now means a machine that's reporting.
+- One of my tests swallowed its own assertion; fixed before it could hide anything.
+
+## Collab 2: how much a machine gives, and the first test that matters
+
+Volunteers need control over their own machine before they'll lend it, the way BOINC has offered for twenty years. `kansai.resources` gives the machine's user ceilings for CPU, GPU and memory. In adaptive mode those shrink to what other programs leave free, and below a floor Kansai pauses, resuming only once it's a margin above, so it doesn't flap. The run's owner sets a minimum and maximum of their own, for the whole run, one user or one machine. The tighter ceiling and the higher floor win. macOS can't cap one program's share, so Kansai holds itself back with a duty cycle: after each step it waits long enough to stay inside its share. A real CPU loop came out at 4.7 % against a 5.7 % limit. My first version of that test set the limit above what the loop used anyway, so it tested nothing; the second measures the loop first.
+
+`kansai.diloco` is the training method: workers train alone for a round, then the shared weights take a Nesterov step along their average move. With one worker and the outer step switched off it matches plain training to 1e-6. DL1 asks the question everything else rests on: do 4 machines syncing every 100 steps, with a quarter of the steps each, get within 2 % of one machine taking all 7,324 steps? It's frozen and runs after tonight's queue. If it fails, the networking needs rethinking before it's built, so networking waits for it.
+
+## Collab 1: who's allowed in
+
+Dense 1T can't be trained on one Mac by anything known, and the only lever that moves it by orders of magnitude is more machines. So KansaiML starts on training across machines, beginning with who may take part, since that's needed whatever the training method turns out to be.
+
+`kansai.collab` keeps a run's members. The owner makes invites: 16-digit codes, four groups of four, single-use, with an expiry and a role. The last digit is a check digit, so a mistyped digit is caught on the spot. The host stores only a slow salted hash, so the code can't be read back, and a source that sends five wrong codes in a minute is locked out for ten. Once in, a machine is known by its own key. Roles run owner, admin, trusted, worker, viewer, and the owner or an admin can grant or take away permissions for a user or a single machine. Nobody can change someone of their own rank or give away a permission they don't have. Every change goes into a hash-chained log.
+
+The tests caught two of my bugs: `grant` let an admin hand out a permission admins don't have, and saving reordered the members. Both are fixed. Nothing goes over a network yet. The next steps are the training method (DiLoCo-style, simulated on this Mac with a frozen bar), then two processes talking over localhost, then two real machines. Volunteers' machines will only ever receive data in fixed formats, never code to run.
+
+## R2g: K2's router checks out on real weights, and a bug turns up in the checker
+
+GLM-4.7-Flash has the parts of K2 that V2-Lite lacked: the sigmoid router with its selection bias, the q_a/q_b query, and the newer file layout for latent attention. Kansai's exact mode matches an independent float64 model of the file to 3.6e-12 nats, and its int8 mode is as close to that model as llama.cpp is. The router, bias and attention are right at 30 B parameters, on trained weights.
+
+The float64 model is what broke. It had never seen a float16 tensor, and the dequant helper it fell back on returned zeros for unknown formats instead of failing. That's fixed: it raises now. It also read the absorbed head widths where the newer layout keeps the per-head ones under `_mla` keys. Kansai's loader already did this correctly, but K2's file uses the same layout, so this bug would have stopped the reference in the K2 run. Finding that in minutes on a 12 GB file is why R2g was there.
+
+Two process mistakes from the same day, both cost time only. The queue sat idle from 01:59 to 08:23, because each script waited for its predecessor with `pgrep -f` on names that also appeared in its own launching shell's command line, so it waited on itself. It now runs from a script file. And three new test names, X1, S1 and P1, were already taken by October tests, so they're now MX1, ST1 and LP1. Then memory: with the other large process up, MX1's expert arms and the float64 head pushed swap past their limits and were stopped. With it paused, both run.
+
+## F1, F2, ST1: faster than MLX; float16 and Strassen don't pay
+
+MLX is Apple's own framework, and the obvious thing to compare against on this machine. On the same two transformers, with the same step and parameter counts, Kansai's GPU step was 1.71× faster on S and 1.45× on M, and 1.37× and 1.16× faster than PyTorch-MPS. The bar only asked for 0.8×. Two things temper it: the timings swing by about 20 % from run to run, and MLX was used without `mx.compile`, as an ordinary user would write it.
+
+Float16 was meant to be the big cheap win. It isn't, at these sizes: MLX gained 1.24× and 1.15×, and PyTorch got slower. The steps aren't limited by float32 arithmetic, so narrowing the numbers doesn't help much. No float16 kernels get written.
+
+Strassen lost everywhere: at 4,096, 0.24× plain matmul's speed on the GPU and 0.66× on the CPU. That should have been expected before the test. One level saves an eighth of the multiplies, so the most it can give is 1.14×, and the extra additions cost more than that. The "5× at K2's width" I'd quoted was the asymptotic exponent, which only applies far below any size where a level pays.
+
+So the speed Kansai has comes from wasting less, not from doing less arithmetic.
+
+## L1: hyperzip gets a job
+
+W1 closed off compressing weights, so hyperzip now holds text. `kansai.library` stores passages in small xz blocks with a BM25 index beside them, all in one `.hzip`, read through the budgeted reader. 540 MB of WikiText became 250 MB including the index, and a search takes 90 ms from the SSD.
+
+Qwen3 filled in blanked years from random Wikipedia sentences 36 times out of 100 from its weights and 98 with the library. It was never right alone and then wrong with help. That's the first thing here that gives a model knowledge without any training: 199 s of indexing.
+
+The script's verdict says FAIL. I had measured the wrong peak: its footprint reading includes the build, 2.11 GB against a 2 GB limit on searching. A fresh process searching the same queries peaks at 0.14 GB. I noted this before the model's results came in and recorded both.
+
+The test was easy, though. Each query nearly repeats the sentence it came from and the answer was always in the library, so this shows lookup and reading work. The next test should rephrase the questions and include ones the library can't answer. And 46 % isn't "TBs into GBs": 1 TB would become about 464 GB.
+
+## Reading K2's own code: one real mismatch
+
+K2's modeling code is public, `modeling_deepseek.py`, and its class is DeepSeek-V3's, so there's nothing to reverse engineer. I read it against ours anyway, because every check so far had been against llama.cpp, and that can't catch anything llama.cpp shares with us.
+
+It caught one. The published config sets YaRN's two betas to 1.0. The GGUF doesn't carry them, so we use 32 and 1, the values I wrote to follow llama.cpp. Eleven of the 32 rotary frequencies come out different, at every position after the first. I don't know the size of the effect or which setting K2 was trained with, though the config is the better guess. Cross-entropy on real text will settle it once the weights are here, so that's now reported in R2.
+
+The rest I read agrees. The other thing worth noting is that the published code can't train K2 at all: the router asserts `not self.training`. So the code tells us what K2 is, not how it was made.
+
+## W1: hyperzip can't speed up K2's weights
+
+The obvious job for hyperzip on K2 is to shrink what crosses the slow link. It can't. On samples of real Q2_K expert blocks, the best arm saved 5.4 % and cost more in decode time than it saved in reading, for 0.79× the raw speed. The two-bit codes are 80 % of each block and sit at 0.973 of their raw size under order-0 entropy, so nothing fast will get far: the bound for the whole block is 1.07×.
+
+This is what you'd expect, since quantizing to 2 bits has already removed the redundancy a compressor looks for. So hyperzip's job should be compressing what's still compressible, which means text, and choosing what to keep, not squeezing weights.
+
+## R2f again: it was the converter or its cable, and the cost model holds
+
+The drive's box cable had reached the Mac through a converter to USB-C. A plain USB-C to USB-C cable rated 10 Gb/s ended the resets: none over the whole 25-minute run. I can't say whether the converter or the box cable was at fault, and it no longer matters.
+
+The rerun passed all four checks with the script unchanged. The prediction for V2-Lite on the SSD was 1.255 s per token and the held-out text took 1.259 s. That closeness is partly luck, since the same formula is 11 % off on the internal disk, but it's what R2e was missing: each file's own read speed. So the cost model is now frozen for R2.
+
+The drive itself is slower than I'd been saying. I had been using about 1 GB/s for 10 Gb/s. Measured, it reads 0.70 GB/s sustained, 0.61 on V2-Lite's file layer by layer, and writes 0.22 GB/s. Two things surprised me. Reads settle at either 0.70 or 0.90 GB/s depending on the passes, and I don't know why. And there's no thermal slowdown, unlike the internal disk, which is a point in its favour for long runs.
+
+What this does to the plan: K2 at 7.79 GB of experts per token comes to roughly 9 to 14 s per token, depending on a hit rate I haven't measured, with its always-read tensors already in RAM. That's an estimate, not a result. The write speed is the larger problem for R1. A 48 GB state rewritten every step takes about 3.6 minutes at 0.22 GB/s, and overlap can only hide I/O up to the length of the compute, so R1's 10 % stall bar will probably fail on this drive.
+
+## R1a: streaming a model through disk doesn't change a bit
+
+`OutOfCoreAdam` keeps weights and Adam's two moments in one file and at most a few layers in memory. Forward runs with no graph and keeps each layer's output. Backward walks from the last layer: load it, recompute with a graph, backpropagate from the next layer's input gradient, update, write back. One thread reads a layer ahead and another writes a layer behind.
+
+Over 10 steps on 57 M parameters, the loss and every byte of weights, m and v matched `optim.Adam` in RAM after every step, with the threads and without. That's the part of R1 I most wanted settled, because everything later depends on it and it doesn't need the drive.
+
+The other two numbers flatter it, so here is what they mean. The streamed run peaked at 0.64 GB against 8.21 GB in RAM, but nearly all of that 8.21 GB is the graph of 34 layers, not the model, which is only 0.69 GB of state. So the saving here comes from cutting the graph into pieces, and the model is too small to show streaming's saving on the state itself. That 8.21 GB also broke my own 6 GB limit and pushed the machine into swap, which I hadn't sized for when I froze the model. Stall was 1.1 % against 44 % in line, on an internal disk much faster than the compute needs. R1 proper still has to show that at 2× RAM on the external drive.
+
+## R2f: the SSD arrived and keeps dropping off the bus
+
+The frozen plan was to write 64 GB, read it for five minutes and rerun the cost model from the drive. It never got past copying the first file. 14 GB took about 9 minutes, 0.03 GB/s on a 10 Gb/s link, and reading it back gave an I/O error at the first byte.
+
+The kernel log explains it. The drive's USB connection was resetting from the moment it was plugged in: 15 resets before any load, then 21 to 46 a minute during the copy. The drive never disconnected in Finder during the copy, so nothing looked wrong from the outside. The run counts as INVALID and will be repeated unchanged.
+
+Swapping things narrowed it down. A second cable only linked at 480 Mb/s, with no resets, and the samples I read back matched the original at 35 MB/s. The first cable reset at 10 Gb/s on both a back and a front port, and on the front the volume wouldn't even mount. So it isn't the port. It's that cable or the drive at full speed, and a third cable rated for 10 Gb/s would tell them apart.
+
+The link speed matters even once this is fixed. 10 Gb/s means about 1 GB/s at best, against 3.6 to 5 GB/s on the internal disk, so K2 will be slower on this drive than on the internal one.
+
+## R2e: the cache works; one file's read speed isn't another's
+
+`WeightStream` keeps always-read tensors and recent experts in the page cache, and reads missing experts ahead on 4 threads once the router has picked. Output stays byte-identical on V2-Lite's real weights. On K2's layout, in its worst case where every expert misses on every token, a token takes 2.98 s against 5.57 s on a plain mapping.
+
+The cost model got K2 right: 2.90 s predicted, 2.98 s measured. It missed V2-Lite by 32 % against a 30 % bar, so R2e is a FAIL and the model isn't frozen for R2. The bar told the formula to use K2's read speed for V2-Lite's file. K2's file read at 4.32 GB/s and V2-Lite's at about 3.2 in the cache's hands. The hit rate wasn't the problem, 40 % calibrated and 42 % held out. R2f asks the obvious follow-up, using each file's own speed, on data I haven't seen.
+
+Two things I can't explain yet. Experts 0 to 7 of the K2 file read at 3.6 GB/s and experts 8 to 15 at 5.0, every pass. And R2d's fall from 5.0 to 3.2 GB/s over 40 s didn't appear this time, so what I called throttling may have had another cause. The other large process was stopped for this run and running for that one, which is a lead and not a finding.
+
+## R2d: K2's compute is small; reading is the cost
+
+The cost model for R2 was a scaled-up guess, so I measured it instead. R2b's sparse copy has K2's real headers, and its holes can be filled: 15.6 GB of random blocks, in each tensor's own format, covering everything a token reads plus eight experts per layer. That gives a real 1.026 T layout, running real tokens at a 0.87 GB footprint. The output is meaningless, but the arithmetic has K2's true shape.
+
+Compute is 0.71–0.73 s per token. That looked too fast, so I checked it: the kernels run eagerly, match a float64 product to the 0.7 % int8 rounding should give, and do about 200 G weights/s on 2-bit weights. Exact activations are about 20 times slower, which is why they stay a checking mode.
+
+The frozen predictions both missed. I also told the owner to expect about 19 s against 2.3 s per token, from a single-thread probe; the real figures are 6.92 s with page faults and 5.17 s with read-ahead. Kernels fault in from many threads at once, so the penalty is far smaller than one thread suggested. The read-ahead prediction missed for a more useful reason: this disk reads 5 GB/s for a burst and falls to 3.2 GB/s within about 40 s, recovering after a rest. A short speed test overstates what a long run gets, so the SSD has to be measured sustained.
+
+The slowest way of all is the one R2a and R2c used. A plain mapping with no management takes about 10.5 s per token here, because 15 GB doesn't fit in the free RAM and the page cache thrashes.
+
+Reuse came out better for the model with more experts: 34 % hits with one token's worth of cache on Qwen3's 128, against 16–20 % on V2-Lite's 64. So K2's 384 can't be read off a trend from these two. Half a token's worth of cache is nearly useless. Reading is about 80 % of K2's time, so the next job is the cache manager, not the kernels.
+
+## R2c: trained weights in K2's family, and a greedy test the exact model also fails
+
+R2b could only use random weights, so this is the first time latent attention has run on a model that learned something. K2's own files are 340 GB and up, so I looked for something small in the same architecture. The obvious candidate, a 0.9 GiB file with K2's exact tensor layout, turned out to be untrained: every norm weight I sampled was exactly 1.0. DeepSeek-V2-Lite-Chat is really trained, at 13.1 GiB for the smallest file with no new kernels.
+
+Its older layout stores one `attn_q` and one unsplit `attn_kv_b`, and doesn't normalize expert weights. Rather than add a second attention path, the loader feeds it into the same absorbed code K2 uses, with `k_b` read as the transpose of the file's rows. I checked the formulas against llama.cpp's source at the reference build first, and they are R2b's formulas with this file's numbers.
+
+The float64 model uses the plain, non-absorbed graph, so it and Kansai reach the answer by different algebra. They agree to a mean KL of 4 × 10⁻¹² across all 192 positions. The text is real language and working code, at a 0.31 GB footprint.
+
+R2c still failed its bar, on greedy agreement with llama.cpp: identical on 1 of 3, needing 2. All the disagreements are near-ties, within 0.068 probability at most, and the exact model disagrees with llama.cpp at 5 of the 192 positions, so it would have scored 1 of 3 as well. A test the right answer fails isn't measuring correctness, so R2 now judges against float64 and only reports greedy agreement. That amendment is logged before R2 runs and doesn't touch R2a's or R2c's verdicts.
+
+Not covered: K2's low-rank query, sigmoid router and selection bias on trained weights, and why llama.cpp's rounding differs from Kansai's.
+
+## T3c: growth doesn't save 17 % of the FLOPs at these sizes
+
+Training half depth, stacking the blocks and continuing failed its bar at both sizes. S finished about 2 % worse than its baseline (+2.82 %, +1.81 %). M was close but did not hold (−0.06 %, +0.66 %), and its one win is on the seed f was chosen on. The smallest fraction tried, f = 0.2, was best at both sizes, so more time at half depth only cost loss. The gap shrinks from S to M, in the direction the source paper would predict for its far larger models, but two sizes and two seeds are not a trend. Results: KANSAI_PROTOCOL.md 12.2.
+
+## R2b: K2's latent attention and shared experts, before any weights
+
+Reading the real K2 headers first changed the plan. They take a few megabytes of range requests, and they contradicted several things I had assumed:
+
+- The hidden size is 7,168.
+- The router is a sigmoid, with a bias that affects only the choice of experts.
+- Latent attention is stored in its absorbed form, with `k_b` and `v_b` matrices per head. The cache holds one shared key and value per position instead of one per head, about 265 KB per position across all 61 layers. Decompressing per head would cost about 5 MB per position.
+- K2.6's "Q2_K" file stores its experts as IQ2_XS and IQ3_XXS.
+
+I built `LatentAttention`, shared experts, YaRN, shard loading and a Q8_0 kernel, and froze R2b before running it. It failed all three parts:
+
+1. **Float64 reference.** 2.47 × 10⁻⁵ against a bar of 2 × 10⁻⁵. Float32 noise reaches 3 × 10⁻⁵ on this file; I set the bar without measuring that.
+2. **llama.cpp.** KL 0.08 against a bar of 0.01. This one needed real digging. On a plain-float file, with no activation rounding possible, the reading implemented here gets KL 7 × 10⁻⁵ on one layer and every alternative tried is at least 50 times worse, including rotate-half order, no YaRN and other attention scales. That is the strongest check available without real weights. The remaining gap is still unexplained. Near-ties, the bias, expert selection and activation rounding were each tested and ruled out as the cause. Random weights amplify it, but that is only part of an explanation.
+3. **Real layout.** I had picked K2-Thinking after reading one shard, and shard 1 holds Q4_1 tensors. Surveying every tensor of the 2-bit files then showed K2-Instruct UD-Q2_K_XL needs no further kernels. A sparse copy of it, with real headers and holes for weights, maps 1.026 T parameters in 1.2 s at 0.76 GB.
+
+Sparse files are a cheap way to test a 382 GB layout with 31 MB of downloads. The same survey corrected R2's estimate: about 15 GB of weights per token, not 10, and 7.16 GB of that is read every token. Results and limits: KANSAI_PROTOCOL.md 12.2.
+
+## R2a: a real 30-billion-parameter model runs at 2 bits
+
+R2, running a 1T model, needs an expert router and a 2-bit kernel, so R2a built both and tried them on a real file:
+Qwen3-30B-A3B at Unsloth's dynamic 2-bit quantization, 11.8 GB and 30.5 B parameters. A mixture-of-experts layer has 128
+experts stored one after another in a single tensor; each position's router picks 8, and only their weights are read.
+Kansai maps the file in under a second and needs 0.25 GB of its own memory, with the OS paging weights in from disk.
+
+The first run produced gibberish. The Q2_K kernel added the block's minimum where it should subtract it, from my wrong
+memory of the format, and my synthetic test had copied the same mistake, so it passed. Decoded weights from the real
+file showed the sign error straight away (mean 0.07, should be about 0). A test built from the same assumption as the
+code cannot catch that assumption.
+
+Fixed, it writes "Tokyo. The capital of the United States is Washington, D.C." at around 3 tokens/s. Against llama.cpp
+on three prompts, the frozen bar **fails**: greedy output was identical on 1 of 3 (2 needed), though KL (0.0027) and memory
+pass easily.
+
+To find out who was wrong, I computed the model a third way: exactly, in float64 numpy, from the file's own blocks. At
+the first disagreement the true model is nearly tied (" in" 0.4904, " on" 0.4860). Kansai's exact path matches it to
+9 × 10⁻⁷, and its int8 path is close. llama.cpp is far further off, at 0.5857 and 0.3852, and I don't know why. That is one
+position, not a general result, but it means this disagreement is not evidence of a Kansai bug. R2's bar now also uses
+the exact model as a reference, because a reference that is itself off can't settle a tie.
+
+## D8: looking up by the model's state costs more than it gives
+
+D7's key was at most 4 tokens long, so longer context was averaged away. D8 tried the model's own hidden state as the
+key, since it reflects up to the whole 512-token window. Each core got a 4-stage residual quantizer of its final hidden
+state and its own file of at most 47 MB, in two versions: state only, and tokens refined by a coarse state code. The
+counts were plain counts from the real text.
+
+Both **failed**: state only gained 1.95 %, tokens plus state 4.30 %, against 6.73 % for the ordinary file, and neither
+beat it on any core. The token control reproduced the reference file exactly, and the shuffled controls gained nothing,
+so these are real numbers.
+
+A diagnostic with no size limit, on validation, shows why. Adding state levels to the reference's own token contexts
+does help, by about 0.7 points on every core, but it doubles the file to 95.8 MB for 8.01 %. Keeping more token contexts
+reaches 8.75 % at 70.2 MB. So the state carries real information, just less per byte than exact wording.
+
+For now, exact token contexts are the best use of a knowledge file's bytes that we have measured. D7 and D8 both tried
+to make small files smarter, and plain counts in a bigger file beat both.
+
+## D7: a teacher's predictions are not better knowledge-file content
+
+D5 and D6 said a small core cannot hold what a large teacher knows, so D7 tried the memory side. It kept the 47 MB
+knowledge file's layout but replaced its counts: at each occurrence of a stored context, the teacher's whole predicted
+distribution went in, instead of 1 for the token that actually came next. The control, using the real next token as the
+"teacher", reproduced the ordinary counts exactly, so the pipeline did what it was meant to.
+
+Both teachers **failed**: L's file gained 3.85 % and M's 2.73 %, against 6.73 % for hard counts, and neither beat the
+reference on any of the four cores. On D5-M's distilled students, the hard file also stays ahead (3.702, against 3.803
+and 3.841).
+
+A diagnostic after the verdict split the loss in two, on the validation split and the same contexts:
+
+- Most of it is a weakness in the design I froze. The teacher's probability on tokens the file doesn't store was thrown
+  away while the totals stayed the same, so at order 4 the stored tokens hold only 65.6 % of the mass. The rehearsal
+  didn't check this, and it should have. Scaling the mass back up takes the gain from 4.31 % to 7.02 %.
+- The rest is real. With that fixed, L's counts still lose to hard counts, 7.02 % against 8.42 %, and a half-and-half
+  blend reaches only 7.19 %.
+
+The likely reason, not measured directly: hard counts record what this text actually did, which a core doesn't already
+know, while a teacher's averaged predictions are closer to what a core already predicts. For the trillion-parameter
+track, a 4-token count table is the wrong place to keep what a large model knows.
+
+## D6: a teacher assistant does not get past the student's capacity
+
+D5's capacity gap has a standard remedy: a teacher assistant of intermediate size. D6 trained one, an M model that
+learned from L's full distribution on A+B. It was identical to D5's M teacher in every other way: the same initial
+weights and the same batches (step 0's loss matched to the digit).
+
+The first step worked. L's teaching made the assistant 0.073 nats stronger than an M trained on data alone (test
+3.279 against 3.352), and its pq64 pack is as close to it as M's is to M. The second step did not. Its S students
+score 3.9311 against D5-M's 3.9050, better in only 2 of 4 seeds: a **fail**.
+
+Put next to D5, the picture is plain. Teachers from S (3.737) to L (3.093) leave the S student between 3.905 and
+3.954, inside the seed spread. A 1.85 M-parameter student takes in about 0.25-0.28 nats from distillation here,
+whoever teaches it and by whatever route; the limit is the student's room, not the teacher's knowledge. (D5-M's own
+0.026 margin is of the same size as D6's seed noise.) For the trillion-parameter track, that moves the question from
+"how to pack a big teacher" to "where a small model keeps what a big one knows": a larger core, or the memory side,
+which is what the Protocol's design assumed.
+
+## D5: a stronger teacher helps a small student, up to a point
+
+Distilling a 1T model into a pack only pays if a stronger teacher teaches a small student more. D5 trained two new
+teachers exactly as the S teacher had been: M (6.9 M parameters) and L (29.5 M), on A+B. Each wrote a pq64 pack of the
+same size as D3c's (64 bytes per token, 1.92 GB), and four size-S students trained from each.
+- **M passes:** its students score 3.9050 against the S teacher's 3.9310, better in 3 of 4 seeds. That is 0.282 nats
+  over plain training, the best distillation result so far, although its pack is ten times further from its teacher
+  (KL 0.122 against 0.013).
+- **L fails:** 4.0762, worse in every seed. A fixed 64 bytes has to hold 512 values (KL 0.48).
+
+The diagnostic, decided before D5 ran, separated the two possible causes. Students trained on L's full distribution,
+no pack at all, scored 3.9541: no better than the S teacher's full-distribution students (3.9462), although L is 0.64
+nats stronger. This is the capacity gap the distillation literature describes: a 1.85 M-parameter student cannot take
+in what a 16× larger model knows, and the L pack loses 0.12 nats on top. A teacher about 3.7× the student was the best
+measured, and it works through a pack.
+
+For the trillion-parameter track this is a design constraint, not a dead end. A 1T teacher cannot be distilled
+straight into a small core and pass on its extra knowledge. The ways around it can each be tested here: a chain of
+teacher assistants, students that grow with the teacher, packs whose budget grows with the teacher's width, and
+putting the extra knowledge into the memory side (knowledge files, the slot store) rather than the core.
+
+## E1b: the CPU and GPU together, and Kansai faster than PyTorch on an idle GPU
+
+Retrying E1 on the fast GPU path first meant changing its bar. Two engines working side by side can at most add their
+throughputs, so the speed-up over the GPU alone is capped at 1 + t_GPU/t_CPU. With T2's slow GPU that was about
+1.8×; with T2b's, about 1.3×. E1's 1.5× bar was unreachable by arithmetic, so E1b was frozen at ≥ 1.15× on both
+configs (half the ideal gain), with E1's grades reported beside it.
+
+A development profile of E1's own script showed why combining did not pay, and none of it was hardware:
+- *The Python lock.* The GPU thread held the interpreter lock while it waited for the GPU. That froze the CPU
+  replica's Python, so the halves ran one after the other: the CPU half took 252 ms beside the GPU half, against
+  98 ms alone. Waits now release the lock (a hook the bindings install; the core stays free of Python).
+- *Waiting for everything.* Reading any tensor the GPU had touched waited for all queued GPU work, the other
+  replica's included. Command buffers are now numbered, each op stamps its buffer's number into the storages it
+  uses, and a CPU read waits only for that buffer. Metal completes one queue's buffers in order, so this is exact.
+  Deferred frees are released as their buffer completes. A test reads a tensor and finds later buffers still queued.
+- *The combine on the CPU.* Averaging the two replicas' gradients, clipping, AdamW and copying the weights back ran
+  single-threaded on the CPU while the GPU idled: about 20 ms a step on M. All of it now runs on the GPU, queued
+  behind the GPU half, and `add_` gained a GPU path. Correct to 1.2e-6 against CPU-only training.
+
+Checked along the way and ruled out: the CPU thread pool (the GPU thread runs no pool jobs, and nothing ran
+contended), and the GPU's own traffic as the main cause. Beside a pure compute-bound GPU load the CPU half slows 4 %,
+beside a memory-bound one 30 %.
+
+The benchmarks now wait for all queued work before stopping the clock. With per-tensor waits, reading the loss no
+longer waits for the optimizer, and a timing loop would otherwise stop with the last step still running.
+
+Measured with the owner's local model service paused:
+- **M: 1.16×** the GPU alone (0.095 against 0.110 s/step).
+- **S: 1.06×** (0.101 against 0.108).
+- That is a partial, against ceilings of 1.37× and 1.32×.
+- The CPU's best share is far below what its own speed suggests (S: 4 windows out of 32, not 8). Shared memory
+  bandwidth takes most of what it could add.
+
+The same clean window re-ran T2b's speed test. **Kansai trains 1.30× faster than PyTorch-MPS on S and 1.08× on M**,
+and every run is identical to three decimals. T2b's 0.75× on S had been measured while that service's model used the
+GPU in 12 s bursts.
+
+The idle check itself had a flaw. Each run's after-check counted one sample of load, and the frozen condition said
+any load invalidates. A repeat run with a 10 s gap did the same. Then the cause showed up: the GPU counter reports
+activity at its next read, so the first sample after a pause reads 97-98 % after a PyTorch or a Kansai run, then 0,
+while two idle minutes read nothing. The check was reading back the last benchmark. E1b is recorded as a partial on
+that evidence, with the letter of the condition stated beside it.
+
+## T2b: Kansai trains on the GPU at 0.75-1.06x PyTorch's speed, faster than PyTorch on M
+
+T2 left Kansai's GPU path at a third of PyTorch-MPS's speed: every GPU op was its own command buffer that the CPU
+waited for, 122 times a step. T2b queues ops into one stream and commits every 8 without waiting. The CPU waits only
+when it touches memory the GPU has used: `Storage::data()` checks a per-storage "used on the GPU" flag, so memory the
+GPU never touched never waits. Memory that queued work still uses is freed after that work completes.
+
+Getting from "asynchronous" to "fast" took measurement, in this order:
+- *Waits per step.* The cross-entropy mean was summed on the CPU, clipping read every gradient back, and the CPU path
+  of `data()` waited for everything queued, even for unrelated memory. Clipping and the loss mean moved to the GPU
+  (norm, factor and scaling in one queued op), and the flag replaced the global wait. Two waits a step remain, at the
+  clipping norm and at the loss.
+- *Time after the wait.* About 0.12 s a step went to returning memory to the OS and asking for it again: the block
+  cache was capped at 2 GiB against a 5 GiB step. The cap now follows the peak of live memory, so a step's buffers are
+  recycled (the time fell to 2-5 ms). Recycled blocks keep their GPU buffers, and the peak is unchanged.
+- *GPU time per op* (a new profiling mode, one command buffer per op, timed by the GPU):
+  - LayerNorm forward took 23 ms on S for 8 MB tensors. The row kernels (softmax, LayerNorm, cross-entropy) used a
+    256-thread block per row with barrier reductions, half idle on 128-wide rows. One SIMD group per row, with
+    `simd_sum` and `simd_max`, brought it to 0.8 ms; softmax and cross-entropy also keep a running max and rescaled
+    sum, reading a row twice instead of three times.
+  - Copies and broadcast arithmetic did an integer divide and modulo per axis per element. The host now merges axes
+    (a same-shape add becomes one axis, a bias add two), and the kernels run on a 3-D grid with no division up to
+    three axes.
+  - Bias gradients summed 16,384 rows with one thread per output column; they are now summed in parallel chunks, in a
+    fixed order. Against an exact float64 sum the chunks are 14× more accurate than the CPU's single sequence.
+
+Two bugs surfaced on the way. Exiting with GPU work still queued crashed, because a storage freed during interpreter
+teardown locked a mutex already destroyed; the stream's state is now never destroyed, like the block cache. And
+LayerNorm's weight gradient threw on batches whose partial sums were below the GPU threshold. Both have regression
+tests. A new clipping test also showed that the CPU clipper's norm is 9e-5 from exact: it sums each gradient's
+squares in one float32 sequence. The GPU's is 7e-9 from exact.
+
+Measured on an idle GPU after D3c, with medians of 3 runs:
+- **M:** 0.111 s/step, **1.06× PyTorch-MPS** (0.118 s).
+- **S:** 0.186 s/step, **0.75×** (0.140 s).
+- Against T2's own GPU path, 3.2× (M) and 2.7× (S) faster.
+- Over 21 fresh random batches the losses match the CPU path within 9.5e-7, and two GPU runs are identical.
+
+The frozen bar was 0.7× on both, so this is a **pass**. M's runs agree to a millisecond. S's spread from 0.111 to
+0.229 s, with the first run slow for both frameworks, so S's margin over 0.7× is thin. Matrix multiplies (MPS) are now
+about half of a step's GPU time.
+
+## D3c: the fidelity law predicts two new packs; a 1.56 GB pack keeps 89 % of the gain
+
+D3b fitted gain ≈ 0.283·exp(−KL/0.41) on two formats and predicted that hid4 (4-bit hidden states, KL 0.055) and
+pq64 (product quantization, KL 0.013) would keep 87 % and 97 % of hid8's gain. Measured with D3b's recipe on seeds 1-4:
+- **hid4 keeps 89 %** (mean test loss 3.9363) and **pq64 90 %** (3.9310).
+- Both beat plain training in all 4 seeds, so both pass the 80 % bar.
+- Both land within the frozen 12 points of their predictions, so the law is credited.
+
+It is a coarse guide, not a fine one. pq64 sits 6.4 points under its prediction and is no better than hid4, at a
+quarter of hid4's KL, so below a KL of about 0.05 the benefit stops tracking KL; seed noise is a large part of what is
+left. hid4 is the pack to use: 1.56 GB for 30 M tokens (51.9 bytes per token), 2.26× smaller than hid8 and with 89 %
+of its value.
+
+## D4: selective packs choose well, but covering every position matters more
+
+At pq32's budget (about 32 bytes per token) a pack can hold exact teacher distributions at 27 % of positions. Chosen
+by the largest KL between the teacher and a plainly trained core (which hold 57 % of that KL), they keep 57 % of the
+gain; chosen at random, 45 %. Choosing helps (3 of 4 seeds), but both lose to pq32, which compresses every position and
+keeps 68 % at the same size: a fail against the 80 % bar. Distillation's benefit is concave in coverage, since random
+guidance at a quarter of the positions already returns almost half the gain, so a budget is best spread thinly over
+every position. Product quantization is the right shape for a pack.
+
+## D3: how small a distillation pack can be; and rebuilding everything after a restart
+
+The working files of every experiment lived in a temporary folder that a restart cleared. Everything was rebuilt in
+~/KansaiData from the repository's own scripts (with the owner's approval for the 192 MB WikiText download and the
+Python packages): every token count matches, saved models re-score their recorded losses with a difference of 0.0,
+and the rebuilt knowledge file gives exactly the recorded result. The teacher did not rebuild bit for bit (validation
+3.7672 against 3.7692; PyTorch's GPU training is not run-to-run reproducible), so D3 was amended before measuring
+anything to use hid8 students from the rebuilt teacher as its reference; they score 3.9040, replicating D2 (3.9168).
+
+D3a mapped 16 pack formats by size and KL from the teacher. Product quantization (k-means codebooks per group of
+hidden-state values) wins at every size: 15.6 bytes per token at KL 0.60, 31.8 at 0.157, 64 at 0.013. PCA is poor at
+every size, and a tail shaped by the knowledge file is worse than one shaped by word frequency. The fixed rule picked
+pq16 and pq32. Their students keep 25 % and 68 % of hid8's gain (bar: 80 %): both fail, though every pack beats
+plain training in all four seeds. Across the four formats trained, the gain follows about 0.283 * exp(-KL / 0.41):
+a pack can shrink about 2.3x and keep 80 % of its value, which points at hid4 or pq64 as the next test.
+
+## D2: distillation through a hyperzip pack makes a small model 6.45 % better, and stacks with the knowledge file
+
+The lead from D1' was tested on four seeds it was not drawn from (1-4), at equal steps. With the teacher's full
+distribution beside it, the student beats plain training in 4 of 4 seeds by 5.75 % on average (D2a: pass). Two pack
+formats were then written once by the teacher and streamed through the budgeted reader. hid8 keeps the teacher's final
+hidden state (128 values, int8 + a float16 scale) and its output matrix once, rebuilding the full distribution with
+one matmul: 3.51 GB, and students from it are 6.45 % better than plain training, in 4 of 4 seeds (pass). tail8 keeps the
+top 8 as they are and spreads the other 43 % of the probability by word frequency: 0.57 GB, 0.98 nats from the
+teacher's distribution, and nearly all the benefit lost (fail). Mixing the 46.8 MB knowledge file into the distilled
+students adds another 4.3 %: 10.94 % better than plain training, the teacher's own level although the student saw
+4.5x less text. The costs, stated with it: the pack is 58x the size of its text, and a student run takes 27 % more
+wall time. Shrinking a pack that keeps the whole distribution is the next hyperzip problem.
+
+## E1: CPU and GPU together are no faster, because Kansai's GPU path still lives on the CPU
+
+Two replicas, one per engine, in two threads (a per-thread GPU switch and a GIL-free backward made it possible), with
+gradients averaged by tokens: exact to 6e-7 against single-engine training, but 0.519 s per step against 0.508 for
+the GPU alone (0.98x), a fail. T2 had already shown that every GPU op waits for the GPU and the small ops and
+reductions run on the CPU in between; with both replicas the CPU work doubles and the two threads share the same
+cores, memory bandwidth and Python lock. Combining engines needs a GPU path that runs on its own first (T2b).
+
+## D1': distillation works better than D1 showed; the pack format was the problem
+
+Students trained on the teacher's full distribution (computed alongside, no pack) for 2/3 of the steps beat their
+tuned baselines in 2 of 4 seeds, mean difference -0.0126: a fail against the frozen bar (3 of 4). But they beat D1's
+top-8 pack students by up to 0.23 nats, so D1 failed on its format, and a full-length student (seed 0, no bar) is
+2.5 % better than its baseline at equal compute (3.9090 against 4.0075), where the pack student was 2.1 % worse. Seeds
+spread by about 0.2 at this learning rate, so that is a lead, not a result. The next hyperzip question is a pack
+format that keeps the whole distribution.
+
+## C1: the knowledge file's gain is stable across learning rates and four seeds
+
+Four size-S cores trained on split A at learning rate 0.012 (T3a's winner) gain 6.15-7.13 % (mean 6.73 %) from the
+46.8 MB knowledge file by HZ1b's recipe, against 6.69 % for the older cores: a pass. The honest limit: these cores
+are not stronger than the older ones (4.137 against 4.115 alone, seeds from 4.01 to 4.22); the learning rate that won
+on the full training split did not help on split A. So the file's gain is robust, and whether it survives a genuinely
+stronger core is still open.
+
+## D1: a distillation pack in hyperzip does not make a student learn faster, in this form
+
+A size-S teacher trained on splits A + B wrote its top-8 predictions for all 30 M tokens of split A into a 541.6 MB
+`.hzip` pack (one zlib chunk per window, streamed through the budgeted reader at about 4 s per run). Students trained
+from it (target: half the renormalized top 8, half the true token) for 2/3 of the steps scored 4.2762 and 4.1013 on
+test against baselines of 4.0089 and 4.1842: a fail, since seed 0 loses clearly and even a full-length student is 2.1 %
+worse. Seed 1's pass is against a baseline 4.4 % weaker than seed 0's; seeds spread widely at the tuned learning rate.
+The likely culprit is the renormalized top 8, which hold only 57 % of the teacher's probability; full-distribution
+distillation would tell whether distillation or the pack format is at fault.
+
+## T2 measured: correct on the GPU, but a third of PyTorch's GPU speed
+
+On an idle GPU, Kansai with GPU compute takes 0.507 s per step on S and 0.352 s on M: 0.28x and 0.34x PyTorch-MPS's
+speed and only 1.1-1.2x Kansai's own CPU path, a fail. The design is the reason: every GPU op is its own command
+buffer that the CPU waits for, with the small ops and reductions on the CPU in between, so the GPU idles most of the
+time; PyTorch queues its GPU work and lets the GPU run ahead. The next step is asynchronous execution. The CPU/GPU
+agreement check also failed as frozen (6 % at step 100), but the curves are bit-identical for 3 steps and within
+3e-6 for 60; they part only when the benchmark's single fixed batch has been memorized and the loss nears zero, where a
+relative tolerance means nothing. A flaw in the check, recorded as a lesson; the verdict stands.
+
+## T3b': the paper's method gives the same as mixing afterwards
+
+Training the core in log space with the knowledge file's full back-off distribution (softmax(logits + 0.5 log p_file),
+alpha chosen on validation; 1.0 is far worse) reaches test losses of 3.8404 and 3.8478 against 3.8396 and 3.8514 for
+a normally trained core mixed with the file afterwards: -0.02 % and +0.09 %, a fail against the 1 % bar. Nothing lost
+(unlike T3b), nothing gained: at this scale the knowledge file's value is all captured by mixing at inference.
+
+## T3a: Muon does not save a fifth of the steps over a tuned AdamW here
+
+AdamW swept over four learning rates, Muon over three; at the best rates, Muon trained for 80 % of the steps lost to
+AdamW trained for all of them in all four pairs (S: 1.4 % and 1.0 %; M: 0.24 % and 0.73 %): a fail, closest at the
+larger size. The sweep's side result matters more: the learning rate every earlier core used (3e-3) is 4.7 % worse at
+size S than the best one (0.012), which sits at the top of the sweep, so the cores behind P3, HZ1b and T3b were
+under-tuned and the gains measured on top of them may shrink. Recorded as a caveat and a process lesson.
+
+## T2 built: training ops on the Apple GPU, in place, with no GPU tensors
+
+Apple Silicon's CPU and GPU share memory, so Kansai needs no device type and no copies: with `kansai.use_gpu()` an op
+that is large enough runs its kernel on the GPU directly on the tensors' own page-aligned buffers (Metal's
+`newBufferWithBytesNoCopy`) and waits for it, and everything else stays on the CPU. On the GPU: every training matmul
+through MPS (plain, `(..., K) @ (K, N)`, attention's batched products; forward and both gradients, with MPS's
+transpose flags), and new Metal kernels for softmax with scale and mask, LayerNorm (dx on the GPU, the weight and bias
+gradients as fixed-order per-block partial sums), GELU (Metal has no `erf`; a Chebyshev fit with error below 1.2e-7),
+cross-entropy, AdamW, broadcast arithmetic and transpose, compiled with fast math off. Size thresholds keep small ops
+on the CPU, whose threaded kernels already finish a 786 k-element bias add in about one GPU round trip.
+
+Measured exactness (`tests/test_gpu_training.py`): the GPU matmuls give the CPU's bits exactly at every tested shape.
+This was checked in fresh memory with the GPU run first, after a first version of the test passed without anything
+having run on the GPU; the test now counts dispatches. MPS and Accelerate both appear to accumulate along K in order.
+The other kernels are within 9e-7 of the CPU's, and three AdamW steps of a transformer block give identical bits on
+CPU and GPU. Speed is not measured yet: the GPU is busy with T3a, and T2's measurement is frozen to run on an idle GPU.
+
 ## Build
 
 Requires CMake ≥ 3.18, a C++17 compiler, Python ≥ 3.9, and `nanobind`
@@ -2732,8 +4785,9 @@ python3 tests/test_xor.py
 
 ## Design notes
 
-- Only `float32` is implemented; `DType` is an enum specifically so more
-  dtypes can be added later without touching call sites.
+- `float32` is the only compute and autograd dtype; the other nine `DType`s
+  (float16, bfloat16, float64, fp8 x2, int8/uint8/int32/int64) are storage
+  formats that compute ops promote through float32 (see "More floats" above).
 - `add`/`matmul`/etc. are autograd-aware: they build a `GradNode` that
   captures its parent tensors and a backward closure. `backward()` does a
   DFS topo-sort over that graph and applies each closure in reverse.

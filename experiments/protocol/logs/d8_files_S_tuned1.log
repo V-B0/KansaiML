@@ -1,0 +1,9 @@
+level 1 (0, 1): 256 contexts, 64918 rows; 4s
+level 2 (0, 2): 42772 contexts, 6516630 rows; 9s
+level 3 (0, 3): 794144 contexts, 31402225 rows; 26s
+level 4 (0, 4): 655682 contexts, 14800148 rows; 16s
+S tuned1 m=60: 54282216 bytes with codebooks
+S tuned1 m=150: 33877924 bytes with codebooks
+S tuned1 m=75: 48787292 bytes with codebooks
+S tuned1 m=100: 42216936 bytes with codebooks
+S tuned1: m=100, 42216936 bytes

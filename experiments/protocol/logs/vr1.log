@@ -1,0 +1,65 @@
+honest start 22:56:57
+{"calls": 17, "seconds": 238.153716792, "decode_seconds_per_token": 10.30756302875, "identical_to_r2": true, "receipt_bytes": 1243281, "witness_bytes": 90675750, "peak_footprint": 1161938616, "cheat": null, "at": null}
+honest end 23:01:12
+cheat_expert start 23:01:12
+{"calls": 17, "seconds": 231.596738625, "decode_seconds_per_token": 9.981495591250003, "identical_to_r2": false, "receipt_bytes": 1243276, "witness_bytes": 90675750, "peak_footprint": 1158596376, "cheat": "expert", "at": [5, 30]}
+cheat_expert end 23:05:22
+cheat_router start 23:05:22
+{"calls": 17, "seconds": 256.04904112500003, "decode_seconds_per_token": 11.035569612062508, "identical_to_r2": false, "receipt_bytes": 1243280, "witness_bytes": 90675750, "peak_footprint": 1164543456, "cheat": "router", "at": [9, 45]}
+cheat_router end 23:09:58
+cheat_cache start 23:09:58
+{"calls": 17, "seconds": 246.22576229199998, "decode_seconds_per_token": 10.343281015687495, "identical_to_r2": false, "receipt_bytes": 1243276, "witness_bytes": 90675750, "peak_footprint": 1166493320, "cheat": "cache", "at": [12, 15]}
+cheat_cache end 23:14:24
+referee start 23:14:24
+layer check call 4 layer 31: match in 0.36s
+layer check call 2 layer 7: match in 0.39s
+layer check call 8 layer 34: match in 0.35s
+layer check call 3 layer 58: match in 0.35s
+layer check call 16 layer 38: match in 0.35s
+layer check call 15 layer 5: match in 0.38s
+layer check call 15 layer 52: match in 0.35s
+layer check call 12 layer 45: match in 0.35s
+layer check call 7 layer 2: match in 0.39s
+layer check call 3 layer 9: match in 0.35s
+layer check call 16 layer 23: match in 0.36s
+layer check call 0 layer 58: match in 1.17s
+layer check call 13 layer 5: match in 0.19s
+layer check call 14 layer 32: match in 0.35s
+layer check call 0 layer 4: match in 1.54s
+layer check call 14 layer 58: match in 0.19s
+layer check call 8 layer 57: match in 0.36s
+layer check call 7 layer 41: match in 0.35s
+layer check call 3 layer 26: match in 0.35s
+layer check call 10 layer 40: match in 0.35s
+layer check call 1 layer 1: match in 0.38s
+layer check call 0 layer 45: match in 0.94s
+layer check call 0 layer 52: match in 1.05s
+layer check call 0 layer 18: match in 1.24s
+expert check call 16 layer 2 expert 65: match in 0.00s
+expert check call 15 layer 3 expert 337: match in 0.03s
+expert check call 6 layer 31 expert 91: match in 0.03s
+expert check call 11 layer 43 expert 32: match in 0.03s
+expert check call 3 layer 42 expert 237: match in 0.03s
+expert check call 16 layer 33 expert 160: match in 0.03s
+expert check call 7 layer 13 expert 270: match in 0.03s
+expert check call 12 layer 24 expert 321: match in 0.03s
+expert check call 0 layer 30 expert 297: match in 0.03s
+expert check call 9 layer 1 expert 173: match in 0.03s
+expert check call 3 layer 48 expert 103: match in 0.03s
+expert check call 13 layer 3 expert 99: match in 0.03s
+expert check call 7 layer 29 expert 331: match in 0.03s
+expert check call 8 layer 28 expert 334: match in 0.03s
+expert check call 9 layer 27 expert 5: match in 0.03s
+expert check call 3 layer 59 expert 338: match in 0.03s
+expert check call 5 layer 54 expert 102: match in 0.03s
+expert check call 3 layer 57 expert 222: match in 0.03s
+expert check call 11 layer 34 expert 212: match in 0.03s
+expert check call 3 layer 45 expert 131: match in 0.00s
+expert check call 12 layer 60 expert 280: match in 0.03s
+expert check call 7 layer 51 expert 262: match in 0.03s
+expert check call 16 layer 16 expert 112: match in 0.03s
+expert check call 4 layer 57 expert 296: match in 0.00s
+expert cheat at [5, 30]: found at call 5 layer 30 part 'expert 61', referee sides with 'a', 0.03s
+router cheat at [9, 45]: found at call 9 layer 45 part 'picks', referee sides with 'a', 0.15s
+cache cheat at [12, 15]: found at call 12 layer 15 part 'k', referee sides with 'a', 0.40s
+vr1 end 2026-11-04 23:14:48

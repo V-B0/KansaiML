@@ -1,0 +1,24 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/r1_train.py:39: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  curve.append((step, float(tok_loss.mean())))
+[resid_seed2] step 0/1831 full-batch loss 9.0078    69341 tok/s
+[resid_seed2] step 100/1831 full-batch loss 6.9061    64276 tok/s
+[resid_seed2] step 200/1831 full-batch loss 6.1671    76856 tok/s
+[resid_seed2] step 300/1831 full-batch loss 5.7219    82283 tok/s
+[resid_seed2] step 400/1831 full-batch loss 5.5999    76934 tok/s
+[resid_seed2] step 500/1831 full-batch loss 5.4434    76391 tok/s
+[resid_seed2] step 600/1831 full-batch loss 5.3049    79084 tok/s
+[resid_seed2] step 700/1831 full-batch loss 5.3338    76761 tok/s
+[resid_seed2] step 800/1831 full-batch loss 5.1060    78747 tok/s
+[resid_seed2] step 900/1831 full-batch loss 5.0686    80336 tok/s
+[resid_seed2] step 1000/1831 full-batch loss 4.9748    79010 tok/s
+[resid_seed2] step 1100/1831 full-batch loss 4.9937    79793 tok/s
+[resid_seed2] step 1200/1831 full-batch loss 4.9660    80924 tok/s
+[resid_seed2] step 1300/1831 full-batch loss 4.9089    80024 tok/s
+[resid_seed2] step 1400/1831 full-batch loss 4.7900    80460 tok/s
+[resid_seed2] step 1500/1831 full-batch loss 4.7385    81342 tok/s
+[resid_seed2] step 1600/1831 full-batch loss 4.7822    82124 tok/s
+[resid_seed2] step 1700/1831 full-batch loss 4.7656    80937 tok/s
+[resid_seed2] step 1800/1831 full-batch loss 4.7601    81641 tok/s
+[resid_seed2] step 1830/1831 full-batch loss 4.7807    81840 tok/s
+[resid_seed2] DONE val loss 4.7473; 367s

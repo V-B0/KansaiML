@@ -1,0 +1,11 @@
+{
+ "fw": "mlx",
+ "config": "S",
+ "dtype": "float32",
+ "device": "cpu",
+ "params": 2962176,
+ "seed": 1,
+ "s_per_step": 1.026981525,
+ "first": 9.170001983642578,
+ "last": 8.67466926574707
+}

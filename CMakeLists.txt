@@ -1,7 +1,12 @@
 cmake_minimum_required(VERSION 3.18)
-if(APPLE)
+# KANSAI_PORTABLE builds what a Linux machine gets (no Accelerate, no Metal; CBLAS if found), so that path can be
+# built and tested on a Mac too.
+option(KANSAI_PORTABLE "Build without Apple's frameworks, as on Linux" OFF)
+if(APPLE AND NOT KANSAI_PORTABLE)
+  set(KANSAI_APPLE ON)
   project(kansai LANGUAGES CXX OBJCXX)
 else()
+  set(KANSAI_APPLE OFF)
   project(kansai LANGUAGES CXX)
 endif()
 
@@ -26,7 +31,7 @@ list(APPEND CMAKE_PREFIX_PATH "${NB_DIR}")
 find_package(nanobind CONFIG REQUIRED)
 
 add_subdirectory(backend/cpu)
-if(APPLE)
+if(KANSAI_APPLE)
   add_subdirectory(backend/metal)
 endif()
 add_subdirectory(core)

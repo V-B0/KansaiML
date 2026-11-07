@@ -1,0 +1,8 @@
+  wikitext-103 test: 40 windows in 124s
+  DEVLOG (unseen, technical prose): 40 windows in 114s
+
+qwen15: model 3087.1 MB at 16 bits
+text                                  tokens    bytes model bpb  xz bpb   bzip2    zlib  model vs xz  break-even text
+wikitext-103 test                      20480    83093     0.877   2.703   2.591   2.935        3.08x       13530.9 MB
+DEVLOG (unseen, technical prose)       20480    82319     1.232   2.807   2.602   3.022        2.28x       15677.6 MB
+(245s)

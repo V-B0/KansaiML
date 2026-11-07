@@ -1,0 +1,18 @@
+[muon_S_lr0.01_b0.8_seed0] 1464 steps; Muon on 16 matrices (802,816 params), AdamW lr 0.003 on 10 tensors
+[muon_S_lr0.01_b0.8_seed0] step     0/1464 loss 9.0106     63466 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   100/1464 loss 6.5014     93472 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   200/1464 loss 5.5663     93859 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   300/1464 loss 5.2225     80256 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   400/1464 loss 5.0162     83323 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   500/1464 loss 4.8215     85304 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   600/1464 loss 4.7590     80131 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   700/1464 loss 4.5925     78588 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   800/1464 loss 4.5096     80240 tok/s
+[muon_S_lr0.01_b0.8_seed0] step   900/1464 loss 4.5092     77804 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1000/1464 loss 4.3530     79184 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1100/1464 loss 4.4157     80352 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1200/1464 loss 4.3659     78292 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1300/1464 loss 4.2208     79307 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1400/1464 loss 4.1666     80213 tok/s
+[muon_S_lr0.01_b0.8_seed0] step  1463/1464 loss 4.2166     78407 tok/s
+[muon_S_lr0.01_b0.8_seed0] DONE val loss 4.2005; 307s

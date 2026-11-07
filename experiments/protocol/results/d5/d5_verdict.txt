@@ -1,0 +1,6 @@
+S teacher's pq64 students (D3c): 3.8957, 3.9132, 3.9797, 3.9352 | mean 3.9310; plain training 4.1874
+D5-M: teacher test loss 3.3523, pq64 KL 0.1220 | students 3.9079, 3.8980, 3.9222, 3.8920 | mean 3.9050 (+0.0260 vs the S teacher's), better in 3 of 4 seeds -> PASS
+D5-L: teacher test loss 3.0930, pq64 KL 0.4823 | students 4.0136, 4.0195, 4.1698, 4.1018 | mean 4.0762 (-0.1452 vs the S teacher's), better in 0 of 4 seeds -> FAIL
+
+D5 verdict: D5-L FAIL, D5-M PASS (threshold 3.9110 and >= 3 of 4 seeds); trend S > M > L not credited
+vm.swapusage: total = 3072.00M  used = 1345.75M  free = 1726.25M  (encrypted)

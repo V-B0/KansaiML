@@ -1,0 +1,31 @@
+token 0: compute 0.745s: attention 0.245, experts 0.373, the rest (dense layer, head) 0.127
+token 1: compute 0.699s: attention 0.223, experts 0.355, the rest (dense layer, head) 0.121
+token 2: compute 0.710s: attention 0.226, experts 0.354, the rest (dense layer, head) 0.129
+token 3: compute 0.704s: attention 0.227, experts 0.356, the rest (dense layer, head) 0.122
+token 4: compute 0.705s: attention 0.226, experts 0.350, the rest (dense layer, head) 0.129
+one expert's gate and up (29.4 M weights, Q2_K): 0.12 ms, 248.5 G weights/s
+read pass 0: 4.95 GB/s
+read pass 1: 5.06 GB/s
+read pass 2: 4.76 GB/s
+read pass 3: 4.14 GB/s
+read pass 4: 3.96 GB/s
+read pass 5: 3.82 GB/s
+read pass 6: 3.52 GB/s
+read pass 7: 3.52 GB/s
+read pass 8: 3.45 GB/s
+read pass 9: 3.22 GB/s
+read pass 10: 3.22 GB/s
+read pass 11: 3.23 GB/s
+after 60 s of rest, pass 0: 4.96 GB/s
+after 60 s of rest, pass 1: 5.06 GB/s
+after 60 s of rest, pass 2: 5.04 GB/s
+V2-Lite, the same 16 tokens, pass 0: 4.10 tokens/s
+V2-Lite, the same 16 tokens, pass 1: 4.36 tokens/s
+V2-Lite, the same 16 tokens, pass 2: 3.97 tokens/s
+{'wikipedia': 2846, 'python': 5769}
+{'wikipedia': 2789, 'python': 4790}
+v2lite wikipedia 130s; overlap with the next token 0.284; distinct experts per layer 63.7 of 64; hit by slots per layer 1:0.004, 3:0.033, 6:0.199, 12:0.374, 24:0.590, 48:0.867, 96:0.979
+v2lite python 128s; overlap with the next token 0.231; distinct experts per layer 64.0 of 64; hit by slots per layer 1:0.003, 3:0.028, 6:0.158, 12:0.369, 24:0.585, 48:0.878, 96:0.979
+qwen3 wikipedia 35s; overlap with the next token 0.479; distinct experts per layer 91.0 of 128; hit by slots per layer 1:0.003, 4:0.039, 8:0.349, 16:0.609, 32:0.791, 64:0.948, 128:0.978
+qwen3 python 38s; overlap with the next token 0.464; distinct experts per layer 99.6 of 128; hit by slots per layer 1:0.003, 4:0.040, 8:0.335, 16:0.622, 32:0.810, 64:0.943, 128:0.976
+vm.swapusage: total = 5120.00M  used = 3596.88M  free = 1523.12M  (encrypted)

@@ -1,0 +1,75 @@
+-- ram, hashing 1; swap 5055.62M
+ram: 2.20s loss 6.68808
+ram: 5.56s loss 6.80724
+ram: 9.57s loss 6.73506
+ram: 14.75s loss 6.47475
+ram: 15.17s loss 6.40157
+ram: 4.83s loss 6.35653
+ram: 3.04s loss 6.33442
+ram: 2.54s loss 6.31229
+ram: 3.39s loss 6.29364
+ram: 3.43s loss 6.30525
+-- overlap, hashing 1; swap 5437.12M
+overlap: 1.14s (read wait 0.01, write wait 0.00) loss 6.68808
+overlap: 1.42s (read wait 0.01, write wait 0.01) loss 6.80724
+overlap: 1.25s (read wait 0.01, write wait 0.00) loss 6.73506
+overlap: 1.40s (read wait 0.01, write wait 0.01) loss 6.47475
+overlap: 1.27s (read wait 0.01, write wait 0.00) loss 6.40157
+overlap: 1.29s (read wait 0.01, write wait 0.00) loss 6.35653
+overlap: 1.14s (read wait 0.01, write wait 0.00) loss 6.33442
+overlap: 1.33s (read wait 0.01, write wait 0.01) loss 6.31229
+overlap: 1.34s (read wait 0.01, write wait 0.01) loss 6.29364
+overlap: 1.29s (read wait 0.04, write wait 0.02) loss 6.30525
+-- inline, hashing 1; swap 4669.06M
+inline: 2.23s (read wait 0.85, write wait 0.23) loss 6.68808
+inline: 2.00s (read wait 0.68, write wait 0.19) loss 6.80724
+inline: 1.83s (read wait 0.59, write wait 0.19) loss 6.73506
+inline: 2.02s (read wait 0.70, write wait 0.18) loss 6.47475
+inline: 1.82s (read wait 0.58, write wait 0.19) loss 6.40157
+inline: 2.05s (read wait 0.72, write wait 0.19) loss 6.35653
+inline: 1.90s (read wait 0.65, write wait 0.19) loss 6.33442
+inline: 2.01s (read wait 0.68, write wait 0.19) loss 6.31229
+inline: 1.93s (read wait 0.64, write wait 0.23) loss 6.29364
+inline: 2.12s (read wait 0.76, write wait 0.22) loss 6.30525
+-- ram, hashing 0; swap 4517.06M
+ram: 2.27s loss 6.68808
+ram: 3.58s loss 6.80724
+ram: 3.08s loss 6.73506
+ram: 2.98s loss 6.47475
+ram: 3.64s loss 6.40157
+ram: 6.81s loss 6.35653
+ram: 4.62s loss 6.33442
+ram: 2.62s loss 6.31229
+ram: 1.36s loss 6.29364
+ram: 2.48s loss 6.30525
+-- overlap, hashing 0; swap 5436.81M
+overlap: 1.12s (read wait 0.03, write wait 0.00) loss 6.68808
+overlap: 1.18s (read wait 0.01, write wait 0.00) loss 6.80724
+overlap: 1.21s (read wait 0.01, write wait 0.00) loss 6.73506
+overlap: 1.12s (read wait 0.01, write wait 0.00) loss 6.47475
+overlap: 1.22s (read wait 0.01, write wait 0.01) loss 6.40157
+overlap: 1.20s (read wait 0.02, write wait 0.00) loss 6.35653
+overlap: 1.12s (read wait 0.01, write wait 0.00) loss 6.33442
+overlap: 1.26s (read wait 0.01, write wait 0.00) loss 6.31229
+overlap: 1.23s (read wait 0.02, write wait 0.00) loss 6.29364
+overlap: 1.19s (read wait 0.02, write wait 0.00) loss 6.30525
+{
+ "verdict": "PASS",
+ "met": {
+  "a": true,
+  "b": true,
+  "c": true
+ },
+ "same_overlap": true,
+ "same_inline": true,
+ "state_bytes": 686717952,
+ "peak_ram": 8213764432,
+ "peak_streamed": 644318384,
+ "stall_overlap": 0.010852783864770888,
+ "stall_inline": 0.4397000456342383,
+ "wall_ram": 4.131398083499999,
+ "wall_overlap": 1.2929024585000013,
+ "wall_inline": 1.9675393330000013,
+ "loss_first": 6.68808126449585,
+ "loss_last": 6.3052496910095215
+}

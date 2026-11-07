@@ -1,0 +1,22 @@
+[d1_baseline_seed2_b1.0] 1831 steps of 32 aligned windows, lr 0.012
+[d1_baseline_seed2_b1.0] step     0/1831 loss 9.0078 (hard-label CE 9.0078)     68747 tok/s
+[d1_baseline_seed2_b1.0] step   100/1831 loss 6.1590 (hard-label CE 6.1590)     74994 tok/s
+[d1_baseline_seed2_b1.0] step   200/1831 loss 5.5505 (hard-label CE 5.5505)     84258 tok/s
+[d1_baseline_seed2_b1.0] step   300/1831 loss 5.0336 (hard-label CE 5.0336)     76943 tok/s
+[d1_baseline_seed2_b1.0] step   400/1831 loss 4.9267 (hard-label CE 4.9267)     81022 tok/s
+[d1_baseline_seed2_b1.0] step   500/1831 loss 4.7848 (hard-label CE 4.7848)     83686 tok/s
+[d1_baseline_seed2_b1.0] step   600/1831 loss 4.6814 (hard-label CE 4.6814)     79991 tok/s
+[d1_baseline_seed2_b1.0] step   700/1831 loss 4.7776 (hard-label CE 4.7776)     81945 tok/s
+[d1_baseline_seed2_b1.0] step   800/1831 loss 4.5385 (hard-label CE 4.5385)     83501 tok/s
+[d1_baseline_seed2_b1.0] step   900/1831 loss 4.4621 (hard-label CE 4.4621)     81340 tok/s
+[d1_baseline_seed2_b1.0] step  1000/1831 loss 4.4115 (hard-label CE 4.4115)     82543 tok/s
+[d1_baseline_seed2_b1.0] step  1100/1831 loss 4.4284 (hard-label CE 4.4284)     83634 tok/s
+[d1_baseline_seed2_b1.0] step  1200/1831 loss 4.4161 (hard-label CE 4.4161)     83339 tok/s
+[d1_baseline_seed2_b1.0] step  1300/1831 loss 4.2948 (hard-label CE 4.2948)     82850 tok/s
+[d1_baseline_seed2_b1.0] step  1400/1831 loss 4.1899 (hard-label CE 4.1899)     83678 tok/s
+[d1_baseline_seed2_b1.0] step  1500/1831 loss 4.1302 (hard-label CE 4.1302)     84417 tok/s
+[d1_baseline_seed2_b1.0] step  1600/1831 loss 4.2033 (hard-label CE 4.2033)     82921 tok/s
+[d1_baseline_seed2_b1.0] step  1700/1831 loss 4.2099 (hard-label CE 4.2099)     82360 tok/s
+[d1_baseline_seed2_b1.0] step  1800/1831 loss 4.1764 (hard-label CE 4.1764)     82684 tok/s
+[d1_baseline_seed2_b1.0] step  1830/1831 loss 4.2310 (hard-label CE 4.2310)     82059 tok/s
+[d1_baseline_seed2_b1.0] DONE validation 4.2173, test 4.2192; 369s (0s reading the pack)

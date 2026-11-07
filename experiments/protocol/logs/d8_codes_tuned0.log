@@ -1,0 +1,9 @@
+stage 1: residual 95.7077
+stage 2: residual 75.9625
+stage 3: residual 65.0261
+stage 4: residual 57.3200
+tuned0 B: 203978 windows, loss 4.0734; 450s
+tuned0 C: 1953 windows, loss 4.0953; 453s
+tuned0 valid: 552 windows, loss 4.0462; 454s
+tuned0 test: 632 windows, loss 4.0075; 456s
+core check OK

@@ -1,0 +1,1 @@
+20 steps on fresh batches: CPU-only 9.5098 -> 9.0517, CPU+GPU 9.5098 -> 9.0517; largest absolute loss difference 6.26e-07 (bar <= 1e-3); GPU dispatches 2440

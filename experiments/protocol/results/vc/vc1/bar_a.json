@@ -1,0 +1,68 @@
+{
+ "test": "VC1 bar A",
+ "machine": {
+  "chip": "Apple M4 Pro",
+  "macos": "15.6",
+  "python": "3.9.6",
+  "core": "/Users/valentino/Desktop/Kansai/python/kansai/_core.cpython-39-darwin.so",
+  "core_sha256": "0ae10f116bdb14969506c8748efc5b040bf2a3965babb409f8000f68d9c48f80",
+  "fixed_order": false,
+  "sme": false,
+  "gpu_matrix_unit_chain": null
+ },
+ "pairs": [
+  {
+   "pair": "cpu twice (12 threads)",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "fixed twice (12 threads)",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "gpu twice",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "portable twice (12 threads)",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "cpu 12 vs 1 threads",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "fixed 12 vs 1 threads",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "portable 12 vs 1 threads",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "fixed against fixed-neon (12 threads)",
+   "identical": 65,
+   "states": 65
+  }
+ ],
+ "binaries": {
+  "cpu": "0ae10f116bdb14969506c8748efc5b040bf2a3965babb409f8000f68d9c48f80",
+  "fixed-neon": "be6a5617ddfe36eb78492b0a3c9582451d13ac44dd2007f5e558bdc624c0c228",
+  "fixed": "be6a5617ddfe36eb78492b0a3c9582451d13ac44dd2007f5e558bdc624c0c228",
+  "gpu": "0ae10f116bdb14969506c8748efc5b040bf2a3965babb409f8000f68d9c48f80",
+  "portable": "7fd112eac8a750e4cdebc310de6b708eff04c32f183983a8ccb990082ab8d48e"
+ },
+ "verdict": "PASS",
+ "cpu_vs_portable": 1,
+ "cpu_vs_fixed": 65,
+ "portable_vs_fixed": 1,
+ "fixed_vs_gpu_fixed": null,
+ "gpu_vs_cpu": 1
+}

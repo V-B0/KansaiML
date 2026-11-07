@@ -1,0 +1,137 @@
+pausing 2026-11-04 09:50:38
+wired 2 GB, swap: total = 6144.00M  used = 4984.06M  free = 1159.94M  (encrypted)
+dl1 dp seed 0 start 09:51:46, swap: total = 6144.00M  used = 4984.06M  free = 1159.94M  (encrypted)
+[dp seed 0] one model, batch 64, 1831 steps
+step 0: 9.4297, 0s
+step 100: 6.5167, 36s
+step 200: 5.8836, 65s
+step 300: 5.5277, 94s
+step 400: 5.2165, 123s
+step 500: 4.9685, 153s
+step 600: 4.8033, 182s
+step 700: 4.7515, 211s
+step 800: 4.5428, 240s
+step 900: 4.4820, 268s
+step 1000: 4.3942, 297s
+step 1100: 4.2965, 326s
+step 1200: 4.1505, 355s
+step 1300: 4.1522, 384s
+step 1400: 4.1504, 412s
+step 1500: 4.0784, 442s
+step 1600: 4.0263, 470s
+step 1700: 4.0091, 499s
+step 1800: 3.9960, 528s
+step 1830: 3.9339, 538s
+{"arm": "dp", "workers": 4, "inner": 1, "seed": 0, "steps": 1831, "tokens": 29999104, "val": 3.981926541397537, "wall": 538.8829009532928, "syncs": 1831}
+dl1 dp seed 0 exit 0 10:00:47
+dl1 dp seed 1 start 10:00:47, swap: total = 9216.00M  used = 8716.62M  free = 499.38M  (encrypted)
+[dp seed 1] one model, batch 64, 1831 steps
+step 0: 9.4588, 0s
+step 100: 6.5560, 29s
+step 200: 5.9143, 56s
+step 300: 5.5700, 85s
+step 400: 5.3145, 113s
+step 500: 5.0458, 142s
+step 600: 4.8626, 170s
+step 700: 4.7633, 198s
+step 800: 4.6475, 226s
+step 900: 4.5724, 255s
+step 1000: 4.4316, 283s
+step 1100: 4.2529, 311s
+step 1200: 4.2550, 340s
+step 1300: 4.1804, 368s
+step 1400: 4.0106, 397s
+step 1500: 4.1257, 425s
+step 1600: 4.0959, 454s
+step 1700: 3.9990, 482s
+step 1800: 3.9509, 510s
+step 1830: 4.0364, 520s
+{"arm": "dp", "workers": 4, "inner": 1, "seed": 1, "steps": 1831, "tokens": 29999104, "val": 3.9902639907339346, "wall": 521.6227760314941, "syncs": 1831}
+dl1 dp seed 1 exit 0 10:09:31
+dl1 dp seed 2 start 10:09:31, swap: total = 9216.00M  used = 8308.38M  free = 907.62M  (encrypted)
+[dp seed 2] one model, batch 64, 1831 steps
+step 0: 9.5772, 0s
+step 100: 6.5066, 28s
+step 200: 5.9110, 56s
+step 300: 5.4456, 84s
+step 400: 5.2339, 113s
+step 500: 5.0472, 141s
+step 600: 4.9184, 170s
+step 700: 4.7507, 198s
+step 800: 4.6093, 226s
+step 900: 4.6007, 254s
+step 1000: 4.4266, 283s
+step 1100: 4.3243, 312s
+step 1200: 4.3214, 340s
+step 1300: 4.2242, 369s
+step 1400: 4.2222, 397s
+step 1500: 4.0579, 425s
+step 1600: 4.1131, 454s
+step 1700: 4.2046, 483s
+step 1800: 4.0255, 512s
+step 1830: 4.0146, 522s
+{"arm": "dp", "workers": 4, "inner": 1, "seed": 2, "steps": 1831, "tokens": 29999104, "val": 4.017001207324042, "wall": 523.0245320796967, "syncs": 1831}
+dl1 dp seed 2 exit 0 10:18:16
+dl1 dp seed 3 start 10:18:16, swap: total = 9216.00M  used = 8225.88M  free = 990.12M  (encrypted)
+[dp seed 3] one model, batch 64, 1831 steps
+step 0: 9.4897, 0s
+step 100: 6.5307, 28s
+step 200: 5.9159, 57s
+step 300: 5.5238, 86s
+step 400: 5.2458, 114s
+step 500: 5.0307, 143s
+step 600: 4.8509, 172s
+step 700: 4.7708, 202s
+step 800: 4.6422, 233s
+step 900: 4.5522, 262s
+step 1000: 4.4036, 291s
+step 1100: 4.3349, 319s
+step 1200: 4.1848, 347s
+step 1300: 4.2628, 376s
+step 1400: 4.1747, 404s
+step 1500: 4.1057, 433s
+step 1600: 4.0743, 461s
+step 1700: 4.0549, 490s
+step 1800: 3.9787, 518s
+step 1830: 4.0287, 528s
+{"arm": "dp", "workers": 4, "inner": 1, "seed": 3, "steps": 1831, "tokens": 29999104, "val": 4.008555982423865, "wall": 529.7312650680542, "syncs": 1831}
+dl1 dp seed 3 exit 0 10:27:08
+{
+ "verdict": "FAIL",
+ "gap": 0.2717356259530477,
+ "single": [
+  3.9459171813467275,
+  3.9348896862804024,
+  3.9326577393904976,
+  4.008159215899481
+ ],
+ "diloco_h100": [
+  5.049819635308308,
+  5.00533894525058,
+  5.038662523463152,
+  5.027101572009101
+ ],
+ "mean_single": 3.9554059557292773,
+ "mean_diloco": 5.030230669007786,
+ "dp_batch64": {
+  "val": [
+   3.981926541397537,
+   3.9902639907339346,
+   4.017001207324042,
+   4.008555982423865
+  ],
+  "gap": 0.011131847206931944
+ },
+ "diloco_h500": {
+  "val": [
+   8.25836391725402,
+   7.404502474743387
+  ],
+  "gap": 0.9874698942740889
+ },
+ "syncs": 19,
+ "single_machine_syncs_equivalent": 7324
+}
+r2 run 2 start 2026-11-04 10:27:09, swap: total = 9216.00M  used = 8576.75M  free = 639.25M  (encrypted)
+r2 run 2 exit 0 2026-11-04 13:32:48
+services restored 2026-11-04 13:32:48

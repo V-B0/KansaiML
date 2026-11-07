@@ -1,0 +1,116 @@
+{
+ "per_prompt": [
+  {
+   "seconds": 886.1746468544006,
+   "positions": 16,
+   "float64_tokens": [
+    3949,
+    100315,
+    11,
+    2009,
+    261,
+    5589,
+    20610,
+    318,
+    20016,
+    36581,
+    316,
+    17139,
+    49182,
+    5868,
+    13,
+    8393
+   ],
+   "float64_same_as_llama": 0.9375,
+   "llama_kl_to_float64": 0.0026561181260773385,
+   "int8": {
+    "kl_from_float64": 0.0020846915319756073,
+    "max_kl_from_float64": 0.009367517071423359,
+    "same_top_as_float64": 1.0
+   },
+   "exact": {
+    "kl_from_float64": 3.095061836760927e-12,
+    "max_kl_from_float64": 1.0525947201882406e-11,
+    "same_top_as_float64": 1.0
+   }
+  },
+  {
+   "seconds": 969.443686246872,
+   "positions": 16,
+   "float64_tokens": [
+    274,
+    581,
+    326,
+    5266,
+    220,
+    16,
+    777,
+    337,
+    745,
+    326,
+    198,
+    274,
+    1563,
+    777,
+    337,
+    745
+   ],
+   "float64_same_as_llama": 1.0,
+   "llama_kl_to_float64": 0.0006015850339595193,
+   "int8": {
+    "kl_from_float64": 0.0005705984502310822,
+    "max_kl_from_float64": 0.0045995260644604505,
+    "same_top_as_float64": 1.0
+   },
+   "exact": {
+    "kl_from_float64": 1.0635937515918972e-12,
+    "max_kl_from_float64": 8.393226388921361e-12,
+    "same_top_as_float64": 1.0
+   }
+  },
+  {
+   "seconds": 843.9221160411835,
+   "positions": 16,
+   "float64_tokens": [
+    276,
+    71325,
+    10238,
+    387,
+    6798,
+    13,
+    646,
+    63005,
+    2679,
+    318,
+    3431,
+    387,
+    7609,
+    7159,
+    308,
+    276
+   ],
+   "float64_same_as_llama": 1.0,
+   "llama_kl_to_float64": 0.0015976312165005622,
+   "int8": {
+    "kl_from_float64": 0.002249250375125934,
+    "max_kl_from_float64": 0.008269332238218881,
+    "same_top_as_float64": 1.0
+   },
+   "exact": {
+    "kl_from_float64": 5.322970473822597e-12,
+    "max_kl_from_float64": 2.3332306229513706e-11,
+    "same_top_as_float64": 1.0
+   }
+  }
+ ],
+ "positions": 48,
+ "int8": {
+  "kl_from_float64": 0.0016348467857775415,
+  "same_top_as_float64": 1.0
+ },
+ "exact": {
+  "kl_from_float64": 3.1605420207251404e-12,
+  "same_top_as_float64": 1.0
+ },
+ "llama_kl_to_float64": 0.0016184447921791401
+}

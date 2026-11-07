@@ -1,0 +1,11 @@
+{
+ "cpu_s": 0.6121933166,
+ "gpu_s": 0.5076949918,
+ "both_s": 0.5187784168,
+ "gpu_windows": 17,
+ "speedup_over_gpu": 0.9786355317779672,
+ "speedup_over_cpu": 1.1800670513168503,
+ "check_max_abs_diff": 6.258487701416016e-07,
+ "check_passes": true,
+ "verdict": "FAIL"
+}

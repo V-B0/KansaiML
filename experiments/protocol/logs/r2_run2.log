@@ -1,0 +1,273 @@
+pausing 2026-11-04 10:27:12
+wired 2 GB, swap: total = 7168.00M  used = 6274.56M  free = 893.44M  (encrypted)
+measure: done before
+reference start 10:28:12, swap: total = 7168.00M  used = 6274.56M  free = 893.44M  (encrypted)
+reference: 8 + 64 tokens, 0.077 tok/s: ' never sleeps, offering a unique blend of ancient traditions and cutting-edge technology. From the serene Meiji Shrine to the bustling Shibuya Crossing, Tokyo is a city of contrasts. Explore the historic Asakusa district, shop in the trendy Harajuku area, and enjoy panoramic views from the Tokyo Skytree.'
+reference: 15 + 64 tokens, 0.081 tok/s: '    if n <= 1:\n        return n\n    else:\n        return fibonacci(n-1) + fibonacci(n-2)\n\n# Example usage:\nprint(fibonacci(10))  # Output: 55\n```\n\n### Explanation:\n1. **Base Case**: If `n` is 0'
+reference: 11 + 64 tokens, 0.080 tok/s: ' the atmospheric pressure is lower. The boiling point of water is directly related to the pressure exerted on its surface. At sea level, where the atmospheric pressure is higher, water boils at 100°C (212°F). However, as altitude increases, the atmospheric pressure decreases, which means water boils at a lower temperature.'
+reference end 11:25:28
+kansai start 11:25:28, swap: total = 6144.00M  used = 4878.62M  free = 1265.38M  (encrypted)
+loaded 1.026 T parameters in 1.2s; footprint 0.71 GiB
+int8, prompt 0: differs at 3; KL from llama.cpp 0.00107 (max 0.0066); 9.90 s/token; peak footprint 1.01 GiB
+int8, prompt 1: differs at 32; KL from llama.cpp 0.00072 (max 0.0079); 13.49 s/token; peak footprint 1.03 GiB
+int8, prompt 2: differs at 24; KL from llama.cpp 0.00215 (max 0.0123); 12.23 s/token; peak footprint 1.04 GiB
+exact, prompt 0: differs at 3; KL from llama.cpp 0.00266 (max 0.0147); 13.62 s/token; peak footprint 1.04 GiB
+exact, prompt 1: identical; KL from llama.cpp 0.00060 (max 0.0043); 15.01 s/token; peak footprint 1.04 GiB
+exact, prompt 2: identical; KL from llama.cpp 0.00160 (max 0.0056); 14.54 s/token; peak footprint 1.04 GiB
+kansai end 12:24:41
+exact start 12:24:41, swap: total = 6144.00M  used = 4774.62M  free = 1369.38M  (encrypted)
+prompt 0: layer 1/61, 11s
+prompt 0: layer 2/61, 24s
+prompt 0: layer 3/61, 37s
+prompt 0: layer 4/61, 54s
+prompt 0: layer 5/61, 71s
+prompt 0: layer 6/61, 87s
+prompt 0: layer 7/61, 102s
+prompt 0: layer 8/61, 118s
+prompt 0: layer 9/61, 133s
+prompt 0: layer 10/61, 149s
+prompt 0: layer 11/61, 164s
+prompt 0: layer 12/61, 178s
+prompt 0: layer 13/61, 192s
+prompt 0: layer 14/61, 204s
+prompt 0: layer 15/61, 217s
+prompt 0: layer 16/61, 231s
+prompt 0: layer 17/61, 245s
+prompt 0: layer 18/61, 258s
+prompt 0: layer 19/61, 271s
+prompt 0: layer 20/61, 283s
+prompt 0: layer 21/61, 297s
+prompt 0: layer 22/61, 312s
+prompt 0: layer 23/61, 326s
+prompt 0: layer 24/61, 341s
+prompt 0: layer 25/61, 355s
+prompt 0: layer 26/61, 370s
+prompt 0: layer 27/61, 384s
+prompt 0: layer 28/61, 397s
+prompt 0: layer 29/61, 411s
+prompt 0: layer 30/61, 424s
+prompt 0: layer 31/61, 439s
+prompt 0: layer 32/61, 453s
+prompt 0: layer 33/61, 466s
+prompt 0: layer 34/61, 480s
+prompt 0: layer 35/61, 494s
+prompt 0: layer 36/61, 510s
+prompt 0: layer 37/61, 523s
+prompt 0: layer 38/61, 537s
+prompt 0: layer 39/61, 550s
+prompt 0: layer 40/61, 564s
+prompt 0: layer 41/61, 578s
+prompt 0: layer 42/61, 591s
+prompt 0: layer 43/61, 605s
+prompt 0: layer 44/61, 620s
+prompt 0: layer 45/61, 632s
+prompt 0: layer 46/61, 645s
+prompt 0: layer 47/61, 659s
+prompt 0: layer 48/61, 673s
+prompt 0: layer 49/61, 686s
+prompt 0: layer 50/61, 700s
+prompt 0: layer 51/61, 714s
+prompt 0: layer 52/61, 729s
+prompt 0: layer 53/61, 743s
+prompt 0: layer 54/61, 758s
+prompt 0: layer 55/61, 773s
+prompt 0: layer 56/61, 787s
+prompt 0: layer 57/61, 802s
+prompt 0: layer 58/61, 816s
+prompt 0: layer 59/61, 831s
+prompt 0: layer 60/61, 847s
+prompt 0: layer 61/61, 864s
+prompt 0, Kansai int8: KL from float64 2.08e-03 (max 9.37e-03); same top 1.000
+prompt 0, Kansai exact: KL from float64 3.10e-12 (max 1.05e-11); same top 1.000
+prompt 0: llama.cpp's KL to float64 0.00266; float64 picks llama.cpp's token at 0.938; 886s
+prompt 1: layer 1/61, 10s
+prompt 1: layer 2/61, 27s
+prompt 1: layer 3/61, 41s
+prompt 1: layer 4/61, 58s
+prompt 1: layer 5/61, 75s
+prompt 1: layer 6/61, 89s
+prompt 1: layer 7/61, 104s
+prompt 1: layer 8/61, 120s
+prompt 1: layer 9/61, 135s
+prompt 1: layer 10/61, 150s
+prompt 1: layer 11/61, 165s
+prompt 1: layer 12/61, 177s
+prompt 1: layer 13/61, 189s
+prompt 1: layer 14/61, 204s
+prompt 1: layer 15/61, 219s
+prompt 1: layer 16/61, 233s
+prompt 1: layer 17/61, 247s
+prompt 1: layer 18/61, 262s
+prompt 1: layer 19/61, 275s
+prompt 1: layer 20/61, 290s
+prompt 1: layer 21/61, 305s
+prompt 1: layer 22/61, 319s
+prompt 1: layer 23/61, 335s
+prompt 1: layer 24/61, 350s
+prompt 1: layer 25/61, 366s
+prompt 1: layer 26/61, 380s
+prompt 1: layer 27/61, 396s
+prompt 1: layer 28/61, 411s
+prompt 1: layer 29/61, 428s
+prompt 1: layer 30/61, 443s
+prompt 1: layer 31/61, 458s
+prompt 1: layer 32/61, 474s
+prompt 1: layer 33/61, 489s
+prompt 1: layer 34/61, 506s
+prompt 1: layer 35/61, 521s
+prompt 1: layer 36/61, 535s
+prompt 1: layer 37/61, 549s
+prompt 1: layer 38/61, 563s
+prompt 1: layer 39/61, 576s
+prompt 1: layer 40/61, 591s
+prompt 1: layer 41/61, 608s
+prompt 1: layer 42/61, 624s
+prompt 1: layer 43/61, 639s
+prompt 1: layer 44/61, 653s
+prompt 1: layer 45/61, 668s
+prompt 1: layer 46/61, 682s
+prompt 1: layer 47/61, 701s
+prompt 1: layer 48/61, 716s
+prompt 1: layer 49/61, 733s
+prompt 1: layer 50/61, 748s
+prompt 1: layer 51/61, 765s
+prompt 1: layer 52/61, 783s
+prompt 1: layer 53/61, 800s
+prompt 1: layer 54/61, 818s
+prompt 1: layer 55/61, 835s
+prompt 1: layer 56/61, 852s
+prompt 1: layer 57/61, 869s
+prompt 1: layer 58/61, 888s
+prompt 1: layer 59/61, 907s
+prompt 1: layer 60/61, 926s
+prompt 1: layer 61/61, 947s
+prompt 1, Kansai int8: KL from float64 5.71e-04 (max 4.60e-03); same top 1.000
+prompt 1, Kansai exact: KL from float64 1.06e-12 (max 8.39e-12); same top 1.000
+prompt 1: llama.cpp's KL to float64 0.00060; float64 picks llama.cpp's token at 1.000; 969s
+prompt 2: layer 1/61, 10s
+prompt 2: layer 2/61, 25s
+prompt 2: layer 3/61, 38s
+prompt 2: layer 4/61, 55s
+prompt 2: layer 5/61, 72s
+prompt 2: layer 6/61, 87s
+prompt 2: layer 7/61, 101s
+prompt 2: layer 8/61, 113s
+prompt 2: layer 9/61, 126s
+prompt 2: layer 10/61, 139s
+prompt 2: layer 11/61, 152s
+prompt 2: layer 12/61, 164s
+prompt 2: layer 13/61, 177s
+prompt 2: layer 14/61, 192s
+prompt 2: layer 15/61, 205s
+prompt 2: layer 16/61, 219s
+prompt 2: layer 17/61, 232s
+prompt 2: layer 18/61, 245s
+prompt 2: layer 19/61, 257s
+prompt 2: layer 20/61, 271s
+prompt 2: layer 21/61, 284s
+prompt 2: layer 22/61, 297s
+prompt 2: layer 23/61, 308s
+prompt 2: layer 24/61, 321s
+prompt 2: layer 25/61, 334s
+prompt 2: layer 26/61, 347s
+prompt 2: layer 27/61, 359s
+prompt 2: layer 28/61, 372s
+prompt 2: layer 29/61, 384s
+prompt 2: layer 30/61, 398s
+prompt 2: layer 31/61, 412s
+prompt 2: layer 32/61, 424s
+prompt 2: layer 33/61, 438s
+prompt 2: layer 34/61, 450s
+prompt 2: layer 35/61, 462s
+prompt 2: layer 36/61, 475s
+prompt 2: layer 37/61, 488s
+prompt 2: layer 38/61, 501s
+prompt 2: layer 39/61, 511s
+prompt 2: layer 40/61, 524s
+prompt 2: layer 41/61, 538s
+prompt 2: layer 42/61, 551s
+prompt 2: layer 43/61, 562s
+prompt 2: layer 44/61, 573s
+prompt 2: layer 45/61, 588s
+prompt 2: layer 46/61, 602s
+prompt 2: layer 47/61, 615s
+prompt 2: layer 48/61, 629s
+prompt 2: layer 49/61, 642s
+prompt 2: layer 50/61, 656s
+prompt 2: layer 51/61, 669s
+prompt 2: layer 52/61, 682s
+prompt 2: layer 53/61, 697s
+prompt 2: layer 54/61, 711s
+prompt 2: layer 55/61, 726s
+prompt 2: layer 56/61, 741s
+prompt 2: layer 57/61, 756s
+prompt 2: layer 58/61, 771s
+prompt 2: layer 59/61, 786s
+prompt 2: layer 60/61, 804s
+prompt 2: layer 61/61, 821s
+prompt 2, Kansai int8: KL from float64 2.25e-03 (max 8.27e-03); same top 1.000
+prompt 2, Kansai exact: KL from float64 5.32e-12 (max 2.33e-11); same top 1.000
+prompt 2: llama.cpp's KL to float64 0.00160; float64 picks llama.cpp's token at 1.000; 844s
+{
+ "positions": 48,
+ "int8": {
+  "kl_from_float64": 0.0016348467857775415,
+  "same_top_as_float64": 1.0
+ },
+ "exact": {
+  "kl_from_float64": 3.1605420207251404e-12,
+  "same_top_as_float64": 1.0
+ },
+ "llama_kl_to_float64": 0.0016184447921791401
+}
+exact end 13:09:42
+yarn start 13:09:42, swap: total = 6144.00M  used = 4718.62M  free = 1425.38M  (encrypted)
+YaRN betas 32.0/1.0: cross-entropy 0.8838 over 512 tokens, 715s
+YaRN betas 1.0/1.0: cross-entropy 0.8807 over 512 tokens, 667s
+yarn end 13:32:48
+{
+ "verdict": "FAIL",
+ "met": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": false
+ },
+ "parts": {
+  "a_mean_kl_from_llama": 0.001312153686259405,
+  "b_int8_kl_from_float64": 0.0016348467857775415,
+  "b_int8_same_top": 1.0,
+  "c_exact_kl_from_float64": 3.1605420207251404e-12,
+  "d_seconds_per_token": 12.85917979161111,
+  "d_predicted": 9.359762052503468,
+  "d_off": 0.3738789212244608
+ },
+ "T_c": 1.3639291745397695,
+ "hit_calibration": 0.35654761904761906,
+ "hit_judged": 0.3229993386243386,
+ "R": 627078331.791862,
+ "E": 7792361472,
+ "greedy_identical_reported": 0,
+ "tokens_per_second": 0.07776545753348638,
+ "peak_footprint": 1115926704,
+ "llama_kl_to_float64": 0.0016184447921791401,
+ "yarn": {
+  "applies": true,
+  "tokens": 512,
+  "settings": {
+   "file": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "cross_entropy": 0.8837533666678121,
+    "seconds": 715.4123909473419
+   },
+   "published_config": {
+    "beta_fast": 1.0,
+    "beta_slow": 1.0,
+    "cross_entropy": 0.8807438665401902,
+    "seconds": 666.987466096878
+   }
+  }
+ }
+}
+services restored 2026-11-04 13:32:48

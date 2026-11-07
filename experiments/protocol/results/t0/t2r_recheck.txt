@@ -1,0 +1,2 @@
+S: Kansai-GPU 0.107 s/step (runs 0.109, 0.107, 0.107) | PyTorch-MPS 0.138 s (runs 0.138, 0.138, 0.138) | Kansai = 1.29x PyTorch-MPS speed
+M: Kansai-GPU 0.109 s/step (runs 0.109, 0.109, 0.109) | PyTorch-MPS 0.117 s (runs 0.117, 0.117, 0.117) | Kansai = 1.07x PyTorch-MPS speed

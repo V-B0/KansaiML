@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "kansai", "precision": "fp32", "label": "kansai (gpu, fp32)", "seed": 1, "mlx_compile": false, "steps": 30, "median_step_s": 1.1450688329999998, "tokens_per_s": 3577.077536263709, "peak_live_bytes": 13974126592, "phys_footprint_peak_bytes": 3452570432, "valid_loss": null, "swap_mb_before": 4469.06, "swap_mb_after": 4777.44, "env": {"KANSAI_CACHE_MB": "0"}}
+loss: first 11.3497 last 7.3948

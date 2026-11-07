@@ -1,0 +1,16 @@
+tuned0 C: 1953 windows, mean loss 4.0953
+tuned0 test: 632 windows, mean loss 4.0075
+tuned1 C: 1953 windows, mean loss 4.2584
+tuned1 test: 632 windows, mean loss 4.1842
+tuned2 C: 1953 windows, mean loss 4.2788
+tuned2 test: 632 windows, mean loss 4.2192
+tuned3 C: 1953 windows, mean loss 4.2174
+tuned3 test: 632 windows, mean loss 4.1374
+tuned core seed 0: alone 4.0075, with the knowledge file 3.7611, gain 6.15 %
+tuned core seed 1: alone 4.1842, with the knowledge file 3.8968, gain 6.87 %
+tuned core seed 2: alone 4.2192, with the knowledge file 3.9186, gain 7.13 %
+tuned core seed 3: alone 4.1374, with the knowledge file 3.8577, gain 6.76 %
+under-tuned cores (HZ1b): alone 4.1145, with the file 3.8391, gain 6.69 %
+tuned cores: alone 4.1371, with the file 3.8586, gain 6.73 % (min 6.15 %)
+
+C1 verdict: PASS (mean gain >= 5.0 % and every core >= 4.0 % to pass; mean >= 2.5 % for a partial)

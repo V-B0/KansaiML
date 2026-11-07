@@ -1,0 +1,25 @@
+fitted PCA and product-quantization codebooks on 131,072 positions in 34s
+  64 of 256 measuring windows (8s)
+  128 of 256 measuring windows (18s)
+  192 of 256 measuring windows (27s)
+  256 of 256 measuring windows (34s)
+
+    format  B/position   KL (nats)
+       pq4        3.58     1.43745
+       pq8        7.51     1.12838
+      pca8        9.45     2.37560
+      hid2       10.85     1.81454
+      pq16       15.64     0.60485
+     pca16       17.04     1.92110
+ tail8-uni       18.89     0.99155
+  tail8-kf       18.89     1.64538
+     pca32       31.73     1.32058
+      pq32       31.81     0.15654
+      hid3       38.61     0.28883
+      hid4       51.56     0.05490
+     pca64       59.28     0.54830
+      pq64       64.01     0.01285
+      hid6       93.50     0.00280
+      hid8      116.79     0.00017
+
+chosen by the frozen rule: B16 = pq16 (15.64 B, KL 0.6048); B32 = pq32 (31.81 B, KL 0.1565)

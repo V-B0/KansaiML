@@ -1,0 +1,2 @@
+kansai  M: 17,036,288 params, 0.111 s/step, 36,991 tok/s, ~3781.2 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.003, loss 0.000, backward 0.004, clip 0.101, optim 0.000

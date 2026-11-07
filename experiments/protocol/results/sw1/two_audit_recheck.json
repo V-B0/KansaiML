@@ -1,0 +1,11 @@
+{
+ "dir": "/Users/valentino/KansaiData/sw1/two_audit",
+ "evidence": 2,
+ "all_recheck": true,
+ "rechecked": 2,
+ "servers": [
+  1,
+  2
+ ],
+ "seconds": 0.034443290999999654
+}

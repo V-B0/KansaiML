@@ -1,0 +1,72 @@
+ps1 start 2026-11-05 09:10:20
+/Users/valentino/KansaiData/ps1/honest start 09:10:20, swap =
+{"tokens": [59124, 61737, 276, 35633, 162152, 472, 276, 25948, 9205, 13, 40484, 824, 108090, 387, 70451, 472], "seed": "4980a9227a3fff96a0f01ab1ec94d5e783b3ae901fb25a1539e528498628588c", "salt": "", "force": null, "doctor": null, "cheat": "None", "seconds": 430.281276208, "receipt_bytes": 1178881, "witness_bytes": 97369222, "peak_footprint": 1090354112}
+/Users/valentino/KansaiData/ps1/honest end 09:17:45
+/Users/valentino/KansaiData/ps1/alt_1 start 09:17:45, swap =
+{"tokens": [3949, 11740, 3243, 308, 148797, 13, 4488, 1682, 5589, 20610, 318, 21979, 316, 7771, 589, 11], "seed": "24efd782ceae95fd34c3fd13cabb82151fa06a85b168199dfa7c4baaff3b63c5", "salt": "1", "force": null, "doctor": null, "cheat": "None", "seconds": 300.03386750000004, "receipt_bytes": 1178989, "witness_bytes": 97369222, "peak_footprint": 1100053272}
+/Users/valentino/KansaiData/ps1/alt_1 end 09:23:07
+/Users/valentino/KansaiData/ps1/alt_2 start 09:23:07, swap =
+{"tokens": [59124, 61737, 9205, 10313, 472, 17139, 49182, 7771, 589, 13, 8393, 276, 100417, 6318, 30188, 155795], "seed": "3e16f1ecd7348808e38c97df563039949bb83edf585870cab0d088477a3e1f03", "salt": "2", "force": null, "doctor": null, "cheat": "None", "seconds": 267.717394, "receipt_bytes": 1178867, "witness_bytes": 97369222, "peak_footprint": 1102986104}
+/Users/valentino/KansaiData/ps1/alt_2 end 09:27:54
+/Users/valentino/KansaiData/ps1/alt_3 start 09:27:54, swap =
+{"tokens": [59124, 61737, 20016, 36581, 472, 17139, 49182, 7771, 589, 13, 9273, 11, 100417, 67715, 316, 95274], "seed": "86020cd8b9b12c4a0c8aac4e6a1c13e9e70ef43bee418d0ee163228a08bbc3bb", "salt": "3", "force": null, "doctor": null, "cheat": "None", "seconds": 273.61017295799996, "receipt_bytes": 1178862, "witness_bytes": 97369222, "peak_footprint": 1104460688}
+/Users/valentino/KansaiData/ps1/alt_3 end 09:32:47
+/Users/valentino/KansaiData/ps1/alt_4 start 09:32:47, swap =
+{"tokens": [71566, 61737, 20016, 36581, 472, 17139, 49182, 7771, 589, 13, 40484, 387, 261, 119463, 145234, 2009], "seed": "0f63e014fd4bd0cef3e9432c8a145b796d6b2be52de071bcc432cc69154f2ba7", "salt": "4", "force": null, "doctor": null, "cheat": "None", "seconds": 258.667558375, "receipt_bytes": 1178882, "witness_bytes": 97369222, "peak_footprint": 1109080088}
+/Users/valentino/KansaiData/ps1/alt_4 end 09:37:25
+/Users/valentino/KansaiData/ps1/forced start 09:37:25, swap =
+{"tokens": [59124, 61737, 276, 35633, 162152, 472, 276, 25948, 9205, 11, 8207, 261, 154917, 318, 12179, 473], "seed": "4980a9227a3fff96a0f01ab1ec94d5e783b3ae901fb25a1539e528498628588c", "salt": "", "force": 9, "doctor": null, "cheat": "{'force': {9: 11}}", "seconds": 266.214028166, "receipt_bytes": 1178883, "witness_bytes": 97369222, "peak_footprint": 1107901736}
+/Users/valentino/KansaiData/ps1/forced end 09:42:11
+/Users/valentino/KansaiData/ps1/doctored start 09:42:11, swap =
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/ps1_run.py", line 191, in <module>
+    dict(prove=prove, check=check)[a.cmd](a)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/ps1_run.py", line 83, in prove
+    tok = other_candidate(a.honest, a.doctor)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/ps1_run.py", line 70, in other_candidate
+    return next(int(i) for i in ids if int(i) != proof["tokens"][at])
+StopIteration
+/Users/valentino/KansaiData/ps1/doctored FAILED 09:42:30
+ps1 start 2026-11-05 09:43:01
+/Users/valentino/KansaiData/ps1/honest: done before
+/Users/valentino/KansaiData/ps1/alt_1: done before
+/Users/valentino/KansaiData/ps1/alt_2: done before
+/Users/valentino/KansaiData/ps1/alt_3: done before
+/Users/valentino/KansaiData/ps1/alt_4: done before
+/Users/valentino/KansaiData/ps1/forced: done before
+/Users/valentino/KansaiData/ps1/doctored start 09:43:01, swap =
+{"tokens": [59124, 61737, 276, 35633, 162152, 316, 276, 9205, 13, 8393, 68935, 144085, 18985, 116685, 476, 308], "seed": "4980a9227a3fff96a0f01ab1ec94d5e783b3ae901fb25a1539e528498628588c", "salt": "", "force": null, "doctor": 5, "cheat": "{'doctor': {5: <function prove.<locals>.boost at 0x128dc3940>}}", "seconds": 282.207209417, "receipt_bytes": 1178929, "witness_bytes": 97369222, "peak_footprint": 1108148816}
+/Users/valentino/KansaiData/ps1/doctored end 09:47:57
+{
+ "verdict": "PASS",
+ "bars": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true,
+  "e": true
+ },
+ "alts": [
+  [
+   "1",
+   0,
+   0
+  ],
+  [
+   "2",
+   2,
+   2
+  ],
+  [
+   "3",
+   2,
+   2
+  ],
+  [
+   "4",
+   0,
+   0
+  ]
+ ]
+}
+ps1 end 2026-11-05 09:59:24

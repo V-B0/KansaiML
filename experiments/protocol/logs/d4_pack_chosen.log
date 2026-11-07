@@ -1,0 +1,2 @@
+scored 29,999,616 positions in 304s: mean KL(teacher || reference) 0.5626; the kept 27.0 % hold 57.2 % of it
+chosen pack: 27.0 % of positions, 980 MB, 32.51 bytes per token; 638s

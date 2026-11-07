@@ -1,0 +1,6 @@
+primary: m=2 K=8 on 100 % of B -> file 204.7 MB (2.0x smaller than its text, 0.65x smaller than the full-B token pack), RAM 1.17 GB, build 95s, gain 2.79 %, with back-off 3.12 %
+m2K8_f0.1: m=2 K=8 on 10 % of B -> file 25.8 MB (1.6x smaller than its text, 5.17x smaller than the full-B token pack), RAM 0.14 GB, build 5s, gain 3.42 %
+m2K8_f0.3: m=2 K=8 on 30 % of B -> file 69.2 MB (1.8x smaller than its text, 1.92x smaller than the full-B token pack), RAM 0.39 GB, build 27s, gain 4.03 %
+m2K4: m=2 K=4 on 100 % of B -> file 186.2 MB (2.2x smaller than its text, 0.71x smaller than the full-B token pack), RAM 1.06 GB, build 132s, gain 2.29 %
+m5K4: m=5 K=4 on 100 % of B -> file 65.5 MB (6.4x smaller than its text, 2.03x smaller than the full-B token pack), RAM 0.37 GB, build 90s, gain 4.23 %
+m1K8: m=1 K=8 on 100 % of B -> file 575.6 MB (0.7x smaller than its text, 0.23x smaller than the full-B token pack), RAM 3.55 GB, build 209s, gain 1.31 %

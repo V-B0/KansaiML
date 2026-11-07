@@ -1,0 +1,45 @@
+{
+ "verdict": "FAIL",
+ "met": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": false
+ },
+ "parts": {
+  "a_mean_kl_from_llama": 0.001312153686259405,
+  "b_int8_kl_from_float64": 0.0016348467857775415,
+  "b_int8_same_top": 1.0,
+  "c_exact_kl_from_float64": 3.1605420207251404e-12,
+  "d_seconds_per_token": 12.85917979161111,
+  "d_predicted": 9.359762052503468,
+  "d_off": 0.3738789212244608
+ },
+ "T_c": 1.3639291745397695,
+ "hit_calibration": 0.35654761904761906,
+ "hit_judged": 0.3229993386243386,
+ "R": 627078331.791862,
+ "E": 7792361472,
+ "greedy_identical_reported": 0,
+ "tokens_per_second": 0.07776545753348638,
+ "peak_footprint": 1115926704,
+ "llama_kl_to_float64": 0.0016184447921791401,
+ "yarn": {
+  "applies": true,
+  "tokens": 512,
+  "settings": {
+   "file": {
+    "beta_fast": 32.0,
+    "beta_slow": 1.0,
+    "cross_entropy": 0.8837533666678121,
+    "seconds": 715.4123909473419
+   },
+   "published_config": {
+    "beta_fast": 1.0,
+    "beta_slow": 1.0,
+    "cross_entropy": 0.8807438665401902,
+    "seconds": 666.987466096878
+   }
+  }
+ }
+}

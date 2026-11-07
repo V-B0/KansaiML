@@ -3,9 +3,11 @@ target_link_libraries(_core PRIVATE kansai_core)
 
 # Drop the compiled extension straight into the kansai/ package directory
 # so `import kansai` works from the source tree with no install step.
+# KANSAI_OUTPUT_DIR moves it elsewhere, for a second build (e.g. KANSAI_PORTABLE) next to the working one.
+set(KANSAI_OUTPUT_DIR "${CMAKE_SOURCE_DIR}/python/kansai" CACHE PATH "Where the compiled extension goes")
 set_target_properties(_core PROPERTIES
-  LIBRARY_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/python/kansai"
-  RUNTIME_OUTPUT_DIRECTORY "${CMAKE_SOURCE_DIR}/python/kansai"
+  LIBRARY_OUTPUT_DIRECTORY "${KANSAI_OUTPUT_DIR}"
+  RUNTIME_OUTPUT_DIRECTORY "${KANSAI_OUTPUT_DIR}"
 )
 
 # Separate from the LIBRARY_OUTPUT_DIRECTORY above (that one's for the

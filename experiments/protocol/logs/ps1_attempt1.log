@@ -1,0 +1,18 @@
+ps1 start 2026-11-05 09:01:21
+/Users/valentino/KansaiData/ps1/honest start 09:01:21, swap =
+{"tokens": [59124, 61737, 276, 35633, 162152, 472, 276, 25948, 9205, 13, 40484, 824, 108090, 387, 70451, 472], "seed": "4980a9227a3fff96a0f01ab1ec94d5e783b3ae901fb25a1539e528498628588c", "salt": "", "force": null, "doctor": null, "cheat": "None", "seconds": 335.44593499999996, "receipt_bytes": 1178881, "witness_bytes": 97369222, "peak_footprint": 1097251896}
+/Users/valentino/KansaiData/ps1/honest end 09:07:13
+/Users/valentino/KansaiData/ps1/alt_1 start 09:07:13, swap =
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/ps1_run.py", line 191, in <module>
+    dict(prove=prove, check=check)[a.cmd](a)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/ps1_run.py", line 91, in prove
+    proof, wit = F.prove(model, prompt, N, mid, salt=a.salt, _cheat=cheat, **SETTINGS)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/llm/firstsample.py", line 81, in prove
+    logits = rec.forward(list(prompt), cache)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/llm/receipt.py", line 72, in forward
+    logits = self.model.forward(ids, cache)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/llm/model.py", line 374, in forward
+    fused = S <= FUSED_MAX_S and cache.k[0].dtype == core.DType.float32 and not core.batch_invariant()
+AttributeError: module 'kansai._core' has no attribute 'batch_invariant'
+/Users/valentino/KansaiData/ps1/alt_1 FAILED 09:07:32

@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "torch", "precision": "bf16", "label": "torch 2.8.0 mps (bf16)", "seed": 1, "mlx_compile": false, "steps": 300, "median_step_s": 1.132593166999996, "tokens_per_s": 3616.4795262269267, "peak_live_bytes": 9840436480, "phys_footprint_peak_bytes": 16243197776, "valid_loss": 6.499000906944275, "swap_mb_before": 4582.75, "swap_mb_after": 4622.0, "env": {"KANSAI_CACHE_MB": null}}
+loss: first 11.3504 last 6.5834

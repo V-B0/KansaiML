@@ -1,0 +1,8 @@
+{
+ "config": "S",
+ "mode": "both",
+ "gpu_windows": 25,
+ "s_per_step": 0.12466443319999998,
+ "tokens_per_s": 131424.81443536538,
+ "gpu_dispatches": 3066
+}

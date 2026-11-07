@@ -1,0 +1,32 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:45: RuntimeWarning: divide by zero encountered in matmul
+  d = np.maximum(1 - np.max(sample @ np.stack(cent).T, axis=1), 0)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:45: RuntimeWarning: overflow encountered in matmul
+  d = np.maximum(1 - np.max(sample @ np.stack(cent).T, axis=1), 0)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:45: RuntimeWarning: invalid value encountered in matmul
+  d = np.maximum(1 - np.max(sample @ np.stack(cent).T, axis=1), 0)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:52: RuntimeWarning: divide by zero encountered in matmul
+  a = np.argmax(x @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:52: RuntimeWarning: overflow encountered in matmul
+  a = np.argmax(x @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:52: RuntimeWarning: invalid value encountered in matmul
+  a = np.argmax(x @ cent.T, axis=1)
+k-means iteration 0: shares [0.378, 0.181, 0.179, 0.263]
+k-means iteration 1: shares [0.397, 0.193, 0.196, 0.213]
+k-means iteration 2: shares [0.404, 0.187, 0.196, 0.213]
+k-means iteration 3: shares [0.427, 0.17, 0.188, 0.214]
+k-means iteration 4: shares [0.448, 0.147, 0.194, 0.211]
+k-means iteration 5: shares [0.461, 0.118, 0.212, 0.209]
+k-means iteration 6: shares [0.463, 0.099, 0.231, 0.207]
+k-means iteration 7: shares [0.461, 0.093, 0.24, 0.206]
+k-means iteration 8: shares [0.46, 0.092, 0.244, 0.204]
+k-means iteration 9: shares [0.459, 0.092, 0.247, 0.203]
+k-means iteration 10: shares [0.458, 0.091, 0.249, 0.201]
+k-means iteration 11: shares [0.458, 0.091, 0.251, 0.2]
+k-means iteration 12: shares [0.458, 0.091, 0.252, 0.199]
+k-means iteration 13: shares [0.458, 0.091, 0.252, 0.198]
+k-means iteration 14: shares [0.458, 0.091, 0.253, 0.198]
+k-means iteration 15: shares [0.458, 0.091, 0.253, 0.197]
+k-means iteration 16: shares [0.458, 0.091, 0.254, 0.197]
+k-means iteration 17: shares [0.458, 0.091, 0.254, 0.197]
+k-means iteration 18: shares [0.458, 0.091, 0.255, 0.196]
+k-means iteration 19: shares [0.458, 0.091, 0.255, 0.196]

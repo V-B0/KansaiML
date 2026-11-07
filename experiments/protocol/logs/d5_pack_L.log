@@ -1,0 +1,2 @@
+L pq64 pack: 1918.7 MB (63.38 bytes per token); 1204s
+L teacher: test loss 3.0930; pq64 pack KL from it 0.4823 (D3c's S-teacher pq64: 0.0129)

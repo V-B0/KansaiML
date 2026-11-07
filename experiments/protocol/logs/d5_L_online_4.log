@@ -1,0 +1,22 @@
+[d1b_seed4_b1.0_lam0.5] 1831 steps, full teacher distribution, lr 0.012
+[d1b_seed4_b1.0_lam0.5] step     0/1831 loss 9.0153 (hard-label CE 9.0157)     26191 tok/s
+[d1b_seed4_b1.0_lam0.5] step   100/1831 loss 6.0357 (hard-label CE 6.0366)     28444 tok/s
+[d1b_seed4_b1.0_lam0.5] step   200/1831 loss 5.3693 (hard-label CE 5.3699)     28455 tok/s
+[d1b_seed4_b1.0_lam0.5] step   300/1831 loss 5.0359 (hard-label CE 5.0347)     28458 tok/s
+[d1b_seed4_b1.0_lam0.5] step   400/1831 loss 4.7531 (hard-label CE 4.7193)     28460 tok/s
+[d1b_seed4_b1.0_lam0.5] step   500/1831 loss 4.6531 (hard-label CE 4.6382)     28461 tok/s
+[d1b_seed4_b1.0_lam0.5] step   600/1831 loss 4.6028 (hard-label CE 4.5812)     28463 tok/s
+[d1b_seed4_b1.0_lam0.5] step   700/1831 loss 4.5104 (hard-label CE 4.4687)     28463 tok/s
+[d1b_seed4_b1.0_lam0.5] step   800/1831 loss 4.4540 (hard-label CE 4.4361)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step   900/1831 loss 4.2875 (hard-label CE 4.2705)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1000/1831 loss 4.3699 (hard-label CE 4.3269)     28465 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1100/1831 loss 4.1750 (hard-label CE 4.1352)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1200/1831 loss 4.1318 (hard-label CE 4.1010)     28465 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1300/1831 loss 4.2034 (hard-label CE 4.1681)     28465 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1400/1831 loss 4.1457 (hard-label CE 4.1005)     28465 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1500/1831 loss 4.0471 (hard-label CE 4.0040)     28463 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1600/1831 loss 4.0947 (hard-label CE 4.0446)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1700/1831 loss 4.0055 (hard-label CE 3.9534)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1800/1831 loss 4.0627 (hard-label CE 4.0290)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] step  1830/1831 loss 3.9440 (hard-label CE 3.9043)     28464 tok/s
+[d1b_seed4_b1.0_lam0.5] DONE validation 3.9715, test 3.9358; 1056s

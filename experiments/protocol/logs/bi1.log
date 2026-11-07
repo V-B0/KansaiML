@@ -1,0 +1,62 @@
+bi1 start 2026-11-05 10:05:47
+results/bi1/qwen.json start 10:05:47, swap 3967.44M
+{
+ "model": "Qwen3-30B-A3B-Instruct-2507-UD-Q2_K_XL.gguf",
+ "ids": 512,
+ "results": {
+  "batch_invariant_one_call_vs_one_token": {
+   "positions_identical": 512,
+   "of": 512,
+   "cache_rows_identical": true
+  },
+  "batch_invariant_one_call_vs_chunks_of_64": {
+   "positions_identical": 512,
+   "of": 512,
+   "cache_rows_identical": true
+  },
+  "default_one_call_vs_one_token": {
+   "positions_identical": 0,
+   "of": 512,
+   "cache_rows_identical": false
+  },
+  "batch_invariant_vs_default_one_token": {
+   "positions_identical": 0,
+   "of": 512,
+   "cache_rows_identical": false
+  }
+ },
+ "seconds": {
+  "default_prefill_512": 9.507500750000002,
+  "batch_invariant_prefill_512": 5.313353832999994,
+  "default_per_token": 0.0870728210449219,
+  "batch_invariant_per_token": 0.10844957910156247,
+  "batch_invariant_chunks_of_64": 6.75225362499998,
+  "prefill_ratio": 0.5588591547573628,
+  "per_token_ratio": 1.2455043697919475
+ },
+ "peak_footprint": 3357159256
+}
+results/bi1/qwen.json end 10:08:04
+/Users/valentino/KansaiData/bi1/wiki2048_prefill.tz start 10:08:04, swap 3967.44M
+encoded 2048 chars, 525 ids, into 189 bytes in 6.1s with one call
+/Users/valentino/KansaiData/bi1/wiki2048_prefill.tz end 10:08:11
+results/bi1/textzip.json start 10:08:11, swap 3967.44M
+{"chars": 2048, "identical": true, "bytes": 189, "tz1_bytes": 190, "encode_seconds_one_call": 6.13184575, "tz1_encode_seconds": 36.524123709, "decode_seconds": 27.6351705}
+results/bi1/textzip.json end 10:08:40
+results/bi1/k2.json start 10:08:40, swap 3967.44M
+{
+ "ids": 64,
+ "result": {
+  "positions_identical": 64,
+  "of": 64,
+  "cache_rows_identical": true
+ },
+ "seconds": {
+  "one_call": 269.532793167,
+  "one_token_at_a_time": 774.12569425,
+  "ratio": 2.8721020739408094
+ },
+ "peak_footprint": 1327286896
+}
+results/bi1/k2.json end 10:26:20
+bi1 end 2026-11-05 10:26:20

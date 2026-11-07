@@ -1,0 +1,143 @@
+name: release
+
+# On a version tag (vX.Y.Z, matching pyproject.toml): macOS wheels (Apple's Python 3.9, which the installer uses, and
+# 3.10-3.13 for PyPI), the app, the installer, the source archive and an Ubuntu .deb, attached to a GitHub release
+# with a SHA-256 file each. Uploads to PyPI only when the repository variable PUBLISH_PYPI is "true" and PyPI trusts
+# this workflow; see packaging/README.md.
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read   # the build jobs only read; the release job alone may write
+
+jobs:
+  macos:
+    runs-on: macos-14
+    env:
+      ARCHFLAGS: "-arch arm64"
+      MACOSX_DEPLOYMENT_TARGET: "14.0"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Check the tag matches pyproject.toml
+        run: |
+          V=$(grep -m1 '^version' pyproject.toml | cut -d'"' -f2)
+          [ "v$V" = "$GITHUB_REF_NAME" ] || { echo "tag $GITHUB_REF_NAME, but pyproject.toml says $V"; exit 1; }
+          echo "VERSION=$V" >> "$GITHUB_ENV"
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: |
+            3.10
+            3.11
+            3.12
+            3.13
+
+      - name: Wheels
+        run: |
+          /usr/bin/python3 -m pip install --user --upgrade pip build
+          /usr/bin/python3 -m build --wheel -o dist
+          for v in 3.10 3.11 3.12 3.13; do "python$v" -m pip install --upgrade build && "python$v" -m build --wheel -o dist; done
+          ls dist
+
+      - name: Check a wheel installs and runs
+        run: |
+          /usr/bin/python3 -m venv /tmp/check
+          /tmp/check/bin/pip install dist/kansaiml-$VERSION-cp39-*.whl
+          /tmp/check/bin/kansai --version
+          /tmp/check/bin/python -c "import kansai; print(kansai.tensor([[1.0, 2.0]]).tolist())"
+
+      - name: App, installer and the bundle the installer downloads
+        run: |
+          KANSAI_VERSION=$VERSION app/build.sh
+          KANSAI_VERSION=$VERSION KANSAI_SIGNING_PUBKEY="$SIGNING_PUBKEY" installer/build.sh --zip
+          mkdir -p bundle/wheels out
+          cp -R app/build/KansaiML.app bundle/
+          cp dist/kansaiml-$VERSION-cp39-*.whl bundle/wheels/
+          ditto -c -k --sequesterRsrc bundle "out/KansaiML-$VERSION-macos-arm64.zip"
+          cp installer/dist/KansaiML-Installer-macos.zip out/
+          cp dist/*.whl out/
+          cd out && for f in *; do shasum -a 256 "$f" > "$f.sha256"; done
+        env:
+          SIGNING_PUBKEY: ${{ vars.KANSAI_SIGNING_PUBKEY }}   # public: the installer checks releases against it
+
+      # Signatures normally come from packaging/sign-release.sh with an offline key. A key kept as a repository
+      # secret is weaker (anyone who controls the repository's workflows could use it) and only used if you set one.
+      - name: Sign the checksums with the repository's key, if one is set
+        env:
+          KEY: ${{ secrets.KANSAI_SIGNING_KEY }}
+        run: |
+          if [ -z "$KEY" ]; then echo "no signing key set: sign this release with packaging/sign-release.sh"; exit 0; fi
+          umask 077; printf '%s' "$KEY" > "$RUNNER_TEMP/key"
+          for f in out/*.sha256; do swift installer/tools/sign.swift sign "$RUNNER_TEMP/key" "$f"; done
+          rm -f "$RUNNER_TEMP/key"
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: macos
+          path: out
+
+  linux:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Source archive and .deb
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y build-essential cmake python3-dev python3-venv libopenblas-dev dpkg-dev
+          python3 -m venv /tmp/b && /tmp/b/bin/pip install build && /tmp/b/bin/python -m build --sdist -o out
+          packaging/debian/build-deb.sh out
+          sudo apt-get install -y ./out/kansaiml_*.deb
+          (cd /tmp && kansai --version)
+          cd out && for f in *; do shasum -a 256 "$f" > "$f.sha256"; done
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: linux
+          path: out
+
+  release:
+    needs: [macos, linux]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+        with:
+          sparse-checkout: CHANGELOG.md   # only the release notes
+          sparse-checkout-cone-mode: false
+
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      # The notes are CHANGELOG.md's section for this version ("## 1.0.0 — date" for tag v1.0.0); without one, GitHub's
+      # generated notes.
+      - name: Create the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          awk -v h="## ${GITHUB_REF_NAME#v} " 'index($0, h) == 1 {on = 1; next} on && /^## / {exit} on' CHANGELOG.md > "$RUNNER_TEMP/notes.md"
+          if [ -s "$RUNNER_TEMP/notes.md" ]; then notes=(--notes-file "$RUNNER_TEMP/notes.md"); else notes=(--generate-notes); fi
+          gh release create "$GITHUB_REF_NAME" assets/* --repo "$GITHUB_REPOSITORY" --title "KansaiML $GITHUB_REF_NAME" "${notes[@]}"
+
+  pypi:
+    needs: [macos, linux]
+    if: vars.PUBLISH_PYPI == 'true'
+    runs-on: ubuntu-24.04
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          path: assets
+          merge-multiple: true
+
+      - name: Keep only what PyPI takes
+        run: mkdir dist && cp assets/*.whl assets/*.tar.gz dist/
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # release/v1

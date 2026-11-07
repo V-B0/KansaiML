@@ -1,0 +1,30 @@
+0.00.090.765 I log_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
+0.00.090.767 I device_info:
+0.00.090.772 I   - MTL0    : Apple M4 Pro (16384 MiB, 16383 MiB free)
+0.00.090.772 I   - BLAS    : Accelerate (0 MiB, 0 MiB free)
+0.00.090.780 I   - CPU     : Apple M4 Pro (24576 MiB, 24576 MiB free)
+0.00.090.795 I system_info: n_threads = 8 (n_threads_batch = 8) / 12 | MTL : EMBED_LIBRARY = 1 | CPU : NEON = 1 | ARM_FMA = 1 | FP16_VA = 1 | DOTPROD = 1 | LLAMAFILE = 1 | ACCELERATE = 1 | REPACK = 1 | 
+0.00.090.985 I srv          init: using 11 threads for HTTP server
+0.00.091.424 I srv         start: binding port with default address family
+0.00.093.016 I srv  llama_server: loading model
+0.00.093.205 I srv    load_model: loading model '/Volumes/PortableSSD/KansaiData/models/kimi-k2-instruct/Kimi-K2-Instruct-UD-Q2_K_XL-00001-of-00008.gguf'
+0.00.093.227 I common_init_result: fitting params to device memory ...
+0.00.093.228 I common_init_result: (for bugs during this step try to reproduce them with -fit off, or provide --verbose logs if the bug only occurs with -fit on)
+0.00.269.931 I common_params_fit_impl: projected to use 331875 MiB of host memory vs. 24576 MiB of total host memory
+0.00.270.228 W common_fit_params: failed to fit params to free device memory: was unable to fit model into system memory by reducing context, abort
+14.50.395.658 W llama_context: setting new yarn_attn_factor = 1.0000 (mscale == 1.0, mscale_all_dim = 1.0)
+14.50.395.856 W llama_context: n_ctx_seq (1024) < n_ctx_train (131072) -- the full capacity of the model will not be utilized
+14.50.411.363 I srv    load_model: initializing slots, n_slots = 1
+15.09.220.742 W common_speculative_init: no implementations specified for speculative decoding
+15.09.220.758 I slot   load_model: id  0 | task -1 | new slot, n_ctx = 1024
+15.09.220.843 I srv    load_model: prompt cache is enabled, size limit: 8192 MiB
+15.09.220.844 I srv    load_model: use `--cache-ram 0` to disable the prompt cache
+15.09.220.844 I srv    load_model: for more info see https://github.com/ggml-org/llama.cpp/pull/16391
+15.09.220.844 I srv    load_model: context checkpoints enabled, max = 32, min spacing = 256
+15.09.220.874 I srv          init: idle slots will be saved to prompt cache upon starting a new task
+15.09.233.169 I init: chat template, example_format: '<|im_system|>system<|im_middle|>You are a helpful assistant<|im_end|><|im_user|>user<|im_middle|>Hello<|im_end|><|im_assistant|>assistant<|im_middle|>Hi there<|im_end|><|im_user|>user<|im_middle|>How are you?<|im_end|><|im_assistant|>assistant<|im_middle|>'
+15.09.233.394 I srv          init: init: chat template, thinking = 1
+15.09.233.404 I srv  llama_server: model loaded
+15.09.233.626 I srv  llama_server: server is listening on http://127.0.0.1:49783
+15.09.233.634 I srv  update_slots: all slots are idle
+15.09.461.802 I srv    operator(): operator(): cleaning up before exit...

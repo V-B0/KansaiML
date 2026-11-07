@@ -1,0 +1,34 @@
+{
+ "s_per_step": {
+  "kansai/float32/gpu/S": 0.1914879918,
+  "mlx/float32/gpu/S": 0.3271805082,
+  "mlx/float16/gpu/S": 0.2641382,
+  "torch/float32/gpu/S": 0.26218335,
+  "torch/float16/gpu/S": 0.29234365,
+  "kansai/float32/cpu/S": 0.38294172499999996,
+  "mlx/float32/cpu/S": 1.0314578334,
+  "torch/float32/cpu/S": 0.4074036,
+  "kansai/float32/gpu/M": 0.21399235,
+  "mlx/float32/gpu/M": 0.309998875,
+  "mlx/float16/gpu/M": 0.26867980840000005,
+  "torch/float32/gpu/M": 0.24830193339999998,
+  "torch/float16/gpu/M": 0.25436467500000004,
+  "kansai/float32/cpu/M": 0.3253741832,
+  "mlx/float32/cpu/M": 0.8486580333999999,
+  "torch/float32/cpu/M": 0.3005765584
+ },
+ "kansai_vs_mlx": {
+  "S": 1.7086215439646173,
+  "M": 1.4486446594936688
+ },
+ "F1": "PASS",
+ "float16_gain": {
+  "mlx": 1.1537855294971988,
+  "torch": 0.896832717249032
+ },
+ "kansai_vs_torch": {
+  "S": 1.3691895117571544,
+  "M": 1.1603308875293905
+ },
+ "F2": "FAIL"
+}

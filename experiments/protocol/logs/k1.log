@@ -1,0 +1,16 @@
+Shakespeare: 436,019 tokens -> pack 392,417 tokens in 192 documents; held out 43,602 (calibration 21,801, test 21,801)
+core0 shk_cal: 42 windows, mean loss 9.3526
+core0 shk_test: 42 windows, mean loss 9.3435
+core1 shk_cal: 42 windows, mean loss 9.3937
+core1 shk_test: 42 windows, mean loss 9.2704
+core2 shk_cal: 42 windows, mean loss 9.2177
+core2 shk_test: 42 windows, mean loss 9.1637
+Wikipedia pack ingested from .hzip in 137 s (104,424,494 tokens, 3.0 GB)
+
+Shakespeare test half, mean over 3 cores (loss, change vs core alone):
+  core alone                   9.2592    0.00 %
+  core + Wikipedia pack        9.1868    0.78 %
+  core + Shakespeare pack      5.5939   39.59 %
+  core + both packs            7.1762   22.50 %
+
+after removing the Shakespeare pack: Wikipedia validation loss 3.799972 vs before adding 3.799970 (difference 0.000003); Shakespeare test 9.200609 vs 9.186787 (difference 0.013822); missing counts on removal 640,990; tables byte-identical to before: False

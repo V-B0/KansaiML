@@ -1,0 +1,10 @@
+D1: 104,439,808 tokens, m=50 file built in 96s
+D3: 313,319,424 tokens, m=50 file built in 281s
+D10: 1,163,024,349 tokens, m=50 file built in 1016s
+  m=   50: file   419.7 MB  gain valid  8.09 %  test  8.29 %
+  m=  150: file   257.0 MB  gain valid  6.86 %  test  7.00 %
+  m=  500: file   132.4 MB  gain valid  5.09 %  test  5.15 %
+  m= 1500: file    61.2 MB  gain valid  3.32 %  test  3.29 %
+derived m=150 file identical to a direct build: True
+leak check (share of sampled 16-grams found in D10): {'valid': 0.004859855334538879, 'test': 0.020670807453416148}
+ALL_BUILT

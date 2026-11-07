@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "mlx", "precision": "fp32", "label": "mlx 0.29.3 (fp32, compiled)", "seed": 1, "mlx_compile": true, "steps": 30, "median_step_s": 1.0961315000000003, "tokens_per_s": 3736.777932209775, "peak_live_bytes": 12773240984, "phys_footprint_peak_bytes": 17158964952, "valid_loss": null, "swap_mb_before": 5820.81, "swap_mb_after": 6218.25, "env": {"KANSAI_CACHE_MB": null}}
+loss: first 11.3497 last 7.3635

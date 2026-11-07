@@ -1,0 +1,124 @@
+{
+ "test": "MP1d",
+ "verdict": "PASS",
+ "bars": {
+  "1_speed": {
+   "passed": true,
+   "kansai_step_s": 0.9637743749999856,
+   "mlx_step_s": 0.9902470829999857,
+   "kansai_over_mlx": 0.9732665630078908,
+   "kansai_speed_vs_mlx": 1.0274677442010225
+  },
+  "2_same_bits_as_mp1b": {
+   "passed": true,
+   "seeds": {
+    "1": {
+     "losses": true,
+     "valid_before": true,
+     "valid_after": true,
+     "steps": 200
+    },
+    "2": {
+     "losses": true,
+     "valid_before": true,
+     "valid_after": true,
+     "steps": 200
+    },
+    "3": {
+     "losses": true,
+     "valid_before": true,
+     "valid_after": true,
+     "steps": 200
+    }
+   }
+  },
+  "3_memory": {
+   "passed": true,
+   "kansai_peak_gb": 4.4853973388671875,
+   "mlx_peak_gb": 10.038879286497831,
+   "ratio": 0.446802597268003
+  },
+  "4_finite": {
+   "passed": true
+  }
+ },
+ "reported": {
+  "by_seed": {
+   "kansai": [
+    {
+     "seed": 1,
+     "median_step_s": 0.9682341659999878,
+     "tokens_per_s": 2115.1907998256133,
+     "peak_live_gb": 4.4853973388671875,
+     "valid_after": 2.588996648788452,
+     "swap_growth_mb": -160.1300000000001,
+     "available_mb_start": 19251
+    },
+    {
+     "seed": 2,
+     "median_step_s": 0.9637743749999856,
+     "tokens_per_s": 2124.9786808245763,
+     "peak_live_gb": 4.4853973388671875,
+     "valid_after": 2.5880653858184814,
+     "swap_growth_mb": -8.059999999999945,
+     "available_mb_start": 17492
+    },
+    {
+     "seed": 3,
+     "median_step_s": 0.9600898330000014,
+     "tokens_per_s": 2133.1337231231746,
+     "peak_live_gb": 4.4853973388671875,
+     "valid_after": 2.5922030061483383,
+     "swap_growth_mb": 0.0,
+     "available_mb_start": 17462
+    }
+   ],
+   "mlx": [
+    {
+     "seed": 1,
+     "median_step_s": 0.9902470829999857,
+     "tokens_per_s": 2068.170697151177,
+     "peak_live_gb": 10.038879286497831,
+     "valid_after": 2.5891739577054977,
+     "swap_growth_mb": -8.0,
+     "available_mb_start": 18779
+    },
+    {
+     "seed": 2,
+     "median_step_s": 0.9906805419999927,
+     "tokens_per_s": 2067.2657967678297,
+     "peak_live_gb": 10.038879286497831,
+     "valid_after": 2.5882845669984818,
+     "swap_growth_mb": -402.80999999999995,
+     "available_mb_start": 18736
+    },
+    {
+     "seed": 3,
+     "median_step_s": 0.9902339579999762,
+     "tokens_per_s": 2068.1981096027503,
+     "peak_live_gb": 10.038879286497831,
+     "valid_after": 2.5933152586221695,
+     "swap_growth_mb": 0.0,
+     "available_mb_start": 17461
+    }
+   ]
+  },
+  "mp1b_step_s": {
+   "kansai": 1.2100768749999986,
+   "mlx": 1.047026791999997
+  },
+  "change_since_mp1b": {
+   "kansai": 0.7964571465759039,
+   "mlx": 0.9457705290505962
+  },
+  "mlx_losses_equal_mp1b": [
+   true,
+   true,
+   true
+  ],
+  "valid_after_mean": {
+   "kansai": 2.5897550135850906,
+   "mlx": 2.590257927775383
+  }
+ }
+}

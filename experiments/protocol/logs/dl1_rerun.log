@@ -1,0 +1,62 @@
+dl1 rerun start 2026-11-04 07:13:45, swap: total = 6144.00M  used = 4771.75M  free = 1372.25M  (encrypted)
+[diloco seed 3] 4 workers, batch 16 each, 1831 steps each, sync every 100
+round 0, worker 0 step 99: 6.8861, 7s
+round 1, worker 0 step 199: 6.4327, 37s
+round 2, worker 0 step 299: 5.9495, 75s
+round 3, worker 0 step 399: 5.9193, 105s
+round 4, worker 0 step 499: 5.9039, 143s
+round 5, worker 0 step 599: 5.6713, 177s
+round 6, worker 0 step 699: 5.5568, 215s
+round 7, worker 0 step 799: 5.3831, 252s
+round 8, worker 0 step 899: 5.3543, 280s
+round 9, worker 0 step 999: 5.3250, 316s
+round 10, worker 0 step 1099: 5.1619, 345s
+round 11, worker 0 step 1199: 5.2995, 381s
+round 12, worker 0 step 1299: 5.0381, 410s
+round 13, worker 0 step 1399: 5.0910, 446s
+round 14, worker 0 step 1499: 5.0428, 476s
+round 15, worker 0 step 1599: 5.1691, 514s
+round 16, worker 0 step 1699: 5.1575, 546s
+round 17, worker 0 step 1799: 5.0350, 582s
+round 18, worker 0 step 1830: 5.0175, 606s
+{"arm": "diloco", "workers": 4, "inner": 100, "seed": 3, "steps": 1831, "tokens": 29999104, "val": 5.027101572009101, "wall": 615.7568960189819, "syncs": 19}
+[dp seed 0] one model, batch 64, 1831 steps
+step 0: 9.4297, 1s
+stopped: swap 10391 MB
+[dp seed 1] one model, batch 64, 1831 steps
+step 0: 9.4588, 1s
+stopped: swap 12235 MB
+[dp seed 2] one model, batch 64, 1831 steps
+step 0: 9.5772, 1s
+stopped: swap 10369 MB
+[dp seed 3] one model, batch 64, 1831 steps
+step 0: 9.4897, 1s
+stopped: swap 11813 MB
+{
+ "verdict": "FAIL",
+ "gap": 0.2717356259530477,
+ "single": [
+  3.9459171813467275,
+  3.9348896862804024,
+  3.9326577393904976,
+  4.008159215899481
+ ],
+ "diloco_h100": [
+  5.049819635308308,
+  5.00533894525058,
+  5.038662523463152,
+  5.027101572009101
+ ],
+ "mean_single": 3.9554059557292773,
+ "mean_diloco": 5.030230669007786,
+ "diloco_h500": {
+  "val": [
+   8.25836391725402,
+   7.404502474743387
+  ],
+  "gap": 0.9874698942740889
+ },
+ "syncs": 19,
+ "single_machine_syncs_equivalent": 7324
+}
+dl1 rerun end 2026-11-04 07:24:18

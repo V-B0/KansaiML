@@ -1,0 +1,20 @@
+{
+ "steps": 40,
+ "slots": 4096,
+ "batch_tokens": 1024,
+ "loss_first": 8.983560562133789,
+ "loss_last": 7.173763751983643,
+ "control_dense_twice_identical": true,
+ "store_losses_identical_to_dense": true,
+ "store_table_identical_to_dense": true,
+ "max_abs_loss_diff": 0.0,
+ "store_stats": {
+  "declared_slots": 4096,
+  "pages_touched": 64,
+  "log_bytes": 222647710,
+  "live_bytes": 6294776,
+  "log_bytes_per_declared_slot": 54357.35107421875,
+  "write_amplification": 7.371487805020172
+ },
+ "seconds": 15.218395948410034
+}

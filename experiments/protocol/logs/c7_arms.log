@@ -1,0 +1,5 @@
+arm E: 6535 chunks, 26,767,360 tokens, reference loss mean 3.947 (range 2.99..4.10)
+arm M: 6535 chunks, 26,767,360 tokens, reference loss mean 4.280 (range 4.23..4.33)
+arm R0: 6535 chunks, 26,767,360 tokens, reference loss mean 4.268 (range 3.07..5.68)
+arm R1: 6535 chunks, 26,767,360 tokens, reference loss mean 4.269 (range 3.09..6.45)
+arm R2: 6535 chunks, 26,767,360 tokens, reference loss mean 4.267 (range 3.05..5.59)

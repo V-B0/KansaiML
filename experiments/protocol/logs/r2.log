@@ -1,0 +1,23 @@
+r2 queue start 2026-11-04 01:24:48
+pausing 2026-11-04 01:24:51
+wired 3 GB, swap: total = 8192.00M  used = 6705.19M  free = 1486.81M  (encrypted)
+measure start 01:25:56, swap: total = 8192.00M  used = 6705.19M  free = 1486.81M  (encrypted)
+read pass 0: 0.622 GB/s
+read pass 1: 0.628 GB/s
+read pass 2: 0.625 GB/s
+read pass 3: 0.630 GB/s
+read pass 4: 0.628 GB/s
+read pass 5: 0.628 GB/s
+read pass 6: 0.625 GB/s
+read pass 7: 0.630 GB/s
+read pass 8: 0.626 GB/s
+read pass 9: 0.627 GB/s
+read pass 10: 0.625 GB/s
+read pass 11: 0.631 GB/s
+R 0.627 GB/s; E 7.79 GB per token
+measure end 01:28:31
+reference start 01:28:31, swap: total = 7168.00M  used = 5817.06M  free = 1350.94M  (encrypted)
+STOPPED: swap 27043 MB, memory pressure level 2
+reference failed with 3 01:43:42
+services restored 2026-11-04 01:43:42
+r2 queue end 2026-11-04 01:43:42 exit 0

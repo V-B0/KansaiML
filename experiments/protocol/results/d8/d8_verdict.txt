@@ -1,0 +1,8 @@
+reference: test gain 6.15, 6.87, 7.13, 6.76 | mean 6.73 %; validation 7.31 %
+shuffled control, S: validation gain -0.000 %
+shuffled control, H: validation gain -0.000 %
+D8-S: m 100, 100, 100, 100; bytes 40877888, 42216936, 42472052, 41694900; validation gain 2.01 %; test gain 1.66, 2.03, 2.22, 1.89 | mean 1.95 % (-4.78 points), higher in 0 of 4 -> FAIL
+D8-H: m 300, 300, 300, 300; bytes 36838688, 36944700, 37091068, 37034492; validation gain 4.54 %; test gain 3.86, 4.38, 4.64, 4.31 | mean 4.30 % (-2.43 points), higher in 0 of 4 -> FAIL
+
+D8 verdict: D8-S FAIL, D8-H FAIL (>= +0.50 points and higher in all 4 cores)
+vm.swapusage: total = 2048.00M  used = 1114.06M  free = 933.94M  (encrypted)

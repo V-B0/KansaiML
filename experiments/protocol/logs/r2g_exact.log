@@ -1,0 +1,169 @@
+start 09:42:09, swap total = 7168.00M  used = 5905.69M  free = 1262.31M  (encrypted)
+prompt 0: layer 1/47, 1s
+prompt 0: layer 2/47, 8s
+prompt 0: layer 3/47, 17s
+prompt 0: layer 4/47, 23s
+prompt 0: layer 5/47, 28s
+prompt 0: layer 6/47, 33s
+prompt 0: layer 7/47, 38s
+prompt 0: layer 8/47, 42s
+prompt 0: layer 9/47, 47s
+prompt 0: layer 10/47, 53s
+prompt 0: layer 11/47, 58s
+prompt 0: layer 12/47, 63s
+prompt 0: layer 13/47, 69s
+prompt 0: layer 14/47, 76s
+prompt 0: layer 15/47, 82s
+prompt 0: layer 16/47, 87s
+prompt 0: layer 17/47, 92s
+prompt 0: layer 18/47, 97s
+prompt 0: layer 19/47, 102s
+prompt 0: layer 20/47, 106s
+prompt 0: layer 21/47, 112s
+prompt 0: layer 22/47, 116s
+prompt 0: layer 23/47, 120s
+prompt 0: layer 24/47, 125s
+prompt 0: layer 25/47, 130s
+prompt 0: layer 26/47, 136s
+prompt 0: layer 27/47, 141s
+prompt 0: layer 28/47, 145s
+prompt 0: layer 29/47, 150s
+prompt 0: layer 30/47, 154s
+prompt 0: layer 31/47, 158s
+prompt 0: layer 32/47, 162s
+prompt 0: layer 33/47, 166s
+prompt 0: layer 34/47, 171s
+prompt 0: layer 35/47, 175s
+prompt 0: layer 36/47, 180s
+prompt 0: layer 37/47, 184s
+prompt 0: layer 38/47, 189s
+prompt 0: layer 39/47, 193s
+prompt 0: layer 40/47, 197s
+prompt 0: layer 41/47, 202s
+prompt 0: layer 42/47, 207s
+prompt 0: layer 43/47, 211s
+prompt 0: layer 44/47, 216s
+prompt 0: layer 45/47, 220s
+prompt 0: layer 46/47, 225s
+prompt 0: layer 47/47, 229s
+prompt 0, Kansai int8: KL from float64 2.31e-03 (max 9.48e-03); same top 0.969
+prompt 0, Kansai exact: KL from float64 3.89e-12 (max 1.37e-11); same top 1.000
+prompt 0: llama.cpp's KL to float64 0.00224; float64 picks llama.cpp's token at 0.906 of positions; 235s
+prompt 1: layer 1/47, 1s
+prompt 1: layer 2/47, 9s
+prompt 1: layer 3/47, 16s
+prompt 1: layer 4/47, 23s
+prompt 1: layer 5/47, 29s
+prompt 1: layer 6/47, 35s
+prompt 1: layer 7/47, 41s
+prompt 1: layer 8/47, 46s
+prompt 1: layer 9/47, 51s
+prompt 1: layer 10/47, 57s
+prompt 1: layer 11/47, 62s
+prompt 1: layer 12/47, 68s
+prompt 1: layer 13/47, 74s
+prompt 1: layer 14/47, 81s
+prompt 1: layer 15/47, 87s
+prompt 1: layer 16/47, 93s
+prompt 1: layer 17/47, 98s
+prompt 1: layer 18/47, 104s
+prompt 1: layer 19/47, 109s
+prompt 1: layer 20/47, 114s
+prompt 1: layer 21/47, 120s
+prompt 1: layer 22/47, 125s
+prompt 1: layer 23/47, 131s
+prompt 1: layer 24/47, 136s
+prompt 1: layer 25/47, 141s
+prompt 1: layer 26/47, 146s
+prompt 1: layer 27/47, 151s
+prompt 1: layer 28/47, 156s
+prompt 1: layer 29/47, 161s
+prompt 1: layer 30/47, 166s
+prompt 1: layer 31/47, 171s
+prompt 1: layer 32/47, 176s
+prompt 1: layer 33/47, 181s
+prompt 1: layer 34/47, 186s
+prompt 1: layer 35/47, 191s
+prompt 1: layer 36/47, 196s
+prompt 1: layer 37/47, 201s
+prompt 1: layer 38/47, 206s
+prompt 1: layer 39/47, 211s
+prompt 1: layer 40/47, 217s
+prompt 1: layer 41/47, 223s
+prompt 1: layer 42/47, 229s
+prompt 1: layer 43/47, 236s
+prompt 1: layer 44/47, 242s
+prompt 1: layer 45/47, 247s
+prompt 1: layer 46/47, 254s
+prompt 1: layer 47/47, 260s
+prompt 1, Kansai int8: KL from float64 1.98e-03 (max 6.50e-02); same top 1.000
+prompt 1, Kansai exact: KL from float64 2.35e-12 (max 1.64e-11); same top 1.000
+prompt 1: llama.cpp's KL to float64 0.00171; float64 picks llama.cpp's token at 0.984 of positions; 266s
+prompt 2: layer 1/47, 1s
+prompt 2: layer 2/47, 8s
+prompt 2: layer 3/47, 15s
+prompt 2: layer 4/47, 22s
+prompt 2: layer 5/47, 27s
+prompt 2: layer 6/47, 32s
+prompt 2: layer 7/47, 37s
+prompt 2: layer 8/47, 41s
+prompt 2: layer 9/47, 45s
+prompt 2: layer 10/47, 50s
+prompt 2: layer 11/47, 55s
+prompt 2: layer 12/47, 61s
+prompt 2: layer 13/47, 67s
+prompt 2: layer 14/47, 74s
+prompt 2: layer 15/47, 81s
+prompt 2: layer 16/47, 88s
+prompt 2: layer 17/47, 94s
+prompt 2: layer 18/47, 100s
+prompt 2: layer 19/47, 105s
+prompt 2: layer 20/47, 112s
+prompt 2: layer 21/47, 118s
+prompt 2: layer 22/47, 123s
+prompt 2: layer 23/47, 128s
+prompt 2: layer 24/47, 134s
+prompt 2: layer 25/47, 139s
+prompt 2: layer 26/47, 145s
+prompt 2: layer 27/47, 152s
+prompt 2: layer 28/47, 158s
+prompt 2: layer 29/47, 163s
+prompt 2: layer 30/47, 169s
+prompt 2: layer 31/47, 175s
+prompt 2: layer 32/47, 180s
+prompt 2: layer 33/47, 186s
+prompt 2: layer 34/47, 192s
+prompt 2: layer 35/47, 198s
+prompt 2: layer 36/47, 203s
+prompt 2: layer 37/47, 209s
+prompt 2: layer 38/47, 214s
+prompt 2: layer 39/47, 219s
+prompt 2: layer 40/47, 224s
+prompt 2: layer 41/47, 230s
+prompt 2: layer 42/47, 234s
+prompt 2: layer 43/47, 240s
+prompt 2: layer 44/47, 246s
+prompt 2: layer 45/47, 251s
+prompt 2: layer 46/47, 257s
+prompt 2: layer 47/47, 264s
+prompt 2, Kansai int8: KL from float64 5.37e-03 (max 1.37e-01); same top 0.906
+prompt 2, Kansai exact: KL from float64 4.64e-12 (max 3.89e-11); same top 1.000
+prompt 2: llama.cpp's KL to float64 0.00385; float64 picks llama.cpp's token at 0.984 of positions; 270s
+{
+ "verdict": "PASS",
+ "met": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true
+ },
+ "parts": {
+  "a_identical": 0,
+  "a_mean_kl": 0.005259857445853826,
+  "b_mean_kl": 0.0032214870086693047,
+  "b_same_top": 0.9583333333333334,
+  "c_mean_kl": 3.6266522319773527e-12,
+  "d_peak_footprint": 250258528
+ }
+}
+exit 0 09:55:10, swap total = 7168.00M  used = 5745.69M  free = 1422.31M  (encrypted)

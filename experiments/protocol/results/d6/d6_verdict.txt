@@ -1,0 +1,8 @@
+teachers' test loss: L 3.0930 | the assistant (M taught by L) 3.2794 | M on data alone 3.3523
+pq64 KL from its teacher: the assistant 0.1169, M 0.1220
+students of the assistant's pack: 3.8994, 3.9391, 3.9965, 3.8893 | mean 3.9311
+students of M's pack (D5-M):      3.9079, 3.8980, 3.9222, 3.8920 | mean 3.9050
+L taught directly: 3.9541 on the fly, 4.0762 through its pq64 pack
+
+D6 verdict: FAIL (mean <= 3.8850 and better than D5-M's student in >= 3 of 4 seeds; 2 of 4)
+vm.swapusage: total = 2048.00M  used = 1208.25M  free = 839.75M  (encrypted)

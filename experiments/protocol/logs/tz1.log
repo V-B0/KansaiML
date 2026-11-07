@@ -1,0 +1,5 @@
+tz1 encode start 00:13:40
+encoded 2048 chars, 525 ids, into 190 bytes in 37s
+tz1 decode start 00:14:17
+{"chars": 2048, "utf8_bytes": 2050, "ids": 525, "identical": true, "sizes": {"textzip": 190, "gzip9": 885, "bzip2_9": 914, "xz9e": 952}, "bits_per_char": {"textzip": 0.7421875, "gzip9": 3.45703125, "bzip2_9": 3.5703125, "xz9e": 3.71875}, "encode_seconds": 36.524123709, "decode_seconds": 23.563346375000002, "peak_footprint": 385967224}
+tz1 end 2026-11-05 00:14:42

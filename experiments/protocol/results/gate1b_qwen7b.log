@@ -1,0 +1,20 @@
+[qwen2.5-coder-7b-q4km] loaded in 0.8s; calibration 2048 tokens; eval sets: shakespeare 1536 tok, technical prose (DEVLOG) 1536 tok
+[qwen2.5-coder-7b-q4km] baseline perplexity: shakespeare 21.711, technical prose (DEVLOG) 26.661
+[qwen2.5-coder-7b-q4km] sparsity 0.25: shakespeare x 1.011  technical x 1.009   (achieved mean 0.250, 113s)
+[qwen2.5-coder-7b-q4km] sparsity 0.40: shakespeare x 1.064  technical x 1.082   (achieved mean 0.401, 158s)
+[qwen2.5-coder-7b-q4km] sparsity 0.50: shakespeare x 1.202  technical x 1.260   (achieved mean 0.505, 205s)
+[qwen2.5-coder-7b-q4km] sparsity 0.60: shakespeare x 1.550  technical x 2.148   (achieved mean 0.613, 253s)
+[qwen2.5-coder-7b-q4km] sparsity 0.70: shakespeare x 5.751  technical x23.352   (achieved mean 0.729, 300s)
+[qwen2.5-coder-7b-q4km] sparsity 0.80: shakespeare x113.427  technical x195.927   (achieved mean 0.830, 346s)
+[qwen2.5-coder-7b-q4km] sparsity 0.90: shakespeare x14894.446  technical x14234.303   (achieved mean 0.891, 393s)
+[qwen2.5-coder-7b-q4km] sparsity 0.95: shakespeare x1162.190  technical x1198.014   (achieved mean 0.948, 439s)
+[qwen2.5-coder-7b-q4km] sparsity 0.99: shakespeare x1013.734  technical x706.254   (achieved mean 0.992, 485s)
+[qwen2.5-coder-7b-q4km] only qkv      at 0.50: shakespeare x 1.013  technical x 1.029
+[qwen2.5-coder-7b-q4km] only o        at 0.50: shakespeare x 1.013  technical x 1.015
+[qwen2.5-coder-7b-q4km] only gate_up  at 0.50: shakespeare x 1.130  technical x 1.236
+[qwen2.5-coder-7b-q4km] only down     at 0.50: shakespeare x 1.002  technical x 1.002
+[qwen2.5-coder-7b-q4km] only qkv      at 0.90: shakespeare x 8.749  technical x11.452
+[qwen2.5-coder-7b-q4km] only o        at 0.90: shakespeare x 1.369  technical x 1.617
+[qwen2.5-coder-7b-q4km] only gate_up  at 0.90: shakespeare x271.329  technical x413.765
+[qwen2.5-coder-7b-q4km] only down     at 0.90: shakespeare x 1.379  technical x 1.313
+[qwen2.5-coder-7b-q4km] done in 785s -> /Users/valentino/Desktop/Kansai/experiments/protocol/results/gate1b_qwen2.5-coder-7b-q4km.json

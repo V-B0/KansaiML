@@ -1,0 +1,6 @@
+level 1 (1, 0): 8037 contexts, 1614369 rows; 5s
+level 2 (2, 0): 232307 contexts, 14093125 rows; 12s
+level 3 (3, 0): 236420 contexts, 10826633 rows; 13s
+level 4 (4, 0): 93109 contexts, 3405241 rows; 10s
+tables identical to the reference file
+CONTROL OK: tables and scores match the reference exactly

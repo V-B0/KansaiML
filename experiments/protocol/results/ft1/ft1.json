@@ -1,0 +1,36 @@
+{
+ "a_frozen_equals_model": {
+  "identical": true,
+  "seconds": 705.40998575
+ },
+ "cd_replay": {
+  "steps_compared": 12,
+  "identical": true,
+  "stopped_after": 6
+ },
+ "d_in_normal_use": {
+  "test_window_0_before": 2.6717351927298125,
+  "test_window_0_after": 2.4495190023897475,
+  "lower_with_adapters": true,
+  "prompt": "## index_select and Embedding\n\nKansai had no way to pick tensor rows (or any-dim slices) out by an\narbitrary list of positions -- every existing op picks a tensor apart\nby shape (`reshape`/`transpose`/`slice`/`cat`) or by value (`add`/\n`mul",
+  "continuation_before": "`/`where`).  This is a problem for embedding layers, which need to\npick rows out of a weight matrix by an arbitrary list of indices.\n\nWe",
+  "continuation_after": "`/`where`/`scatter`/`gather`). `index_select` is the first op to\npick a tensor apart by a list of positions, and it's",
+  "continuation_after_text_in_window": "`/...), never by a caller-supplied, possibly-repeating list of\nindices. That's exactly what a token-embedding lookup table needs, so\n"
+ },
+ "summary": {
+  "out": "/Users/valentino/KansaiData/ft1/run",
+  "steps": 120,
+  "done": "held-out loss stopped improving",
+  "baseline_held_loss": 2.5967658162117004,
+  "best_held_loss": 2.353024899959564,
+  "best_step": 96,
+  "improvement": 0.0938632643461544,
+  "seconds_training": 1698.1157554170002,
+  "last_hash": "90ff38d7ccbc2f405f7688333f0bdfc135be2e750bccaa7801d9f6f8e7f6f399",
+  "peak_footprint": 5714279040,
+  "test_before": 2.784402906894684,
+  "test_after": 2.561784267425537,
+  "test_improvement": 0.07995202092265556
+ },
+ "peak_footprint": 3834755648
+}

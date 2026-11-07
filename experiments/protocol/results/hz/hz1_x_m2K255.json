@@ -1,0 +1,116 @@
+{
+ "variant": "x_m2K255",
+ "m": 2,
+ "K": 255,
+ "frac": 1.0,
+ "corpus_tokens": 104437243,
+ "corpus_text_bytes": 416838457,
+ "file_bytes": 256222600,
+ "token_pack_bytes_full_B": 133124237,
+ "ram_bytes": 1508037078,
+ "stats": {
+  "1": {
+   "contexts": 8104,
+   "continuations": 1614800
+  },
+  "2": {
+   "contexts": 2430432,
+   "continuations": 23057413
+  },
+  "3": {
+   "contexts": 8901451,
+   "continuations": 38958307
+  },
+  "4": {
+   "contexts": 10997267,
+   "continuations": 31323496
+  }
+ },
+ "build_s": 125.21258020401001,
+ "save_s": 257.6277461051941,
+ "load_s": 9.488006830215454,
+ "cores": [
+  {
+   "tag": "core0",
+   "backoff": false,
+   "core_loss": 4.141661643981934,
+   "mixed_loss": 3.951919980213764,
+   "gain": 0.045812932122032406
+  },
+  {
+   "tag": "core1",
+   "backoff": false,
+   "core_loss": 4.156799793243408,
+   "mixed_loss": 3.962729774163662,
+   "gain": 0.0466873625704066
+  },
+  {
+   "tag": "core2",
+   "backoff": false,
+   "core_loss": 4.128705024719238,
+   "mixed_loss": 3.9370471830725173,
+   "gain": 0.04642081245795808
+  },
+  {
+   "tag": "core0",
+   "backoff": true,
+   "core_loss": 4.141661643981934,
+   "mixed_loss": 3.9472146062890894,
+   "gain": 0.04694903988001691
+  },
+  {
+   "tag": "core1",
+   "backoff": true,
+   "core_loss": 4.156799793243408,
+   "mixed_loss": 3.9576807348774645,
+   "gain": 0.04790200834055034
+  },
+  {
+   "tag": "core2",
+   "backoff": true,
+   "core_loss": 4.128705024719238,
+   "mixed_loss": 3.932071018992423,
+   "gain": 0.047626072715181926
+  }
+ ],
+ "query_positions_per_s": 85539.43150560118,
+ "query_positions_per_s_backoff": 90440.09429938291,
+ "corrected_cores": [
+  {
+   "tag": "core0",
+   "backoff": false,
+   "mixed_loss": 3.68528690106761,
+   "gain": 0.11019121843945455
+  },
+  {
+   "tag": "core1",
+   "backoff": false,
+   "mixed_loss": 3.6942024913596385,
+   "gain": 0.11128688531877089
+  },
+  {
+   "tag": "core2",
+   "backoff": false,
+   "mixed_loss": 3.670088964138785,
+   "gain": 0.11107988045516529
+  },
+  {
+   "tag": "core0",
+   "backoff": true,
+   "mixed_loss": 3.684340371206707,
+   "gain": 0.11041975711360684
+  },
+  {
+   "tag": "core1",
+   "backoff": true,
+   "mixed_loss": 3.69314606415794,
+   "gain": 0.11154102967362188
+  },
+  {
+   "tag": "core2",
+   "backoff": true,
+   "mixed_loss": 3.6690781581565743,
+   "gain": 0.1113247044317291
+  }
+ ]
+}

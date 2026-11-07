@@ -1,0 +1,104 @@
+dl1 start 2026-11-04 00:26:30, swap: total = 5120.00M  used = 4485.06M  free = 634.94M  (encrypted)
+[diloco seed 0] 4 workers, batch 16 each, 1831 steps each, sync every 100
+round 0, worker 0 step 99: 6.7698, 8s
+round 1, worker 0 step 199: 6.2804, 46s
+round 2, worker 0 step 299: 6.1455, 76s
+round 3, worker 0 step 399: 5.8454, 113s
+round 4, worker 0 step 499: 5.6949, 147s
+round 5, worker 0 step 599: 5.6810, 179s
+round 6, worker 0 step 699: 5.5621, 214s
+round 7, worker 0 step 799: 5.4292, 246s
+round 8, worker 0 step 899: 5.2396, 283s
+round 9, worker 0 step 999: 5.2232, 317s
+round 10, worker 0 step 1099: 5.2258, 349s
+round 11, worker 0 step 1199: 5.1899, 382s
+round 12, worker 0 step 1299: 5.0533, 414s
+round 13, worker 0 step 1399: 5.1185, 447s
+round 14, worker 0 step 1499: 5.0529, 479s
+round 15, worker 0 step 1599: 5.2346, 511s
+round 16, worker 0 step 1699: 5.0677, 543s
+round 17, worker 0 step 1799: 4.9849, 582s
+round 18, worker 0 step 1830: 5.2048, 612s
+{"arm": "diloco", "workers": 4, "inner": 100, "seed": 0, "steps": 1831, "tokens": 29999104, "val": 5.049819635308308, "wall": 620.6039690971375, "syncs": 19}
+[diloco seed 1] 4 workers, batch 16 each, 1831 steps each, sync every 100
+round 0, worker 0 step 99: 6.7410, 7s
+round 1, worker 0 step 199: 6.5090, 35s
+round 2, worker 0 step 299: 6.0745, 70s
+round 3, worker 0 step 399: 5.9089, 99s
+round 4, worker 0 step 499: 5.7433, 134s
+round 5, worker 0 step 599: 5.6170, 164s
+round 6, worker 0 step 699: 5.5966, 199s
+round 7, worker 0 step 799: 5.5267, 229s
+round 8, worker 0 step 899: 5.2866, 270s
+round 9, worker 0 step 999: 5.3899, 305s
+round 10, worker 0 step 1099: 5.2777, 336s
+round 11, worker 0 step 1199: 5.1653, 372s
+round 12, worker 0 step 1299: 5.2624, 402s
+round 13, worker 0 step 1399: 5.0073, 438s
+round 14, worker 0 step 1499: 5.0395, 469s
+round 15, worker 0 step 1599: 5.0042, 505s
+round 16, worker 0 step 1699: 5.1755, 536s
+round 17, worker 0 step 1799: 5.0041, 574s
+round 18, worker 0 step 1830: 5.0197, 603s
+{"arm": "diloco", "workers": 4, "inner": 100, "seed": 1, "steps": 1831, "tokens": 29999104, "val": 5.00533894525058, "wall": 611.5481190681458, "syncs": 19}
+[diloco seed 2] 4 workers, batch 16 each, 1831 steps each, sync every 100
+round 0, worker 0 step 99: 6.8155, 23s
+round 1, worker 0 step 199: 6.3590, 55s
+round 2, worker 0 step 299: 6.0899, 137s
+round 3, worker 0 step 399: 5.8530, 176s
+round 4, worker 0 step 499: 5.8002, 223s
+round 5, worker 0 step 599: 5.5596, 265s
+round 6, worker 0 step 699: 5.4937, 300s
+round 7, worker 0 step 799: 5.5808, 337s
+round 8, worker 0 step 899: 5.4484, 367s
+round 9, worker 0 step 999: 5.3512, 433s
+round 10, worker 0 step 1099: 5.4109, 470s
+round 11, worker 0 step 1199: 5.2243, 589s
+round 12, worker 0 step 1299: 5.2267, 651s
+round 13, worker 0 step 1399: 5.0272, 703s
+round 14, worker 0 step 1499: 5.2069, 736s
+round 15, worker 0 step 1599: 5.0288, 775s
+round 16, worker 0 step 1699: 5.1451, 806s
+round 17, worker 0 step 1799: 5.1505, 845s
+round 18, worker 0 step 1830: 5.1038, 871s
+{"arm": "diloco", "workers": 4, "inner": 100, "seed": 2, "steps": 1831, "tokens": 29999104, "val": 5.038662523463152, "wall": 880.5731887817383, "syncs": 19}
+[diloco seed 3] 4 workers, batch 16 each, 1831 steps each, sync every 100
+round 0, worker 0 step 99: 6.8861, 12s
+round 1, worker 0 step 199: 6.4327, 49s
+round 2, worker 0 step 299: 5.9495, 90s
+round 3, worker 0 step 399: 5.9193, 122s
+round 4, worker 0 step 499: 5.9039, 158s
+stopped: swap 10004 MB
+[dp seed 0] one model, batch 64, 1831 steps
+step 0: 9.4297, 3s
+stopped: swap 12310 MB
+[dp seed 1] one model, batch 64, 1831 steps
+step 0: 9.4588, 2s
+stopped: swap 13487 MB
+[dp seed 2] one model, batch 64, 1831 steps
+step 0: 9.5772, 3s
+stopped: swap 14783 MB
+[dp seed 3] one model, batch 64, 1831 steps
+step 0: 9.4897, 2s
+stopped: swap 11678 MB
+[diloco seed 0] 4 workers, batch 16 each, 1831 steps each, sync every 500
+round 0, worker 0 step 499: 5.7464, 44s
+round 1, worker 0 step 999: 5.2406, 232s
+round 2, worker 0 step 1499: 5.0112, 384s
+round 3, worker 0 step 1830: 5.1752, 535s
+{"arm": "diloco", "workers": 4, "inner": 500, "seed": 0, "steps": 1831, "tokens": 29999104, "val": 8.25836391725402, "wall": 611.6296319961548, "syncs": 4}
+[diloco seed 1] 4 workers, batch 16 each, 1831 steps each, sync every 500
+round 0, worker 0 step 499: 5.7846, 37s
+round 1, worker 0 step 999: 5.4377, 195s
+round 2, worker 0 step 1499: 4.9985, 350s
+round 3, worker 0 step 1830: 4.9607, 492s
+{"arm": "diloco", "workers": 4, "inner": 500, "seed": 1, "steps": 1831, "tokens": 29999104, "val": 7.404502474743387, "wall": 571.3639166355133, "syncs": 4}
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/dl1_analyze.py", line 8, in <module>
+    dil = [load(R, f"diloco_h100_seed{s}.json")["val"] for s in SEEDS]
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/dl1_analyze.py", line 8, in <listcomp>
+    dil = [load(R, f"diloco_h100_seed{s}.json")["val"] for s in SEEDS]
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/dl1_analyze.py", line 6, in <lambda>
+    load = lambda d, name: json.load(open(os.path.join(d, name)))
+FileNotFoundError: [Errno 2] No such file or directory: '/Users/valentino/Desktop/Kansai/experiments/protocol/results/dl1/diloco_h100_seed3.json'
+dl1 end 2026-11-04 01:24:38

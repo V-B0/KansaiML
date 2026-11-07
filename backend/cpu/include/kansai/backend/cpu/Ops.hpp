@@ -314,4 +314,18 @@ void slice(const float* x, const int64_t* shape, int64_t ndim,
 void scatter_range(const float* x, const int64_t* full_shape, int64_t ndim,
                     int64_t dim, int64_t start, int64_t stop, float* out);
 
+
+// Element-size-generic ("bytes") versions of the four pure data-movement
+// kernels: they never look at the values, only move `esize`-byte
+// elements, so fp16 / bf16 / fp8 / int / double tensors reuse them
+// unchanged. The float* signatures above are thin esize=4 wrappers.
+void transpose_bytes(const void* x, const int64_t* shape, int64_t ndim,
+                     int64_t dim0, int64_t dim1, void* out, int64_t esize);
+void slice_bytes(const void* x, const int64_t* shape, int64_t ndim,
+                 int64_t dim, int64_t start, int64_t stop, void* out, int64_t esize);
+void scatter_range_bytes(const void* x, const int64_t* full_shape, int64_t ndim,
+                         int64_t dim, int64_t start, int64_t stop, void* out, int64_t esize);
+void index_select_bytes(const void* x, const int64_t* shape, int64_t ndim, int64_t dim,
+                        const int64_t* indices, int64_t num_indices, void* out, int64_t esize);
+
 } // namespace kan::cpu

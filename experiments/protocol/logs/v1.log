@@ -1,0 +1,14 @@
+order 1 done (24s)  ctx [1.0, 1.0, 1.0, 1.0, 1.0]  pair [0.847, 0.915, 0.953, 0.97, 0.978]
+order 2 done (58s)  ctx [0.847, 0.915, 0.953, 0.97, 0.978]  pair [0.45, 0.595, 0.705, 0.768, 0.806]
+order 3 done (96s)  ctx [0.45, 0.595, 0.705, 0.768, 0.806]  pair [0.177, 0.286, 0.395, 0.47, 0.52]
+order 4 done (138s)  ctx [0.177, 0.286, 0.395, 0.47, 0.52]  pair [0.072, 0.132, 0.205, 0.262, 0.302]
+
+fit on 3/10/30 % of B using pair coverage of order(s) [4] with coefficients [0.3233] (non-negative least squares over subsets)
+ ingest  measured gain  predicted  error (points)
+     3%          2.03%      2.34%          +0.32
+    10%          4.35%      4.26%          -0.09
+    30%          6.69%      6.63%          -0.06
+    60%          8.05%      8.48%          +0.43
+   100%          8.49%      9.76%          +1.27
+
+V1 verdict: FAIL (both held-out predictions within 1.0 point: False); capacity check: predicted minus measured at 100 % = +1.27 points -> flattening attributed to table capacity (evictions)

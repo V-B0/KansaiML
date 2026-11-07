@@ -1,0 +1,86 @@
+{
+ "summary": {
+  "kansai": {
+   "runs": 3,
+   "fits": true,
+   "step_s": 1.2100768749999986,
+   "tokens_per_s": 1692.4544566641705,
+   "peak_live_gb": 4.4853973388671875,
+   "valid_before": 2.8297457844018936,
+   "valid_after": 2.5897550135850906,
+   "valid_after_by_seed": [
+    2.588996648788452,
+    2.5880653858184814,
+    2.5922030061483383
+   ],
+   "finite": true,
+   "footprint_gb": 2.572650581598282,
+   "label": "kansai (gpu, bf16 base, bf16 adapters + fp32 master)"
+  },
+  "mlx": {
+   "runs": 3,
+   "fits": true,
+   "step_s": 1.047026791999997,
+   "tokens_per_s": 1956.0148944116092,
+   "peak_live_gb": 10.038879286497831,
+   "valid_before": 2.829577475786209,
+   "valid_after": 2.590257927775383,
+   "valid_after_by_seed": [
+    2.5891739577054977,
+    2.5882845669984818,
+    2.5933152586221695
+   ],
+   "finite": true,
+   "footprint_gb": 11.249162800610065,
+   "label": "mlx 0.29.3 + mlx-lm (bf16 base, fp32 adapters, compiled)"
+  },
+  "torch": {
+   "runs": 3,
+   "fits": true,
+   "step_s": 1.484739999999988,
+   "tokens_per_s": 1379.3660842975987,
+   "peak_live_gb": 9.217440843582153,
+   "valid_before": 2.830177992582321,
+   "valid_after": 2.590865900119146,
+   "valid_after_by_seed": [
+    2.589997723698616,
+    2.5894756466150284,
+    2.5931243300437927
+   ],
+   "finite": true,
+   "footprint_gb": 15.080064207315445,
+   "label": "torch 2.8.0 mps + transformers 4.57.6 + peft 0.17.1 (bf16 base, fp32 adapters)"
+  }
+ },
+ "compared_with": [
+  "mlx",
+  "torch"
+ ],
+ "bars": {
+  "speed": {
+   "ratio": 1.1557267533608655,
+   "bar": "<= 1.25",
+   "passed": true
+  },
+  "memory": {
+   "ratio": 0.48662068083574894,
+   "bar": "<= 0.8",
+   "passed": true
+  },
+  "quality": {
+   "ratio": 0.9998058439721776,
+   "bar": "<= 1.01",
+   "passed": true
+  },
+  "finite": {
+   "passed": true
+  },
+  "correctness": {
+   "rel_diff_vs_transformers": 0.0001527141337259832,
+   "bar": "<= 0.005",
+   "passed": true
+  }
+ },
+ "verdict": "PASS",
+ "voids": []
+}

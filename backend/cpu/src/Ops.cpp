@@ -1,12 +1,17 @@
 #include "kansai/backend/cpu/Ops.hpp"
+#include "kansai/backend/cpu/FixedGemm.hpp"
+#include "kansai/backend/cpu/Parallel.hpp"
 #include <algorithm>
 #include <cmath>
 #include <cstring>
 #include <limits>
+#include <stdexcept>
 #include <vector>
 
 #ifdef KANSAI_USE_ACCELERATE
 #include <Accelerate/Accelerate.h>
+#elif defined(KANSAI_USE_CBLAS)
+#include <cblas.h>  // OpenBLAS or another CBLAS, on Linux
 #endif
 
 namespace kan::cpu {
@@ -75,6 +80,117 @@ void broadcast_strides(const int64_t* shape, int64_t rank, int64_t out_rank, int
     }
 }
 
+// Below this many output elements a broadcast kernel stays on the calling
+// thread; above it, rows are split across the pool. Every output element is
+// computed independently (and every reduced element accumulates its inputs
+// in the same order), so results do not depend on the thread count.
+constexpr int64_t kParallelMin = int64_t{1} << 16;
+constexpr int64_t kChunkElems = int64_t{1} << 14;
+
+// A broadcast iteration space with adjacent axes merged wherever both
+// operands step through them contiguously (or both broadcast them), and
+// size-1 axes dropped. The last axis is the inner loop; its strides are
+// always 0 or 1, so the inner loop is a plain contiguous or splat loop.
+// The old kernel decomposed every output index with one division per axis;
+// this pays that only once per row.
+struct Coalesced {
+    std::vector<int64_t> shape, sa, sb;
+    int64_t inner() const { return shape.back(); }
+    int64_t rows() const {
+        int64_t r = 1;
+        for (size_t d = 0; d + 1 < shape.size(); ++d) r *= shape[d];
+        return r;
+    }
+    void row_offsets(int64_t r, int64_t& oa, int64_t& ob) const {
+        oa = ob = 0;
+        for (int64_t d = static_cast<int64_t>(shape.size()) - 2; d >= 0; --d) {
+            int64_t c = r % shape[d];
+            r /= shape[d];
+            oa += c * sa[d];
+            ob += c * sb[d];
+        }
+    }
+};
+
+Coalesced coalesce(const int64_t* shape, int64_t rank, const int64_t* sa, const int64_t* sb) {
+    Coalesced c;
+    for (int64_t i = 0; i < rank; ++i) {
+        if (shape[i] == 1) continue;
+        if (!c.shape.empty() && c.sa.back() == sa[i] * shape[i] && c.sb.back() == sb[i] * shape[i]) {
+            c.shape.back() *= shape[i];
+            c.sa.back() = sa[i];
+            c.sb.back() = sb[i];
+        } else {
+            c.shape.push_back(shape[i]);
+            c.sa.push_back(sa[i]);
+            c.sb.push_back(sb[i]);
+        }
+    }
+    if (c.shape.empty()) {
+        c.shape.push_back(1);
+        c.sa.push_back(0);
+        c.sb.push_back(0);
+    }
+    return c;
+}
+
+void contiguous_strides(const int64_t* shape, int64_t rank, int64_t* strides) {
+    int64_t s = 1;
+    for (int64_t i = rank - 1; i >= 0; --i) {
+        strides[i] = s;
+        s *= shape[i];
+    }
+}
+
+// Runs body(row_begin, row_end) over [0, rows), in parallel when the whole
+// iteration has at least kParallelMin elements.
+template <class F>
+void for_row_chunks(int64_t rows, int64_t inner, F&& body) {
+    if (rows * inner < kParallelMin || rows == 1) {
+        body(int64_t{0}, rows);
+        return;
+    }
+    int64_t per = std::max<int64_t>(1, kChunkElems / std::max<int64_t>(1, inner));
+    int64_t chunks = (rows + per - 1) / per;
+    parallel_for(chunks, [&](int64_t t) { body(t * per, std::min(rows, (t + 1) * per)); });
+}
+
+template <BinOp OP>
+inline float bin(float a, float b) {
+    if constexpr (OP == BinOp::Add) return a + b;
+    else if constexpr (OP == BinOp::Sub) return a - b;
+    else if constexpr (OP == BinOp::Mul) return a * b;
+    else if constexpr (OP == BinOp::Gt) return a > b ? 1.0f : 0.0f;
+    else if constexpr (OP == BinOp::Lt) return a < b ? 1.0f : 0.0f;
+    else return a == b ? 1.0f : 0.0f;
+}
+
+template <BinOp OP>
+void broadcast_rows(const Coalesced& c, const float* a, const float* b, float* out) {
+    const int64_t n = c.inner(), ia = c.sa.back(), ib = c.sb.back();
+    for_row_chunks(c.rows(), n, [&](int64_t r0, int64_t r1) {
+        for (int64_t r = r0; r < r1; ++r) {
+            int64_t oa, ob;
+            c.row_offsets(r, oa, ob);
+            const float* pa = a + oa;
+            const float* pb = b + ob;
+            float* po = out + r * n;
+            if (ia && ib)
+                for (int64_t j = 0; j < n; ++j) po[j] = bin<OP>(pa[j], pb[j]);
+            else if (ia) {
+                const float bv = pb[0];
+                for (int64_t j = 0; j < n; ++j) po[j] = bin<OP>(pa[j], bv);
+            } else if (ib) {
+                const float av = pa[0];
+                for (int64_t j = 0; j < n; ++j) po[j] = bin<OP>(av, pb[j]);
+            } else {
+                const float v = bin<OP>(pa[0], pb[0]);
+                for (int64_t j = 0; j < n; ++j) po[j] = v;
+            }
+        }
+    });
+}
+
 void broadcast_binary(const float* a, const int64_t* a_shape, int64_t a_rank,
                        const float* b, const int64_t* b_shape, int64_t b_rank,
                        const int64_t* out_shape, int64_t out_rank, float* out, BinOp op) {
@@ -82,38 +198,14 @@ void broadcast_binary(const float* a, const int64_t* a_shape, int64_t a_rank,
     std::vector<int64_t> b_strides(static_cast<size_t>(out_rank));
     broadcast_strides(a_shape, a_rank, out_rank, a_strides.data());
     broadcast_strides(b_shape, b_rank, out_rank, b_strides.data());
-
-    std::vector<int64_t> out_strides(static_cast<size_t>(out_rank));
-    if (out_rank > 0) {
-        out_strides[static_cast<size_t>(out_rank - 1)] = 1;
-        for (int64_t i = out_rank - 2; i >= 0; --i)
-            out_strides[static_cast<size_t>(i)] = out_strides[static_cast<size_t>(i + 1)] * out_shape[i + 1];
-    }
-
-    int64_t n = 1;
-    for (int64_t i = 0; i < out_rank; ++i) n *= out_shape[i];
-
-    std::vector<int64_t> coord(static_cast<size_t>(out_rank));
-    for (int64_t idx = 0; idx < n; ++idx) {
-        int64_t rem = idx;
-        for (int64_t d = 0; d < out_rank; ++d) {
-            coord[d] = rem / out_strides[d];
-            rem %= out_strides[d];
-        }
-        int64_t aidx = 0, bidx = 0;
-        for (int64_t d = 0; d < out_rank; ++d) {
-            aidx += coord[d] * a_strides[d];
-            bidx += coord[d] * b_strides[d];
-        }
-        float av = a[aidx], bv = b[bidx];
-        switch (op) {
-            case BinOp::Add: out[idx] = av + bv; break;
-            case BinOp::Sub: out[idx] = av - bv; break;
-            case BinOp::Mul: out[idx] = av * bv; break;
-            case BinOp::Gt: out[idx] = av > bv ? 1.0f : 0.0f; break;
-            case BinOp::Lt: out[idx] = av < bv ? 1.0f : 0.0f; break;
-            case BinOp::Eq: out[idx] = av == bv ? 1.0f : 0.0f; break;
-        }
+    Coalesced c = coalesce(out_shape, out_rank, a_strides.data(), b_strides.data());
+    switch (op) {
+        case BinOp::Add: broadcast_rows<BinOp::Add>(c, a, b, out); break;
+        case BinOp::Sub: broadcast_rows<BinOp::Sub>(c, a, b, out); break;
+        case BinOp::Mul: broadcast_rows<BinOp::Mul>(c, a, b, out); break;
+        case BinOp::Gt: broadcast_rows<BinOp::Gt>(c, a, b, out); break;
+        case BinOp::Lt: broadcast_rows<BinOp::Lt>(c, a, b, out); break;
+        case BinOp::Eq: broadcast_rows<BinOp::Eq>(c, a, b, out); break;
     }
 }
 } // namespace
@@ -170,27 +262,55 @@ void reduce_to_shape(const float* grad, const int64_t* grad_shape, int64_t grad_
     }
 
     int64_t offset = grad_rank - target_rank;
-    int64_t n = 1;
-    for (int64_t i = 0; i < grad_rank; ++i) n *= grad_shape[i];
     int64_t target_numel = 1;
     for (int64_t i = 0; i < target_rank; ++i) target_numel *= target_shape[i];
     std::fill(out, out + target_numel, 0.0f);
 
-    std::vector<int64_t> coord(static_cast<size_t>(grad_rank));
-    for (int64_t idx = 0; idx < n; ++idx) {
-        int64_t rem = idx;
-        for (int64_t d = 0; d < grad_rank; ++d) {
-            coord[d] = rem / grad_strides[d];
-            rem %= grad_strides[d];
+    // Target stride per grad axis, 0 on every axis that is summed away. Each
+    // target element accumulates its grad elements in increasing grad order,
+    // starting from 0 -- exactly the order of the original one-element-at-a-
+    // time loop, so results are bit-identical to it and independent of the
+    // thread count (threads own disjoint target elements).
+    std::vector<int64_t> ts(static_cast<size_t>(grad_rank));
+    for (int64_t d = 0; d < grad_rank; ++d) {
+        int64_t td = d - offset;
+        ts[d] = (td < 0 || target_shape[td] == 1) ? 0 : target_strides[td];
+    }
+    Coalesced c = coalesce(grad_shape, grad_rank, grad_strides.data(), ts.data());
+    const int64_t n = c.inner(), it = c.sb.back(), rows = c.rows();
+
+    auto do_rows = [&](int64_t r0, int64_t r1, int64_t j0, int64_t j1) {
+        for (int64_t r = r0; r < r1; ++r) {
+            int64_t og, ot;
+            c.row_offsets(r, og, ot);
+            const float* g = grad + r * n;
+            float* o = out + ot;
+            if (it) {
+                for (int64_t j = j0; j < j1; ++j) o[j] += g[j];
+            } else {
+                float acc = o[0];
+                for (int64_t j = 0; j < n; ++j) acc += g[j];
+                o[0] = acc;
+            }
         }
-        int64_t tidx = 0;
-        for (int64_t d = 0; d < grad_rank; ++d) {
-            int64_t td = d - offset;
-            if (td < 0) continue;  // this axis doesn't exist in target -- summed away entirely
-            int64_t c = (target_shape[td] == 1) ? 0 : coord[d];
-            tidx += c * target_strides[td];
-        }
-        out[tidx] += grad[idx];
+    };
+    if (rows * n < kParallelMin) {
+        do_rows(0, rows, 0, n);
+    } else if (c.shape.size() >= 2 && c.sb[0] != 0) {
+        // The outermost axis is kept: each of its indices owns a disjoint
+        // block of the target.
+        const int64_t outer = c.shape[0], per_outer = rows / outer;
+        const int64_t per = std::max<int64_t>(1, kChunkElems / std::max<int64_t>(1, per_outer * n));
+        parallel_for((outer + per - 1) / per, [&](int64_t t) {
+            int64_t o0 = t * per, o1 = std::min(outer, (t + 1) * per);
+            do_rows(o0 * per_outer, o1 * per_outer, 0, n);
+        });
+    } else if (c.shape.size() == 2 && it) {
+        // (reduced rows, kept columns), e.g. a bias gradient: split the columns.
+        const int64_t per = std::max<int64_t>(64, (n + 31) / 32);
+        parallel_for((n + per - 1) / per, [&](int64_t t) { do_rows(0, rows, t * per, std::min(n, (t + 1) * per)); });
+    } else {
+        do_rows(0, rows, 0, n);
     }
 }
 
@@ -247,21 +367,27 @@ constexpr float kInvSqrt2 = 0.7071067811865476f;       // 1/sqrt(2)
 constexpr float kInvSqrt2Pi = 0.3989422804014327f;      // 1/sqrt(2*pi)
 } // namespace
 
+// erf and exp cost ~10 ns per element on one core, so GELU is split across
+// the pool for large tensors (elements are independent: same results).
 void gelu_fwd(const float* x, float* out, int64_t n) {
-    for (int64_t i = 0; i < n; ++i) {
-        float xi = x[i];
-        float cdf = 0.5f * (1.0f + std::erf(xi * kInvSqrt2));
-        out[i] = xi * cdf;
-    }
+    for_row_chunks((n + kChunkElems - 1) / kChunkElems, kChunkElems, [&](int64_t c0, int64_t c1) {
+        for (int64_t i = c0 * kChunkElems, e = std::min(n, c1 * kChunkElems); i < e; ++i) {
+            float xi = x[i];
+            float cdf = 0.5f * (1.0f + std::erf(xi * kInvSqrt2));
+            out[i] = xi * cdf;
+        }
+    });
 }
 
 void gelu_bwd(const float* x, const float* grad_out, float* grad_in, int64_t n) {
-    for (int64_t i = 0; i < n; ++i) {
-        float xi = x[i];
-        float cdf = 0.5f * (1.0f + std::erf(xi * kInvSqrt2));
-        float pdf = kInvSqrt2Pi * std::exp(-0.5f * xi * xi);
-        grad_in[i] = grad_out[i] * (cdf + xi * pdf);
-    }
+    for_row_chunks((n + kChunkElems - 1) / kChunkElems, kChunkElems, [&](int64_t c0, int64_t c1) {
+        for (int64_t i = c0 * kChunkElems, e = std::min(n, c1 * kChunkElems); i < e; ++i) {
+            float xi = x[i];
+            float cdf = 0.5f * (1.0f + std::erf(xi * kInvSqrt2));
+            float pdf = kInvSqrt2Pi * std::exp(-0.5f * xi * xi);
+            grad_in[i] = grad_out[i] * (cdf + xi * pdf);
+        }
+    });
 }
 
 void leaky_relu_fwd(const float* x, float* out, int64_t n, float negative_slope) {
@@ -303,73 +429,56 @@ void broadcast_to_shape(const float* x, const int64_t* x_shape, int64_t x_rank,
             target_strides[static_cast<size_t>(i)] = target_strides[static_cast<size_t>(i + 1)] * target_shape[i + 1];
     }
 
-    int64_t n = 1;
-    for (int64_t i = 0; i < target_rank; ++i) n *= target_shape[i];
-
-    std::vector<int64_t> coord(static_cast<size_t>(target_rank));
-    for (int64_t idx = 0; idx < n; ++idx) {
-        int64_t rem = idx;
-        for (int64_t d = 0; d < target_rank; ++d) {
-            coord[d] = rem / target_strides[d];
-            rem %= target_strides[d];
+    Coalesced c = coalesce(target_shape, target_rank, x_strides.data(), target_strides.data());
+    const int64_t n = c.inner(), ix = c.sa.back();
+    for_row_chunks(c.rows(), n, [&](int64_t r0, int64_t r1) {
+        for (int64_t r = r0; r < r1; ++r) {
+            int64_t ox, oo;
+            c.row_offsets(r, ox, oo);
+            float* po = out + r * n;
+            if (ix) std::memcpy(po, x + ox, static_cast<size_t>(n) * sizeof(float));
+            else std::fill(po, po + n, x[ox]);
         }
-        int64_t xidx = 0;
-        for (int64_t d = 0; d < target_rank; ++d) xidx += coord[d] * x_strides[d];
-        out[idx] = x[xidx];
-    }
+    });
 }
 
 void matmul(const float* a, const float* b, float* out, int64_t M, int64_t K, int64_t N) {
-#ifdef KANSAI_USE_ACCELERATE
-    cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
-                static_cast<int>(M), static_cast<int>(N), static_cast<int>(K),
-                1.0f, a, static_cast<int>(K), b, static_cast<int>(N),
-                0.0f, out, static_cast<int>(N));
-#else
-    std::fill(out, out + M * N, 0.0f);
-    for (int64_t i = 0; i < M; ++i) {
-        for (int64_t k = 0; k < K; ++k) {
-            float av = a[i * K + k];
-            const float* brow = b + k * N;
-            float* orow = out + i * N;
-            for (int64_t j = 0; j < N; ++j) orow[j] += av * brow[j];
-        }
+#if defined(KANSAI_USE_ACCELERATE) || defined(KANSAI_USE_CBLAS)
+    if (!fixed_order()) {
+        cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasNoTrans,
+                    static_cast<int>(M), static_cast<int>(N), static_cast<int>(K),
+                    1.0f, a, static_cast<int>(K), b, static_cast<int>(N),
+                    0.0f, out, static_cast<int>(N));
+        return;
     }
 #endif
+    fixed_gemm(a, K, 1, b, N, 1, out, M, K, N);
 }
 
 void matmul_nt(const float* a, const float* b, float* out, int64_t rows, int64_t reduce, int64_t cols) {
-#ifdef KANSAI_USE_ACCELERATE
-    cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans,
-                static_cast<int>(rows), static_cast<int>(cols), static_cast<int>(reduce),
-                1.0f, a, static_cast<int>(reduce), b, static_cast<int>(reduce),
-                0.0f, out, static_cast<int>(cols));
-#else
-    for (int64_t i = 0; i < rows; ++i) {
-        for (int64_t j = 0; j < cols; ++j) {
-            float acc = 0.0f;
-            for (int64_t r = 0; r < reduce; ++r) acc += a[i * reduce + r] * b[j * reduce + r];
-            out[i * cols + j] = acc;
-        }
+#if defined(KANSAI_USE_ACCELERATE) || defined(KANSAI_USE_CBLAS)
+    if (!fixed_order()) {
+        cblas_sgemm(CblasRowMajor, CblasNoTrans, CblasTrans,
+                    static_cast<int>(rows), static_cast<int>(cols), static_cast<int>(reduce),
+                    1.0f, a, static_cast<int>(reduce), b, static_cast<int>(reduce),
+                    0.0f, out, static_cast<int>(cols));
+        return;
     }
 #endif
+    fixed_gemm(a, reduce, 1, b, 1, reduce, out, rows, reduce, cols);
 }
 
 void matmul_tn(const float* a, const float* b, float* out, int64_t reduce, int64_t rows, int64_t cols) {
-#ifdef KANSAI_USE_ACCELERATE
-    cblas_sgemm(CblasRowMajor, CblasTrans, CblasNoTrans,
-                static_cast<int>(rows), static_cast<int>(cols), static_cast<int>(reduce),
-                1.0f, a, static_cast<int>(rows), b, static_cast<int>(cols),
-                0.0f, out, static_cast<int>(cols));
-#else
-    for (int64_t i = 0; i < rows; ++i) {
-        for (int64_t j = 0; j < cols; ++j) {
-            float acc = 0.0f;
-            for (int64_t r = 0; r < reduce; ++r) acc += a[r * rows + i] * b[r * cols + j];
-            out[i * cols + j] = acc;
-        }
+#if defined(KANSAI_USE_ACCELERATE) || defined(KANSAI_USE_CBLAS)
+    if (!fixed_order()) {
+        cblas_sgemm(CblasRowMajor, CblasTrans, CblasNoTrans,
+                    static_cast<int>(rows), static_cast<int>(cols), static_cast<int>(reduce),
+                    1.0f, a, static_cast<int>(rows), b, static_cast<int>(cols),
+                    0.0f, out, static_cast<int>(cols));
+        return;
     }
 #endif
+    fixed_gemm(a, 1, rows, b, cols, 1, out, rows, reduce, cols);
 }
 
 namespace {
@@ -424,16 +533,27 @@ BatchOffsets compute_batch_offsets(const int64_t* a_batch_shape, int64_t a_batch
 }
 } // namespace
 
+namespace {
+// The products of a batched matmul are independent (attention runs batch x heads of them), so several run at once
+// on the pool's threads; each one is the same GEMM call as before, so results do not change.
+template <class F>
+void for_each_batch(int64_t count, int64_t macs_each, F&& f) {
+    if (count > 1 && count * macs_each >= (int64_t{1} << 20)) parallel_for(count, f);
+    else
+        for (int64_t i = 0; i < count; ++i) f(i);
+}
+}  // namespace
+
 void batched_matmul(const float* a, const int64_t* a_batch_shape, int64_t a_batch_rank,
                      const float* b, const int64_t* b_batch_shape, int64_t b_batch_rank,
                      const int64_t* out_batch_shape, int64_t out_batch_rank,
                      int64_t M, int64_t K, int64_t N, float* out) {
     auto offs = compute_batch_offsets(a_batch_shape, a_batch_rank, b_batch_shape, b_batch_rank,
                                        out_batch_shape, out_batch_rank);
-    for (size_t idx = 0; idx < offs.a_offsets.size(); ++idx) {
+    for_each_batch(static_cast<int64_t>(offs.a_offsets.size()), M * K * N, [&](int64_t idx) {
         matmul(a + offs.a_offsets[idx] * M * K, b + offs.b_offsets[idx] * K * N,
                out + static_cast<int64_t>(idx) * M * N, M, K, N);
-    }
+    });
 }
 
 void batched_matmul_nt(const float* a, const int64_t* a_batch_shape, int64_t a_batch_rank,
@@ -442,10 +562,10 @@ void batched_matmul_nt(const float* a, const int64_t* a_batch_shape, int64_t a_b
                         int64_t rows, int64_t reduce, int64_t cols, float* out) {
     auto offs = compute_batch_offsets(a_batch_shape, a_batch_rank, b_batch_shape, b_batch_rank,
                                        out_batch_shape, out_batch_rank);
-    for (size_t idx = 0; idx < offs.a_offsets.size(); ++idx) {
+    for_each_batch(static_cast<int64_t>(offs.a_offsets.size()), rows * reduce * cols, [&](int64_t idx) {
         matmul_nt(a + offs.a_offsets[idx] * rows * reduce, b + offs.b_offsets[idx] * cols * reduce,
                   out + static_cast<int64_t>(idx) * rows * cols, rows, reduce, cols);
-    }
+    });
 }
 
 void batched_matmul_tn(const float* a, const int64_t* a_batch_shape, int64_t a_batch_rank,
@@ -454,27 +574,33 @@ void batched_matmul_tn(const float* a, const int64_t* a_batch_shape, int64_t a_b
                         int64_t reduce, int64_t rows, int64_t cols, float* out) {
     auto offs = compute_batch_offsets(a_batch_shape, a_batch_rank, b_batch_shape, b_batch_rank,
                                        out_batch_shape, out_batch_rank);
-    for (size_t idx = 0; idx < offs.a_offsets.size(); ++idx) {
+    for_each_batch(static_cast<int64_t>(offs.a_offsets.size()), reduce * rows * cols, [&](int64_t idx) {
         matmul_tn(a + offs.a_offsets[idx] * reduce * rows, b + offs.b_offsets[idx] * reduce * cols,
                   out + static_cast<int64_t>(idx) * rows * cols, reduce, rows, cols);
-    }
+    });
 }
 
-void index_select(const float* x, const int64_t* shape, int64_t ndim, int64_t dim,
-                   const int64_t* indices, int64_t num_indices, float* out) {
+void index_select_bytes(const void* x, const int64_t* shape, int64_t ndim, int64_t dim,
+                        const int64_t* indices, int64_t num_indices, void* out, int64_t esize) {
     int64_t outer = 1;
     for (int64_t i = 0; i < dim; ++i) outer *= shape[i];
     int64_t inner = 1;
     for (int64_t i = dim + 1; i < ndim; ++i) inner *= shape[i];
     int64_t dim_size = shape[dim];
-
+    const char* xb = static_cast<const char*>(x);
+    char* ob = static_cast<char*>(out);
     for (int64_t o = 0; o < outer; ++o) {
         for (int64_t n = 0; n < num_indices; ++n) {
-            const float* src = x + o * dim_size * inner + indices[n] * inner;
-            float* dst = out + o * num_indices * inner + n * inner;
-            std::memcpy(dst, src, static_cast<size_t>(inner) * sizeof(float));
+            const char* src = xb + (o * dim_size * inner + indices[n] * inner) * esize;
+            char* dst = ob + (o * num_indices * inner + n * inner) * esize;
+            std::memcpy(dst, src, static_cast<size_t>(inner * esize));
         }
     }
+}
+
+void index_select(const float* x, const int64_t* shape, int64_t ndim, int64_t dim,
+                   const int64_t* indices, int64_t num_indices, float* out) {
+    index_select_bytes(x, shape, ndim, dim, indices, num_indices, out, 4);
 }
 
 void index_select_bwd(const float* grad_out, const int64_t* shape, int64_t ndim, int64_t dim,
@@ -630,63 +756,136 @@ void row_major_strides(const int64_t* shape, int64_t ndim, int64_t* strides) {
 }
 } // namespace
 
-void transpose(const float* x, const int64_t* shape, int64_t ndim,
-               int64_t dim0, int64_t dim1, float* out) {
+namespace {
+// Permuted-stride copy: out is contiguous with out_shape; input is read
+// at strides in_strides[d] (already permuted to match out's axes). An
+// odometer over the output coordinates -- no per-element division, and
+// the innermost axis runs as a tight strided loop -- replaces the old
+// per-element coordinate decomposition (a divide per axis per element),
+// which made transposing a few hundred thousand elements cost
+// milliseconds.
+template <typename T>
+void strided_copy(const T* x, const int64_t* out_shape, const int64_t* in_strides, int64_t ndim, T* out) {
+    int64_t n = 1;
+    for (int64_t i = 0; i < ndim; ++i) n *= out_shape[i];
+    if (n == 0) return;
+    if (ndim == 0) { out[0] = x[0]; return; }
+    int64_t inner = out_shape[ndim - 1];
+    int64_t inner_stride = in_strides[ndim - 1];
+    std::vector<int64_t> coord(static_cast<size_t>(ndim), 0);
+    int64_t in_off = 0;
+    int64_t out_off = 0;
+    int64_t outer_count = n / inner;
+    for (int64_t it = 0; it < outer_count; ++it) {
+        const T* src = x + in_off;
+        T* dst = out + out_off;
+        if (inner_stride == 1) {
+            for (int64_t i = 0; i < inner; ++i) dst[i] = src[i];
+        } else {
+            for (int64_t i = 0; i < inner; ++i) dst[i] = src[i * inner_stride];
+        }
+        out_off += inner;
+        // advance the odometer over axes [0, ndim-2]
+        for (int64_t d = ndim - 2; d >= 0; --d) {
+            ++coord[d];
+            in_off += in_strides[d];
+            if (coord[d] < out_shape[d]) break;
+            in_off -= in_strides[d] * out_shape[d];
+            coord[d] = 0;
+        }
+    }
+}
+}  // namespace
+
+void transpose_bytes(const void* x, const int64_t* shape, int64_t ndim,
+                     int64_t dim0, int64_t dim1, void* out, int64_t esize) {
     std::vector<int64_t> strides(static_cast<size_t>(ndim));
     row_major_strides(shape, ndim, strides.data());
-
     std::vector<int64_t> out_shape(shape, shape + ndim);
     std::swap(out_shape[dim0], out_shape[dim1]);
-    std::vector<int64_t> out_strides(static_cast<size_t>(ndim));
-    row_major_strides(out_shape.data(), ndim, out_strides.data());
-
-    int64_t n = 1;
-    for (int64_t i = 0; i < ndim; ++i) n *= shape[i];
-
-    std::vector<int64_t> coord(static_cast<size_t>(ndim));
-    for (int64_t idx = 0; idx < n; ++idx) {
-        int64_t rem = idx;
-        for (int64_t d = 0; d < ndim; ++d) {
-            coord[d] = rem / strides[d];
-            rem %= strides[d];
-        }
-        std::swap(coord[dim0], coord[dim1]);
-        int64_t oidx = 0;
-        for (int64_t d = 0; d < ndim; ++d) oidx += coord[d] * out_strides[d];
-        out[oidx] = x[idx];
+    std::vector<int64_t> in_strides(strides);
+    std::swap(in_strides[dim0], in_strides[dim1]);   // out axis d reads input axis perm(d)
+    switch (esize) {
+        case 1: strided_copy(static_cast<const uint8_t*>(x), out_shape.data(), in_strides.data(), ndim, static_cast<uint8_t*>(out)); break;
+        case 2: strided_copy(static_cast<const uint16_t*>(x), out_shape.data(), in_strides.data(), ndim, static_cast<uint16_t*>(out)); break;
+        case 4: strided_copy(static_cast<const uint32_t*>(x), out_shape.data(), in_strides.data(), ndim, static_cast<uint32_t*>(out)); break;
+        case 8: strided_copy(static_cast<const uint64_t*>(x), out_shape.data(), in_strides.data(), ndim, static_cast<uint64_t*>(out)); break;
+        default: throw std::runtime_error("transpose: unsupported element size");
     }
 }
 
-void slice(const float* x, const int64_t* shape, int64_t ndim,
-           int64_t dim, int64_t start, int64_t stop, float* out) {
+void transpose(const float* x, const int64_t* shape, int64_t ndim,
+               int64_t dim0, int64_t dim1, float* out) {
+    int64_t n = 1;
+    for (int64_t i = 0; i < ndim; ++i) n *= shape[i];
+    if (n < kParallelMin) {
+        transpose_bytes(x, shape, ndim, dim0, dim1, out, 4);
+        return;
+    }
+    // Large tensors (attention's head split and merge): rows of the output in parallel, each row a contiguous
+    // copy whenever the swapped axes leave the innermost axis in place.
+    std::vector<int64_t> in_strides(static_cast<size_t>(ndim)), out_shape(shape, shape + ndim),
+        out_strides(static_cast<size_t>(ndim));
+    contiguous_strides(shape, ndim, in_strides.data());
+    std::swap(out_shape[dim0], out_shape[dim1]);
+    std::swap(in_strides[dim0], in_strides[dim1]);
+    contiguous_strides(out_shape.data(), ndim, out_strides.data());
+    Coalesced c = coalesce(out_shape.data(), ndim, in_strides.data(), out_strides.data());
+    const int64_t inner = c.inner(), is = c.sa.back();
+    for_row_chunks(c.rows(), inner, [&](int64_t r0, int64_t r1) {
+        for (int64_t r = r0; r < r1; ++r) {
+            int64_t oi, oo;
+            c.row_offsets(r, oi, oo);
+            float* po = out + r * inner;
+            if (is == 1) std::memcpy(po, x + oi, static_cast<size_t>(inner) * sizeof(float));
+            else
+                for (int64_t j = 0; j < inner; ++j) po[j] = x[oi + j * is];
+        }
+    });
+}
+
+void slice_bytes(const void* x, const int64_t* shape, int64_t ndim,
+                 int64_t dim, int64_t start, int64_t stop, void* out, int64_t esize) {
     int64_t outer = 1;
     for (int64_t i = 0; i < dim; ++i) outer *= shape[i];
     int64_t inner = 1;
     for (int64_t i = dim + 1; i < ndim; ++i) inner *= shape[i];
     int64_t dim_size = shape[dim];
     int64_t size = stop - start;
-
+    const char* xb = static_cast<const char*>(x);
+    char* ob = static_cast<char*>(out);
     for (int64_t o = 0; o < outer; ++o) {
-        const float* src = x + o * dim_size * inner + start * inner;
-        float* dst = out + o * size * inner;
-        std::memcpy(dst, src, static_cast<size_t>(size * inner) * sizeof(float));
+        const char* src = xb + (o * dim_size * inner + start * inner) * esize;
+        char* dst = ob + (o * size * inner) * esize;
+        std::memcpy(dst, src, static_cast<size_t>(size * inner * esize));
     }
 }
 
-void scatter_range(const float* x, const int64_t* full_shape, int64_t ndim,
-                    int64_t dim, int64_t start, int64_t stop, float* out) {
+void slice(const float* x, const int64_t* shape, int64_t ndim,
+           int64_t dim, int64_t start, int64_t stop, float* out) {
+    slice_bytes(x, shape, ndim, dim, start, stop, out, 4);
+}
+
+void scatter_range_bytes(const void* x, const int64_t* full_shape, int64_t ndim,
+                         int64_t dim, int64_t start, int64_t stop, void* out, int64_t esize) {
     int64_t outer = 1;
     for (int64_t i = 0; i < dim; ++i) outer *= full_shape[i];
     int64_t inner = 1;
     for (int64_t i = dim + 1; i < ndim; ++i) inner *= full_shape[i];
     int64_t dim_size = full_shape[dim];
     int64_t size = stop - start;
-
+    const char* xb = static_cast<const char*>(x);
+    char* ob = static_cast<char*>(out);
     for (int64_t o = 0; o < outer; ++o) {
-        const float* src = x + o * size * inner;
-        float* dst = out + o * dim_size * inner + start * inner;
-        std::memcpy(dst, src, static_cast<size_t>(size * inner) * sizeof(float));
+        const char* src = xb + (o * size * inner) * esize;
+        char* dst = ob + (o * dim_size * inner + start * inner) * esize;
+        std::memcpy(dst, src, static_cast<size_t>(size * inner * esize));
     }
+}
+
+void scatter_range(const float* x, const int64_t* full_shape, int64_t ndim,
+                    int64_t dim, int64_t start, int64_t stop, float* out) {
+    scatter_range_bytes(x, full_shape, ndim, dim, start, stop, out, 4);
 }
 
 } // namespace kan::cpu

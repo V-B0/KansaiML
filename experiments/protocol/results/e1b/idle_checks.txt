@@ -1,0 +1,3 @@
+before: 0 of 60 one-second samples showed GPU load (> 10 %)
+after: 1 of 60 one-second samples showed GPU load (> 10 %)
+the GPU showed load after the runs: results are suspect

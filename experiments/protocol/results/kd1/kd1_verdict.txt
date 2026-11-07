@@ -1,0 +1,5 @@
+budget 0.5: 4.2178, 4.3130, 4.3188, 4.2996; mean 4.2873 against plain training's 4.1874
+budget 0.3333: 4.4638, 4.4913, 4.4799, 4.4820; mean 4.4792 against plain training's 4.1874
+budget 0.25: 4.6356, 4.6355, 4.6886, 4.6964; mean 4.6640 against plain training's 4.1874
+at half the steps: 0 of 4 seeds at or below their own baseline -> FAIL
+crossing: budget 0.599, so about 1.67x less student training

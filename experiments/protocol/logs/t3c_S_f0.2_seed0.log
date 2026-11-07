@@ -1,0 +1,21 @@
+[S_f0.2_seed0] half depth 366 steps, then full 1245; 0.8295 x the baseline's FLOPs (half costs 0.748 x full)
+[S_f0.2_seed0] step     0/1611 loss 9.0134  0s
+[S_f0.2_seed0] step   100/1611 loss 6.0922  17s
+[S_f0.2_seed0] step   200/1611 loss 5.4244  28s
+[S_f0.2_seed0] step   300/1611 loss 5.1921  40s
+[S_f0.2_seed0] step   366/1611 loss 5.2190  48s
+[S_f0.2_seed0] step   400/1611 loss 5.0283  57s
+[S_f0.2_seed0] step   500/1611 loss 4.8727  81s
+[S_f0.2_seed0] step   600/1611 loss 4.8211  99s
+[S_f0.2_seed0] step   700/1611 loss 4.6555  118s
+[S_f0.2_seed0] step   800/1611 loss 4.5632  144s
+[S_f0.2_seed0] step   900/1611 loss 4.5687  162s
+[S_f0.2_seed0] step  1000/1611 loss 4.3876  179s
+[S_f0.2_seed0] step  1100/1611 loss 4.4302  204s
+[S_f0.2_seed0] step  1200/1611 loss 4.3478  222s
+[S_f0.2_seed0] step  1300/1611 loss 4.1772  240s
+[S_f0.2_seed0] step  1400/1611 loss 4.1162  264s
+[S_f0.2_seed0] step  1500/1611 loss 4.1233  289s
+[S_f0.2_seed0] step  1600/1611 loss 4.0314  313s
+[S_f0.2_seed0] step  1610/1611 loss 4.0860  315s
+[S_f0.2_seed0] DONE val loss 4.1112; 317s

@@ -1,0 +1,7 @@
+[tinyllama] baseline: shakespeare 19.224, technical prose (DEVLOG) 29.351
+[tinyllama] parameter share per projection: qkv 11.9%, o 9.5%, gate_up 52.4%, down 26.2%
+[tinyllama] config A target(qkv,o,gate_up,down)=(0.3, 0.6, 0.2, 0.6): shakespeare x 1.089  technical x 1.083   weight bytes still read: 64.9%  (= 1.5x less)   [44s]
+[tinyllama] config B target(qkv,o,gate_up,down)=(0.4, 0.8, 0.3, 0.8): shakespeare x 1.319  technical x 1.352   weight bytes still read: 51.7%  (= 1.9x less)   [66s]
+[tinyllama] config C target(qkv,o,gate_up,down)=(0.5, 0.9, 0.4, 0.9): shakespeare x 2.407  technical x 2.549   weight bytes still read: 42.0%  (= 2.4x less)   [88s]
+[tinyllama] config D target(qkv,o,gate_up,down)=(0.2, 0.9, 0.2, 0.9): shakespeare x 2.107  technical x 2.327   weight bytes still read: 55.9%  (= 1.8x less)   [109s]
+[tinyllama] config E target(qkv,o,gate_up,down)=(0.6, 0.9, 0.5, 0.95): shakespeare x 5.868  technical x 5.979   weight bytes still read: 34.3%  (= 2.9x less)   [131s]

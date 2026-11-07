@@ -1,0 +1,11 @@
+{
+ "articles_kept": 1243845,
+ "articles_removed": 6465,
+ "wikitext_titles": 28972,
+ "tokens": 1163024349,
+ "text_bytes": 4264003965,
+ "bytes_per_token": 3.666306701718074,
+ "pack_bytes": 1407524253,
+ "seconds_prepare": 737.6430349349976,
+ "seconds_pack": 296.15025305747986
+}

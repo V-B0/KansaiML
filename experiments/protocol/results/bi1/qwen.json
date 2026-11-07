@@ -1,0 +1,36 @@
+{
+ "model": "Qwen3-30B-A3B-Instruct-2507-UD-Q2_K_XL.gguf",
+ "ids": 512,
+ "results": {
+  "batch_invariant_one_call_vs_one_token": {
+   "positions_identical": 512,
+   "of": 512,
+   "cache_rows_identical": true
+  },
+  "batch_invariant_one_call_vs_chunks_of_64": {
+   "positions_identical": 512,
+   "of": 512,
+   "cache_rows_identical": true
+  },
+  "default_one_call_vs_one_token": {
+   "positions_identical": 0,
+   "of": 512,
+   "cache_rows_identical": false
+  },
+  "batch_invariant_vs_default_one_token": {
+   "positions_identical": 0,
+   "of": 512,
+   "cache_rows_identical": false
+  }
+ },
+ "seconds": {
+  "default_prefill_512": 9.507500750000002,
+  "batch_invariant_prefill_512": 5.313353832999994,
+  "default_per_token": 0.0870728210449219,
+  "batch_invariant_per_token": 0.10844957910156247,
+  "batch_invariant_chunks_of_64": 6.75225362499998,
+  "prefill_ratio": 0.5588591547573628,
+  "per_token_ratio": 1.2455043697919475
+ },
+ "peak_footprint": 3357159256
+}

@@ -1,0 +1,1 @@
+{"test": "MP1c", "arm": "torch", "seed": 1, "stage": "training", "label": "torch 2.8.0 mps + transformers 4.57.6 + peft 0.17.1 (bf16 base, fp32 adapters)", "load_s": 16.630109791, "valid_before": 2.3475473523139954}

@@ -1,0 +1,234 @@
+ft1 start 2026-11-05 12:58:41
+/Users/valentino/KansaiData/ft1/run/stopped6.flag start 12:58:41, swap 6077.56M
+2026-11-05 12:58:55 resuming /Users/valentino/KansaiData/ft1/run
+2026-11-05 12:58:55 frozen layers ready (0s this session)
+2026-11-05 12:59:12 held-out loss before training: 2.5968
+2026-11-05 12:59:25 step 1: loss 2.8582 (windows [26, 28]), 13.5s a step, state 73289fd811ca, footprint 4.61 GB
+2026-11-05 12:59:38 step 2: loss 2.9022 (windows [7, 1]), 13.3s a step, state aeebdb3d48bb, footprint 4.33 GB
+2026-11-05 12:59:51 step 3: loss 2.8108 (windows [3, 29]), 13.1s a step, state 839c199f1bb5, footprint 4.26 GB
+2026-11-05 13:00:04 step 4: loss 2.4644 (windows [11, 17]), 13.0s a step, state d8d769eeec05, footprint 4.11 GB
+2026-11-05 13:00:17 step 5: loss 2.7224 (windows [23, 21]), 13.0s a step, state a173c78226b7, footprint 4.22 GB
+2026-11-05 13:00:30 step 6: loss 2.8683 (windows [16, 30]), 13.0s a step, state 8906dae2534e, footprint 4.61 GB
+2026-11-05 13:00:30 stopping after step 6 as asked
+{
+ "out": "/Users/valentino/KansaiData/ft1/run",
+ "steps": 6,
+ "done": null,
+ "baseline_held_loss": 2.5967658162117004,
+ "best_held_loss": 2.5967658162117004,
+ "best_step": 0,
+ "improvement": 0.0,
+ "seconds_training": 77.72145883399999,
+ "last_hash": "8906dae2534ecaf624dbfaf929fe9559a543ad567390763305f86f3c0260b7cd",
+ "peak_footprint": 4758157808
+}
+/Users/valentino/KansaiData/ft1/run/stopped6.flag end 13:00:30
+/Users/valentino/KansaiData/ft1/run/summary.json start 13:00:30, swap 5861.44M
+2026-11-05 13:00:40 resuming /Users/valentino/KansaiData/ft1/run
+2026-11-05 13:00:40 frozen layers ready (0s this session)
+2026-11-05 13:00:40 resumed at step 6 (state 8906dae2534ecaf6)
+2026-11-05 13:00:54 step 7: loss 2.8171 (windows [20, 24]), 13.1s a step, state 2aa65eda99a9, footprint 5.19 GB
+2026-11-05 13:01:07 step 8: loss 2.7398 (windows [15, 2]), 13.0s a step, state e0b7e2af5691, footprint 4.79 GB
+2026-11-05 13:01:19 held-out loss at step 8: 2.5661 (best 2.5661 at step 8)
+2026-11-05 13:01:32 step 9: loss 2.5561 (windows [25, 12]), 14.4s a step, state 8d20a206772d, footprint 4.57 GB
+2026-11-05 13:01:45 step 10: loss 2.7627 (windows [10, 4]), 14.3s a step, state d672b8158bab, footprint 4.27 GB
+2026-11-05 13:01:57 step 11: loss 2.7644 (windows [5, 8]), 14.1s a step, state babbb200f323, footprint 4.21 GB
+2026-11-05 13:02:09 step 12: loss 2.4220 (windows [0, 9]), 13.9s a step, state 7ff3a6a83eac, footprint 4.13 GB
+2026-11-05 13:02:21 step 13: loss 2.6124 (windows [14, 18]), 13.8s a step, state 1e7a76a07791, footprint 4.12 GB
+2026-11-05 13:02:34 step 14: loss 2.6486 (windows [22, 13]), 13.7s a step, state c225f6b5f125, footprint 4.11 GB
+2026-11-05 13:02:46 step 15: loss 2.7712 (windows [27, 6]), 13.6s a step, state 7182365d71d8, footprint 4.16 GB
+2026-11-05 13:02:58 step 16: loss 2.6157 (windows [19, 31]), 13.5s a step, state 6ad50cc0ab55, footprint 4.09 GB
+2026-11-05 13:03:11 held-out loss at step 16: 2.4753 (best 2.4753 at step 16)
+2026-11-05 13:03:23 step 17: loss 2.7184 (windows [21, 4]), 14.2s a step, state dc1909d8c281, footprint 4.02 GB
+2026-11-05 13:03:36 step 18: loss 2.6961 (windows [7, 23]), 14.1s a step, state 99bcb56e5bfa, footprint 3.98 GB
+2026-11-05 13:03:48 step 19: loss 2.6656 (windows [27, 2]), 14.0s a step, state faca33a1855f, footprint 3.91 GB
+2026-11-05 13:04:01 step 20: loss 2.3164 (windows [14, 17]), 13.9s a step, state 601a45df90b6, footprint 3.91 GB
+2026-11-05 13:04:13 step 21: loss 2.7007 (windows [6, 16]), 13.8s a step, state 704c3691b74f, footprint 3.86 GB
+2026-11-05 13:04:25 step 22: loss 2.5302 (windows [26, 29]), 13.8s a step, state e4b7ca6e6f13, footprint 3.86 GB
+2026-11-05 13:04:38 step 23: loss 2.5112 (windows [22, 25]), 13.7s a step, state a6b6c8686df4, footprint 3.83 GB
+2026-11-05 13:04:50 step 24: loss 2.6102 (windows [20, 28]), 13.6s a step, state 37db649a76e0, footprint 3.81 GB
+2026-11-05 13:05:02 held-out loss at step 24: 2.4262 (best 2.4262 at step 24)
+2026-11-05 13:05:15 step 25: loss 2.4574 (windows [12, 15]), 14.1s a step, state 3c980546a6e9, footprint 3.82 GB
+2026-11-05 13:05:27 step 26: loss 2.6526 (windows [18, 19]), 14.0s a step, state c45bc7e39d93, footprint 3.78 GB
+2026-11-05 13:05:39 step 27: loss 2.5893 (windows [30, 9]), 14.0s a step, state 82319d7ce625, footprint 3.82 GB
+2026-11-05 13:05:52 step 28: loss 2.4406 (windows [1, 0]), 13.9s a step, state e7aa5dc5bada, footprint 3.76 GB
+2026-11-05 13:06:04 step 29: loss 2.8090 (windows [3, 5]), 13.9s a step, state 86ee512cea60, footprint 3.76 GB
+2026-11-05 13:06:16 step 30: loss 2.5531 (windows [8, 24]), 13.8s a step, state 941216964a9c, footprint 3.74 GB
+2026-11-05 13:06:29 step 31: loss 2.3088 (windows [11, 10]), 13.8s a step, state 24d416709c31, footprint 3.73 GB
+2026-11-05 13:06:41 step 32: loss 2.4304 (windows [13, 31]), 13.7s a step, state 2b655ff7efec, footprint 3.70 GB
+2026-11-05 13:06:54 held-out loss at step 32: 2.3976 (best 2.3976 at step 32)
+2026-11-05 13:07:06 step 33: loss 2.3632 (windows [17, 27]), 14.1s a step, state 67f68bb2e210, footprint 3.79 GB
+2026-11-05 13:07:19 step 34: loss 2.4061 (windows [16, 10]), 14.0s a step, state 0dcfab8d9286, footprint 3.67 GB
+2026-11-05 13:07:31 step 35: loss 2.7314 (windows [30, 3]), 14.0s a step, state 5e5801ccd6d7, footprint 3.66 GB
+2026-11-05 13:07:44 step 36: loss 2.5198 (windows [28, 13]), 13.9s a step, state a33f70a2071c, footprint 3.68 GB
+2026-11-05 13:07:56 step 37: loss 2.2904 (windows [21, 14]), 13.9s a step, state f21b637796e8, footprint 3.64 GB
+2026-11-05 13:08:08 step 38: loss 2.5193 (windows [9, 5]), 13.8s a step, state 99c332dace62, footprint 3.61 GB
+2026-11-05 13:08:21 step 39: loss 2.4831 (windows [24, 8]), 13.8s a step, state 012a064c4394, footprint 3.67 GB
+2026-11-05 13:08:33 step 40: loss 2.3698 (windows [20, 31]), 13.8s a step, state 75fe77abb51a, footprint 3.61 GB
+2026-11-05 13:08:45 held-out loss at step 40: 2.3892 (best 2.3892 at step 40)
+2026-11-05 13:08:58 step 41: loss 2.4014 (windows [25, 19]), 14.0s a step, state a1af984cbb32, footprint 3.59 GB
+2026-11-05 13:09:10 step 42: loss 2.2660 (windows [15, 0]), 14.0s a step, state 7d68f2f417ff, footprint 3.57 GB
+2026-11-05 13:09:22 step 43: loss 2.6423 (windows [4, 22]), 14.0s a step, state 810deebd070c, footprint 3.56 GB
+2026-11-05 13:09:34 step 44: loss 2.5534 (windows [29, 6]), 13.9s a step, state d3f64f1304c0, footprint 3.59 GB
+2026-11-05 13:09:46 step 45: loss 2.5636 (windows [18, 26]), 13.9s a step, state 8c255789be96, footprint 3.57 GB
+2026-11-05 13:09:59 step 46: loss 2.5962 (windows [7, 1]), 13.8s a step, state 452eac88c149, footprint 3.56 GB
+2026-11-05 13:10:11 step 47: loss 2.2433 (windows [12, 11]), 13.8s a step, state 3df01b64dde2, footprint 3.59 GB
+2026-11-05 13:10:24 step 48: loss 2.5414 (windows [23, 2]), 13.8s a step, state ad45e9fe8526, footprint 3.78 GB
+2026-11-05 13:10:37 held-out loss at step 48: 2.3673 (best 2.3673 at step 48)
+2026-11-05 13:10:49 step 49: loss 2.4935 (windows [16, 2]), 14.0s a step, state 7e00a7469cc4, footprint 3.73 GB
+2026-11-05 13:11:02 step 50: loss 2.4583 (windows [25, 3]), 14.0s a step, state 5c5b2a5fb96a, footprint 4.36 GB
+2026-11-05 13:11:15 step 51: loss 2.3206 (windows [11, 26]), 14.0s a step, state 5ac9d5eb85c0, footprint 5.09 GB
+2026-11-05 13:11:27 step 52: loss 2.5106 (windows [19, 30]), 13.9s a step, state 18eb004e9468, footprint 4.66 GB
+2026-11-05 13:11:39 step 53: loss 2.6249 (windows [4, 18]), 13.9s a step, state 74103c546e4d, footprint 4.72 GB
+2026-11-05 13:11:51 step 54: loss 2.4792 (windows [1, 22]), 13.9s a step, state 79f0ad4181e6, footprint 4.48 GB
+2026-11-05 13:12:04 step 55: loss 2.4225 (windows [7, 8]), 13.8s a step, state 24cc3c656dc4, footprint 4.44 GB
+2026-11-05 13:12:16 step 56: loss 2.3210 (windows [20, 29]), 13.8s a step, state 1026e007cec8, footprint 4.50 GB
+2026-11-05 13:12:29 held-out loss at step 56: 2.3632 (best 2.3632 at step 56)
+2026-11-05 13:12:42 step 57: loss 2.4226 (windows [27, 13]), 14.0s a step, state 8e0014a55017, footprint 4.66 GB
+2026-11-05 13:12:55 step 58: loss 2.3688 (windows [24, 10]), 14.0s a step, state d92e1d61d75e, footprint 4.87 GB
+2026-11-05 13:13:08 step 59: loss 2.1181 (windows [0, 31]), 14.0s a step, state 59b5cd67c849, footprint 4.75 GB
+2026-11-05 13:13:20 step 60: loss 2.3608 (windows [14, 5]), 14.0s a step, state 49d52120548f, footprint 4.74 GB
+2026-11-05 13:13:33 step 61: loss 2.4217 (windows [15, 28]), 13.9s a step, state 6fb95050e95f, footprint 4.73 GB
+2026-11-05 13:13:46 step 62: loss 2.5065 (windows [6, 21]), 13.9s a step, state 66f09427bad5, footprint 4.73 GB
+2026-11-05 13:13:58 step 63: loss 2.3065 (windows [12, 9]), 13.9s a step, state 9e9767d949a1, footprint 4.50 GB
+2026-11-05 13:14:11 step 64: loss 2.2587 (windows [23, 17]), 13.9s a step, state c002e2b36633, footprint 4.41 GB
+2026-11-05 13:14:24 held-out loss at step 64: 2.3586 (best 2.3586 at step 64)
+2026-11-05 13:14:36 step 65: loss 2.3361 (windows [23, 20]), 14.1s a step, state 2de28a0a6b89, footprint 4.36 GB
+2026-11-05 13:14:49 step 66: loss 2.4911 (windows [2, 26]), 14.0s a step, state 599833ef84d4, footprint 4.36 GB
+2026-11-05 13:15:02 step 67: loss 2.1994 (windows [18, 0]), 14.0s a step, state 790289ba8dcb, footprint 4.32 GB
+2026-11-05 13:15:15 step 68: loss 2.2218 (windows [21, 25]), 14.0s a step, state fed3d03ec220, footprint 4.29 GB
+2026-11-05 13:15:27 step 69: loss 2.3952 (windows [15, 1]), 14.0s a step, state f2034bd3fa3b, footprint 4.18 GB
+2026-11-05 13:15:40 step 70: loss 2.4538 (windows [24, 7]), 14.0s a step, state 5130519ba764, footprint 4.13 GB
+2026-11-05 13:15:53 step 71: loss 2.3764 (windows [19, 28]), 13.9s a step, state 7f4182a63bef, footprint 4.07 GB
+2026-11-05 13:16:05 step 72: loss 2.4876 (windows [4, 12]), 13.9s a step, state db85c7f9125f, footprint 4.11 GB
+2026-11-05 13:16:18 held-out loss at step 72: 2.3587 (best 2.3586 at step 64)
+2026-11-05 13:16:32 step 73: loss 2.1432 (windows [10, 11]), 14.1s a step, state 7964ecd1935c, footprint 4.17 GB
+2026-11-05 13:16:44 step 74: loss 2.2385 (windows [14, 27]), 14.1s a step, state f4e4aba95f56, footprint 4.11 GB
+2026-11-05 13:16:57 step 75: loss 2.1217 (windows [31, 17]), 14.1s a step, state 1a38eb89c760, footprint 4.04 GB
+2026-11-05 13:17:11 step 76: loss 2.3118 (windows [8, 16]), 14.1s a step, state bc2636763868, footprint 4.16 GB
+2026-11-05 13:17:23 step 77: loss 2.4351 (windows [29, 6]), 14.0s a step, state b27011c7fc72, footprint 4.14 GB
+2026-11-05 13:17:36 step 78: loss 2.4737 (windows [13, 3]), 14.0s a step, state d94aefcdd440, footprint 4.06 GB
+2026-11-05 13:17:49 step 79: loss 2.3199 (windows [9, 22]), 14.0s a step, state 21601417db5b, footprint 4.03 GB
+2026-11-05 13:18:02 step 80: loss 2.5404 (windows [5, 30]), 14.0s a step, state 051e6b599272, footprint 5.43 GB
+2026-11-05 13:18:16 held-out loss at step 80: 2.3533 (best 2.3533 at step 80)
+2026-11-05 13:18:28 step 81: loss 2.2048 (windows [29, 12]), 14.2s a step, state 4ca118d16d38, footprint 5.23 GB
+2026-11-05 13:18:42 step 82: loss 2.3791 (windows [25, 4]), 14.1s a step, state d4078b146d37, footprint 5.04 GB
+2026-11-05 13:18:55 step 83: loss 2.3141 (windows [27, 13]), 14.1s a step, state 98c246f16c9a, footprint 4.83 GB
+2026-11-05 13:19:07 step 84: loss 2.1168 (windows [9, 17]), 14.1s a step, state 9f5f017bed08, footprint 4.73 GB
+2026-11-05 13:19:20 step 85: loss 2.4741 (windows [2, 30]), 14.1s a step, state 18711f1eba80, footprint 4.67 GB
+2026-11-05 13:19:33 step 86: loss 2.5311 (windows [6, 1]), 14.1s a step, state c24eff440a9a, footprint 4.57 GB
+2026-11-05 13:19:46 step 87: loss 2.1124 (windows [14, 10]), 14.1s a step, state d134e7314b19, footprint 4.57 GB
+2026-11-05 13:19:59 step 88: loss 2.3613 (windows [8, 5]), 14.1s a step, state fffa05b2962d, footprint 4.62 GB
+2026-11-05 13:20:12 held-out loss at step 88: 2.3695 (best 2.3533 at step 80)
+2026-11-05 13:20:25 step 89: loss 2.3219 (windows [7, 21]), 14.2s a step, state 6633e84257fb, footprint 4.43 GB
+2026-11-05 13:20:38 step 90: loss 2.4465 (windows [3, 15]), 14.2s a step, state 11e25192e521, footprint 4.55 GB
+2026-11-05 13:20:51 step 91: loss 2.2953 (windows [23, 16]), 14.2s a step, state bdc2e66f3260, footprint 4.57 GB
+2026-11-05 13:21:04 step 92: loss 2.2731 (windows [18, 31]), 14.1s a step, state a4dd5de0b50a, footprint 4.52 GB
+2026-11-05 13:21:16 step 93: loss 2.1902 (windows [0, 26]), 14.1s a step, state 81f2fa371a9c, footprint 4.49 GB
+2026-11-05 13:21:29 step 94: loss 2.2036 (windows [24, 11]), 14.1s a step, state 302173703d99, footprint 4.39 GB
+2026-11-05 13:21:41 step 95: loss 2.3137 (windows [20, 28]), 14.1s a step, state d86b8aa7c158, footprint 4.44 GB
+2026-11-05 13:21:54 step 96: loss 2.3382 (windows [22, 19]), 14.1s a step, state b956d5435c83, footprint 4.45 GB
+2026-11-05 13:22:07 held-out loss at step 96: 2.3530 (best 2.3530 at step 96)
+2026-11-05 13:22:20 step 97: loss 2.3627 (windows [1, 28]), 14.2s a step, state e12507354567, footprint 4.54 GB
+2026-11-05 13:22:33 step 98: loss 2.4160 (windows [26, 30]), 14.2s a step, state c47a98ef0ba0, footprint 4.52 GB
+2026-11-05 13:22:46 step 99: loss 2.1982 (windows [15, 21]), 14.2s a step, state a1f09003a2d9, footprint 4.43 GB
+2026-11-05 13:22:59 step 100: loss 2.0467 (windows [12, 0]), 14.2s a step, state d01c49785680, footprint 4.34 GB
+2026-11-05 13:23:11 step 101: loss 2.2204 (windows [5, 11]), 14.2s a step, state 9810eeb8aaad, footprint 4.26 GB
+2026-11-05 13:23:24 step 102: loss 2.2524 (windows [25, 7]), 14.1s a step, state 764a4b4a21c7, footprint 4.15 GB
+2026-11-05 13:23:37 step 103: loss 2.1639 (windows [18, 14]), 14.1s a step, state 929f0e0a2a53, footprint 4.14 GB
+2026-11-05 13:23:51 step 104: loss 2.3699 (windows [3, 9]), 14.1s a step, state 1c8209fbb996, footprint 4.37 GB
+2026-11-05 13:24:04 held-out loss at step 104: 2.3661 (best 2.3530 at step 96)
+2026-11-05 13:24:17 step 105: loss 2.2000 (windows [29, 16]), 14.2s a step, state 0ca30675efcd, footprint 4.37 GB
+2026-11-05 13:24:29 step 106: loss 2.2770 (windows [22, 19]), 14.2s a step, state 3d143ed9acd5, footprint 4.35 GB
+2026-11-05 13:24:42 step 107: loss 2.2863 (windows [27, 13]), 14.2s a step, state 87113ef34ae6, footprint 4.28 GB
+2026-11-05 13:24:55 step 108: loss 2.1016 (windows [17, 8]), 14.2s a step, state 172fb0a37a82, footprint 4.21 GB
+2026-11-05 13:25:07 step 109: loss 2.1463 (windows [31, 10]), 14.2s a step, state 9dbed6084137, footprint 4.20 GB
+2026-11-05 13:25:20 step 110: loss 2.4450 (windows [4, 23]), 14.2s a step, state d09b276e2809, footprint 4.20 GB
+2026-11-05 13:25:33 step 111: loss 2.5258 (windows [2, 6]), 14.1s a step, state cf8f77f1ef77, footprint 4.23 GB
+2026-11-05 13:25:46 step 112: loss 2.2909 (windows [20, 24]), 14.1s a step, state 926f71422105, footprint 4.40 GB
+2026-11-05 13:25:59 held-out loss at step 112: 2.3593 (best 2.3530 at step 96)
+2026-11-05 13:26:12 step 113: loss 2.2820 (windows [23, 1]), 14.2s a step, state 5a69e8ba7def, footprint 4.36 GB
+2026-11-05 13:26:24 step 114: loss 2.1372 (windows [17, 24]), 14.2s a step, state e8d12b5d67ca, footprint 4.42 GB
+2026-11-05 13:26:37 step 115: loss 2.3302 (windows [5, 22]), 14.2s a step, state b65690796ee6, footprint 4.41 GB
+2026-11-05 13:26:50 step 116: loss 2.5551 (windows [3, 4]), 14.2s a step, state 6b69e3c54835, footprint 4.26 GB
+2026-11-05 13:27:02 step 117: loss 2.3295 (windows [6, 29]), 14.2s a step, state c263793b3309, footprint 4.29 GB
+2026-11-05 13:27:15 step 118: loss 2.2384 (windows [25, 2]), 14.2s a step, state 80d62fbb777d, footprint 4.23 GB
+2026-11-05 13:27:28 step 119: loss 2.1334 (windows [16, 31]), 14.2s a step, state c42e36673498, footprint 4.23 GB
+2026-11-05 13:27:40 step 120: loss 2.2698 (windows [30, 21]), 14.2s a step, state 90ff38d7ccbc, footprint 4.22 GB
+2026-11-05 13:27:53 held-out loss at step 120: 2.3603 (best 2.3530 at step 96)
+2026-11-05 13:28:22 test windows: loss 2.7844 before, 2.5618 with the best adapters
+2026-11-05 13:28:22 done (held-out loss stopped improving): held-out loss 2.5968 -> 2.3530 at step 96; adapters in /Users/valentino/KansaiData/ft1/run/best.npz
+{
+ "out": "/Users/valentino/KansaiData/ft1/run",
+ "steps": 120,
+ "done": "held-out loss stopped improving",
+ "baseline_held_loss": 2.5967658162117004,
+ "best_held_loss": 2.353024899959564,
+ "best_step": 96,
+ "improvement": 0.0938632643461544,
+ "seconds_training": 1698.1157554170002,
+ "last_hash": "90ff38d7ccbc2f405f7688333f0bdfc135be2e750bccaa7801d9f6f8e7f6f399",
+ "peak_footprint": 5714279040,
+ "test_before": 2.784402906894684,
+ "test_after": 2.561784267425537,
+ "test_improvement": 0.07995202092265556
+}
+/Users/valentino/KansaiData/ft1/run/summary.json end 13:28:22
+/Users/valentino/KansaiData/ft1/run_b/state.json start 13:28:22, swap 5445.44M
+2026-11-05 13:28:35 resuming /Users/valentino/KansaiData/ft1/run_b
+2026-11-05 13:28:35 frozen layers ready (0s this session)
+2026-11-05 13:28:51 held-out loss before training: 2.5968
+2026-11-05 13:29:05 step 1: loss 2.8582 (windows [26, 28]), 14.2s a step, state 73289fd811ca, footprint 4.69 GB
+2026-11-05 13:29:20 step 2: loss 2.9022 (windows [7, 1]), 14.7s a step, state aeebdb3d48bb, footprint 5.47 GB
+2026-11-05 13:29:34 step 3: loss 2.8108 (windows [3, 29]), 14.5s a step, state 839c199f1bb5, footprint 5.35 GB
+2026-11-05 13:29:48 step 4: loss 2.4644 (windows [11, 17]), 14.3s a step, state d8d769eeec05, footprint 5.28 GB
+2026-11-05 13:30:02 step 5: loss 2.7224 (windows [23, 21]), 14.1s a step, state a173c78226b7, footprint 4.99 GB
+2026-11-05 13:30:15 step 6: loss 2.8683 (windows [16, 30]), 14.0s a step, state 8906dae2534e, footprint 4.89 GB
+2026-11-05 13:30:27 step 7: loss 2.8171 (windows [20, 24]), 13.8s a step, state 2aa65eda99a9, footprint 4.75 GB
+2026-11-05 13:30:41 step 8: loss 2.7398 (windows [15, 2]), 13.7s a step, state e0b7e2af5691, footprint 5.07 GB
+2026-11-05 13:30:55 held-out loss at step 8: 2.5661 (best 2.5661 at step 8)
+2026-11-05 13:31:08 step 9: loss 2.5561 (windows [25, 12]), 15.3s a step, state 8d20a206772d, footprint 5.16 GB
+2026-11-05 13:31:23 step 10: loss 2.7627 (windows [10, 4]), 15.2s a step, state d672b8158bab, footprint 5.53 GB
+2026-11-05 13:31:37 step 11: loss 2.7644 (windows [5, 8]), 15.1s a step, state babbb200f323, footprint 5.31 GB
+2026-11-05 13:31:49 step 12: loss 2.4220 (windows [0, 9]), 14.9s a step, state 7ff3a6a83eac, footprint 5.02 GB
+2026-11-05 13:31:49 stopping after step 12 as asked
+/Users/valentino/KansaiData/ft1/run_b/state.json end 13:31:50
+results/ft1/ft1.json start 13:31:50, swap 5386.25M
+{
+ "a_frozen_equals_model": {
+  "identical": true,
+  "seconds": 705.40998575
+ },
+ "cd_replay": {
+  "steps_compared": 12,
+  "identical": true,
+  "stopped_after": 6
+ },
+ "d_in_normal_use": {
+  "test_window_0_before": 2.6717351927298125,
+  "test_window_0_after": 2.4495190023897475,
+  "lower_with_adapters": true,
+  "prompt": "## index_select and Embedding\n\nKansai had no way to pick tensor rows (or any-dim slices) out by an\narbitrary list of positions -- every existing op picks a tensor apart\nby shape (`reshape`/`transpose`/`slice`/`cat`) or by value (`add`/\n`mul",
+  "continuation_before": "`/`where`).  This is a problem for embedding layers, which need to\npick rows out of a weight matrix by an arbitrary list of indices.\n\nWe",
+  "continuation_after": "`/`where`/`scatter`/`gather`). `index_select` is the first op to\npick a tensor apart by a list of positions, and it's",
+  "continuation_after_text_in_window": "`/...), never by a caller-supplied, possibly-repeating list of\nindices. That's exactly what a token-embedding lookup table needs, so\n"
+ },
+ "summary": {
+  "out": "/Users/valentino/KansaiData/ft1/run",
+  "steps": 120,
+  "done": "held-out loss stopped improving",
+  "baseline_held_loss": 2.5967658162117004,
+  "best_held_loss": 2.353024899959564,
+  "best_step": 96,
+  "improvement": 0.0938632643461544,
+  "seconds_training": 1698.1157554170002,
+  "last_hash": "90ff38d7ccbc2f405f7688333f0bdfc135be2e750bccaa7801d9f6f8e7f6f399",
+  "peak_footprint": 5714279040,
+  "test_before": 2.784402906894684,
+  "test_after": 2.561784267425537,
+  "test_improvement": 0.07995202092265556
+ },
+ "peak_footprint": 3834755648
+}
+results/ft1/ft1.json end 14:29:29
+ft1 end 2026-11-05 14:29:29

@@ -1,0 +1,11 @@
+primary     file  204.7 MB  gain as first reported  2.79 %  corrected  8.91 %   (back-off:  3.12 ->  9.42 %)
+m2K8_f0.1   file   25.8 MB  gain as first reported  3.42 %  corrected  3.47 %
+m2K8_f0.3   file   69.2 MB  gain as first reported  4.03 %  corrected  5.83 %
+m2K4        file  186.2 MB  gain as first reported  2.29 %  corrected  7.82 %
+m5K4        file   65.5 MB  gain as first reported  4.23 %  corrected  6.11 %
+m1K8        file  575.6 MB  gain as first reported  1.31 %  corrected  9.67 %
+x_m2K255    file  256.2 MB  gain as first reported  4.63 %  corrected 11.09 %   (back-off:  4.75 -> 11.11 %)
+x_m5K255    file  134.2 MB  gain as first reported  8.36 %  corrected 10.30 %   (back-off:  8.45 -> 10.34 %)
+x_m10K255   file   95.2 MB  gain as first reported  9.38 %  corrected  9.61 %   (back-off:  9.44 ->  9.67 %)
+x_m20K255   file   70.0 MB  gain as first reported  8.73 %  corrected  8.73 %   (back-off:  8.80 ->  8.80 %)
+x_m50K255   file   46.8 MB  gain as first reported  7.29 %  corrected  7.29 %   (back-off:  7.39 ->  7.39 %)

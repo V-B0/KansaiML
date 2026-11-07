@@ -1,0 +1,4 @@
+baselines 4.1874; hid8 students from the rebuilt teacher 3.9040 (from the original teacher, D2: 3.9168); gain 0.2834; 80 % of it needs a mean of <= 3.9606
+B16 = pq16 (15.65 B/token, 474 MB, KL 0.6048): seed 1 4.0366, seed 2 4.2042, seed 3 4.0655, seed 4 4.1612 | mean 4.1169, keeps 25 % of hid8's gain, beats the baseline in 4 of 4 -> FAIL
+B32 = pq32 (31.85 B/token, 960 MB, KL 0.1565): seed 1 3.9496, seed 2 4.0406, seed 3 4.0161, seed 4 3.9724 | mean 3.9947, keeps 68 % of hid8's gain, beats the baseline in 4 of 4 -> FAIL
+KL of the target against the students' gain over the baselines (no bar): hid8 (rebuilt teacher): KL 0.0002 -> +0.2834; tail8-uni (D2): KL 0.9915 -> +0.0395; pq16 (D3): KL 0.6048 -> +0.0705; pq32 (D3): KL 0.1565 -> +0.1927

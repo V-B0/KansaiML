@@ -1,0 +1,13 @@
+{
+ "bytes": 1146846,
+ "tokens": 282664,
+ "bits_per_byte": {
+  "zlib -9": 2.798332121313585,
+  "bzip2 -9": 2.2233987823997294,
+  "xz -9e": 2.3177584435922522,
+  "size-S core alone (3.7 MB of weights)": 1.4729594674981465,
+  "core + count memory (the pack)": 1.3479631745511873
+ },
+ "pack_hzip_bytes": 133124237,
+ "break_even_bytes": 1731851455.3684797
+}

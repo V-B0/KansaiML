@@ -1,0 +1,2 @@
+torch  cpu S: 0.399 s/step, 41,063 tok/s
+torch  mps S: 0.138 s/step, 119,082 tok/s

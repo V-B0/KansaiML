@@ -1,0 +1,36 @@
+/Volumes/PortableSSD/KansaiData/pc1/A.info.json start 23:15:07
+{"address": "5623143413b86a545c9d95f8c7cbf38e7eb6de9889ba10ca1db3d5d745260199", "n": 512, "export_seconds": 730.8786732499999, "forged_at": null, "threads": 12, "kv_bytes": 135950682, "witness_bytes": 1776317010, "continue_seconds_per_token": 24.873416874999975, "peak_footprint": 4670209080}
+/Volumes/PortableSSD/KansaiData/pc1/A.info.json end 23:28:03
+/Volumes/PortableSSD/KansaiData/pc1/B.info.json start 23:28:03
+{"address": "5623143413b86a545c9d95f8c7cbf38e7eb6de9889ba10ca1db3d5d745260199", "n": 512, "export_seconds": 850.445828125, "forged_at": null, "threads": 3, "kv_bytes": 135950682, "witness_bytes": 1776317010, "continue_seconds_per_token": 44.75784112499991, "peak_footprint": 4642503688}
+/Volumes/PortableSSD/KansaiData/pc1/B.info.json end 23:43:18
+/Volumes/PortableSSD/KansaiData/pc1/F.info.json start 23:43:18
+{"address": "5225293a726d328e3e25af01af3a326d123dbbb3686c8b385cc663949e247da4", "n": 512, "export_seconds": 738.333293458, "forged_at": 256, "threads": 12, "kv_bytes": 135950682, "witness_bytes": 1776317010, "peak_footprint": 4622859368}
+/Volumes/PortableSSD/KansaiData/pc1/F.info.json end 23:55:56
+results/pc1/consume.json start 23:55:56
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/pc1_run.py", line 111, in <module>
+    dict(publish=publish, consume=consume, check=check)[a.cmd](a)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/pc1_run.py", line 74, in consume
+    os.link(a.cache + ".json", tampered + ".json") if not os.path.exists(tampered + ".json") else None
+OSError: [Errno 45] Operation not supported: '/Volumes/PortableSSD/KansaiData/pc1/A.json' -> '/Volumes/PortableSSD/KansaiData/pc1/A_tampered.json'
+results/pc1/consume.json failed 23:56:26
+/Volumes/PortableSSD/KansaiData/pc1/A.info.json: done before
+/Volumes/PortableSSD/KansaiData/pc1/B.info.json: done before
+/Volumes/PortableSSD/KansaiData/pc1/F.info.json: done before
+results/pc1/consume.json start 23:57:37
+{"address": "5623143413b86a545c9d95f8c7cbf38e7eb6de9889ba10ca1db3d5d745260199", "against_address": "5623143413b86a545c9d95f8c7cbf38e7eb6de9889ba10ca1db3d5d745260199", "same_address": true, "identical_to_own_prefill": true, "load_seconds": 0.4961076250000005, "tampered_refused": true}
+results/pc1/consume.json end 23:58:11
+results/pc1/check_A.json start 23:58:11
+/Volumes/PortableSSD/KansaiData/pc1/A: layer 0 matches (3.4s)
+/Volumes/PortableSSD/KansaiData/pc1/A: layer 17 matches (10.3s)
+/Volumes/PortableSSD/KansaiData/pc1/A: layer 38 matches (10.1s)
+/Volumes/PortableSSD/KansaiData/pc1/A: layer 59 matches (13.5s)
+results/pc1/check_A.json end 23:58:56
+results/pc1/check_F.json start 23:58:56
+/Volumes/PortableSSD/KansaiData/pc1/F: layer 0 DOES NOT match (3.5s)
+/Volumes/PortableSSD/KansaiData/pc1/F: layer 17 matches (10.0s)
+/Volumes/PortableSSD/KansaiData/pc1/F: layer 38 matches (9.9s)
+/Volumes/PortableSSD/KansaiData/pc1/F: layer 59 matches (13.8s)
+results/pc1/check_F.json end 23:59:38
+pc1 end 2026-11-04 23:59:38

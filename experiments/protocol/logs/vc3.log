@@ -1,0 +1,51 @@
+{"cheat": "skip", "trial": 0, "seed": 100, "cheat_step": 52, "found": 52, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 2s
+{"cheat": "noise", "trial": 0, "seed": 101, "cheat_step": 12, "found": 12, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 4s
+{"cheat": "swap", "trial": 0, "seed": 102, "cheat_step": 12, "found": 12, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 5s
+{"cheat": "final", "trial": 0, "seed": 103, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 7s
+{"cheat": "skip", "trial": 1, "seed": 110, "cheat_step": 38, "found": 38, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 9s
+{"cheat": "noise", "trial": 1, "seed": 111, "cheat_step": 7, "found": 7, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 10s
+{"cheat": "swap", "trial": 1, "seed": 112, "cheat_step": 28, "found": 28, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 12s
+{"cheat": "final", "trial": 1, "seed": 113, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 14s
+{"cheat": "skip", "trial": 2, "seed": 120, "cheat_step": 17, "found": 17, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 16s
+{"cheat": "noise", "trial": 2, "seed": 121, "cheat_step": 45, "found": 45, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 17s
+{"cheat": "swap", "trial": 2, "seed": 122, "cheat_step": 3, "found": 3, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 19s
+{"cheat": "final", "trial": 2, "seed": 123, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 21s
+{"cheat": "skip", "trial": 3, "seed": 130, "cheat_step": 26, "found": 26, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 23s
+{"cheat": "noise", "trial": 3, "seed": 131, "cheat_step": 34, "found": 34, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 25s
+{"cheat": "swap", "trial": 3, "seed": 132, "cheat_step": 28, "found": 28, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 26s
+{"cheat": "final", "trial": 3, "seed": 133, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 28s
+{"cheat": "skip", "trial": 4, "seed": 140, "cheat_step": 12, "found": 12, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 30s
+{"cheat": "noise", "trial": 4, "seed": 141, "cheat_step": 49, "found": 49, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 32s
+{"cheat": "swap", "trial": 4, "seed": 142, "cheat_step": 51, "found": 51, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 33s
+{"cheat": "final", "trial": 4, "seed": 143, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 35s
+{"cheat": "skip", "trial": 5, "seed": 150, "cheat_step": 42, "found": 42, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 37s
+{"cheat": "noise", "trial": 5, "seed": 151, "cheat_step": 45, "found": 45, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 39s
+{"cheat": "swap", "trial": 5, "seed": 152, "cheat_step": 19, "found": 19, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 40s
+{"cheat": "final", "trial": 5, "seed": 153, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 42s
+{"cheat": "skip", "trial": 6, "seed": 160, "cheat_step": 5, "found": 5, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 44s
+{"cheat": "noise", "trial": 6, "seed": 161, "cheat_step": 61, "found": 61, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 46s
+{"cheat": "swap", "trial": 6, "seed": 162, "cheat_step": 9, "found": 9, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 47s
+{"cheat": "final", "trial": 6, "seed": 163, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 49s
+{"cheat": "skip", "trial": 7, "seed": 170, "cheat_step": 58, "found": 58, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 51s
+{"cheat": "noise", "trial": 7, "seed": 171, "cheat_step": 38, "found": 38, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 53s
+{"cheat": "swap", "trial": 7, "seed": 172, "cheat_step": 31, "found": 31, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 54s
+{"cheat": "final", "trial": 7, "seed": 173, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 56s
+{"cheat": "skip", "trial": 8, "seed": 180, "cheat_step": 31, "found": 31, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 58s
+{"cheat": "noise", "trial": 8, "seed": 181, "cheat_step": 17, "found": 17, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 59s
+{"cheat": "swap", "trial": 8, "seed": 182, "cheat_step": 34, "found": 34, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 61s
+{"cheat": "final", "trial": 8, "seed": 183, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 63s
+{"cheat": "skip", "trial": 9, "seed": 190, "cheat_step": 6, "found": 6, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 65s
+{"cheat": "noise", "trial": 9, "seed": 191, "cheat_step": 43, "found": 43, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 67s
+{"cheat": "swap", "trial": 9, "seed": 192, "cheat_step": 60, "found": 60, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 68s
+{"cheat": "final", "trial": 9, "seed": 193, "cheat_step": 64, "found": 64, "blamed": ["cheat"], "requests": [7, 7], "replayed": 1} 70s
+{"seed": 500, "agree": 65, "states": 65} 73s
+{"seed": 501, "agree": 65, "states": 65} 77s
+{"seed": 502, "agree": 65, "states": 65} 80s
+{"seed": 503, "agree": 65, "states": 65} 83s
+{"seed": 504, "agree": 65, "states": 65} 86s
+{"seed": 505, "agree": 65, "states": 65} 90s
+{"seed": 506, "agree": 65, "states": 65} 93s
+{"seed": 507, "agree": 65, "states": 65} 96s
+{"seed": 508, "agree": 65, "states": 65} 99s
+{"seed": 509, "agree": 65, "states": 65} 102s
+{"verdict": "PASS", "bars": {"a": true, "b": true, "c": true, "d": true}, "max_requests": 7, "wall": 102}

@@ -1,0 +1,4 @@
+hid4 (KL 0.0549): seed 1 3.9268, seed 2 3.9602, seed 3 3.9470, seed 4 3.9113 | mean 3.9363 = 89 % of the gain (predicted 87 %), beats the baseline in 4 of 4 -> PASS
+pq64 (KL 0.0129): seed 1 3.8957, seed 2 3.9132, seed 3 3.9797, seed 4 3.9352 | mean 3.9310 = 90 % of the gain (predicted 97 %), beats the baseline in 4 of 4 -> PASS
+
+the fidelity law is credited (both shares within 12 points of the prediction)

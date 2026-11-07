@@ -1,0 +1,9 @@
+11:07:46 start
+11:20:20 mlx_ckpt attempt 1: ok (100 steps, swap +0.0 MB, 754.1 s)
+11:37:35 torch_ckpt attempt 1: ok (100 steps, swap +0.0 MB, 1035.5 s)
+11:48:51 kansai attempt 1: ok (100 steps, swap +0.0 MB, 675.5 s)
+11:49:43 mlx attempt 1: swap (0 steps, swap +1411.4 MB, 52.4 s)
+11:50:49 mlx attempt 2: swap (0 steps, swap +1245.3 MB, 55.0 s)
+11:52:08 torch attempt 1: swap (0 steps, swap +3158.1 MB, 69.6 s)
+11:53:28 torch attempt 2: swap (0 steps, swap +3063.4 MB, 69.6 s)
+11:53:28 DONE

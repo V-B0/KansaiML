@@ -1,0 +1,103 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:54: RuntimeWarning: divide by zero encountered in matmul
+  q, k, v = h @ blocks(p + "attn_q.weight").T, h @ blocks(p + "attn_k.weight").T, h @ blocks(p + "attn_v.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:54: RuntimeWarning: overflow encountered in matmul
+  q, k, v = h @ blocks(p + "attn_q.weight").T, h @ blocks(p + "attn_k.weight").T, h @ blocks(p + "attn_v.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:54: RuntimeWarning: invalid value encountered in matmul
+  q, k, v = h @ blocks(p + "attn_q.weight").T, h @ blocks(p + "attn_k.weight").T, h @ blocks(p + "attn_v.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:61: RuntimeWarning: divide by zero encountered in matmul
+  sc = np.where(mask, qh @ kh.T / math.sqrt(HD), -np.inf)
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:61: RuntimeWarning: overflow encountered in matmul
+  sc = np.where(mask, qh @ kh.T / math.sqrt(HD), -np.inf)
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:61: RuntimeWarning: invalid value encountered in matmul
+  sc = np.where(mask, qh @ kh.T / math.sqrt(HD), -np.inf)
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:63: RuntimeWarning: divide by zero encountered in matmul
+  out[:, head * HD:(head + 1) * HD] = sc @ v[:, kv * HD:(kv + 1) * HD]
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:63: RuntimeWarning: overflow encountered in matmul
+  out[:, head * HD:(head + 1) * HD] = sc @ v[:, kv * HD:(kv + 1) * HD]
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:63: RuntimeWarning: invalid value encountered in matmul
+  out[:, head * HD:(head + 1) * HD] = sc @ v[:, kv * HD:(kv + 1) * HD]
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:64: RuntimeWarning: divide by zero encountered in matmul
+  x = x + out @ blocks(p + "attn_output.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:64: RuntimeWarning: overflow encountered in matmul
+  x = x + out @ blocks(p + "attn_output.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:64: RuntimeWarning: invalid value encountered in matmul
+  x = x + out @ blocks(p + "attn_output.weight").T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:67: RuntimeWarning: divide by zero encountered in matmul
+  lg = h @ Rt.T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:67: RuntimeWarning: overflow encountered in matmul
+  lg = h @ Rt.T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:67: RuntimeWarning: invalid value encountered in matmul
+  lg = h @ Rt.T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:80: RuntimeWarning: divide by zero encountered in matmul
+  gate, up = hs @ blocks(p + "ffn_gate_exps.weight", each=e).T, hs @ blocks(p + "ffn_up_exps.weight", each=e).T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:80: RuntimeWarning: overflow encountered in matmul
+  gate, up = hs @ blocks(p + "ffn_gate_exps.weight", each=e).T, hs @ blocks(p + "ffn_up_exps.weight", each=e).T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:80: RuntimeWarning: invalid value encountered in matmul
+  gate, up = hs @ blocks(p + "ffn_gate_exps.weight", each=e).T, hs @ blocks(p + "ffn_up_exps.weight", each=e).T
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:81: RuntimeWarning: divide by zero encountered in matmul
+  y[idx] += w * (((gate / (1 + np.exp(-gate))) * up) @ blocks(p + "ffn_down_exps.weight", each=e).T)
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:81: RuntimeWarning: overflow encountered in matmul
+  y[idx] += w * (((gate / (1 + np.exp(-gate))) * up) @ blocks(p + "ffn_down_exps.weight", each=e).T)
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:81: RuntimeWarning: invalid value encountered in matmul
+  y[idx] += w * (((gate / (1 + np.exp(-gate))) * up) @ blocks(p + "ffn_down_exps.weight", each=e).T)
+layer 1/48, 68 experts; 6s
+layer 2/48, 64 experts; 11s
+layer 3/48, 55 experts; 16s
+layer 4/48, 57 experts; 20s
+layer 5/48, 54 experts; 24s
+layer 6/48, 56 experts; 29s
+layer 7/48, 39 experts; 32s
+layer 8/48, 40 experts; 36s
+layer 9/48, 43 experts; 39s
+layer 10/48, 48 experts; 43s
+layer 11/48, 46 experts; 47s
+layer 12/48, 57 experts; 51s
+layer 13/48, 43 experts; 55s
+layer 14/48, 53 experts; 59s
+layer 15/48, 55 experts; 64s
+layer 16/48, 46 experts; 67s
+layer 17/48, 47 experts; 71s
+layer 18/48, 52 experts; 75s
+layer 19/48, 34 experts; 78s
+layer 20/48, 36 experts; 82s
+layer 21/48, 36 experts; 84s
+layer 22/48, 42 experts; 88s
+layer 23/48, 49 experts; 92s
+layer 24/48, 56 experts; 96s
+layer 25/48, 43 experts; 100s
+layer 26/48, 54 experts; 104s
+layer 27/48, 49 experts; 107s
+layer 28/48, 44 experts; 111s
+layer 29/48, 46 experts; 115s
+layer 30/48, 53 experts; 119s
+layer 31/48, 39 experts; 122s
+layer 32/48, 40 experts; 125s
+layer 33/48, 40 experts; 128s
+layer 34/48, 47 experts; 132s
+layer 35/48, 49 experts; 136s
+layer 36/48, 59 experts; 141s
+layer 37/48, 42 experts; 144s
+layer 38/48, 57 experts; 148s
+layer 39/48, 49 experts; 152s
+layer 40/48, 49 experts; 156s
+layer 41/48, 46 experts; 159s
+layer 42/48, 50 experts; 163s
+layer 43/48, 49 experts; 167s
+layer 44/48, 43 experts; 171s
+layer 45/48, 44 experts; 174s
+layer 46/48, 39 experts; 178s
+layer 47/48, 43 experts; 181s
+layer 48/48, 54 experts; 186s
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:86: RuntimeWarning: divide by zero encountered in matmul
+  exact = np.concatenate([(xl @ blocks("output.weight", s, min(4096, V - s)).T).ravel() for s in range(0, V, 4096)])
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:86: RuntimeWarning: overflow encountered in matmul
+  exact = np.concatenate([(xl @ blocks("output.weight", s, min(4096, V - s)).T).ravel() for s in range(0, V, 4096)])
+/Users/valentino/Desktop/Kansai/experiments/protocol/r2a_exact.py:86: RuntimeWarning: invalid value encountered in matmul
+  exact = np.concatenate([(xl @ blocks("output.weight", s, min(4096, V - s)).T).ravel() for s in range(0, V, 4096)])
+Kansai exact activations: largest relative logit error against the exact model 9.16e-07; KL from the exact model 0.000000
+Kansai int8 activations: largest relative logit error against the exact model 2.27e-02; KL from the exact model 0.000299
+KL from llama.cpp to the exact model 0.020732; to Kansai exact 0.020731; to Kansai int8 0.016840
+exact: top 304:0.4904, 389:0.4860, 518:0.0161
+Kansai int8: top 304:0.4990, 389:0.4757, 518:0.0167
+Kansai exact: top 304:0.4904, 389:0.4860, 518:0.0161
+llama.cpp: top 304:0.5857, 389:0.3852, 518:0.0198

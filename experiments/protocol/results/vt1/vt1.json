@@ -1,0 +1,65 @@
+{
+ "code": "fb6c4dc2cde1eda73458606d2d7efd48c340e89aeadfe3e9069075e3185b7e7d",
+ "sweep_seconds": 52.866060875,
+ "alone_seconds": 105.304757292,
+ "a_same_as_alone": {
+  "cosine": true,
+  "linear": true,
+  "constant": true,
+  "step": true
+ },
+ "b_work": {
+  "steps_of_work": 256,
+  "steps_alone": 512,
+  "ratio": 0.5,
+  "per_run": {
+   "cosine": {
+    "computed": 128,
+    "replayed": 0
+   },
+   "linear": {
+    "computed": 32,
+    "replayed": 16
+   },
+   "constant": {
+    "computed": 32,
+    "replayed": 16
+   },
+   "step": {
+    "computed": 16,
+    "replayed": 16
+   }
+  }
+ },
+ "c_forged": {
+  "refused": [
+   96
+  ],
+  "started_from": 80,
+  "same_as_alone": true,
+  "replaced": true
+ },
+ "d_bisect": {
+  "found": 101,
+  "poisoned_step": 101,
+  "probes": 10,
+  "replayed": 5,
+  "seconds": 2.4896807080000087,
+  "canary_loss_start": 9.503334999084473
+ },
+ "e_undo": {
+  "same_as_clean_alone": true,
+  "computed": 0,
+  "replayed": 16,
+  "started_from": 128
+ },
+ "bars": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true,
+  "e": true
+ },
+ "verdict": "PASS",
+ "seconds": 222.797257708
+}

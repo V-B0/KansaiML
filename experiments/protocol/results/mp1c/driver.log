@@ -1,0 +1,190 @@
+{
+ "test": "MP1c",
+ "verdict": "PASS",
+ "bars": {
+  "1_kansai_fits": {
+   "passed": true,
+   "attempts": [
+    "ok"
+   ]
+  },
+  "2_others_standard_do_not_fit": {
+   "passed": true,
+   "arms": {
+    "mlx": {
+     "fits": false,
+     "attempts": [
+      [
+       "swap",
+       0
+      ],
+      [
+       "swap",
+       0
+      ]
+     ]
+    },
+    "torch": {
+     "fits": false,
+     "attempts": [
+      [
+       "swap",
+       0
+      ],
+      [
+       "swap",
+       0
+      ]
+     ]
+    }
+   }
+  },
+  "3_correctness": {
+   "passed": true,
+   "kansai": 2.347462147474289,
+   "pytorch": 2.3475473523139954,
+   "pytorch_from": "torch",
+   "relative": 3.6295259229780326e-05
+  },
+  "4_quality": {
+   "passed": true,
+   "kansai": 2.1420135721564293,
+   "best_other": "torch_ckpt",
+   "best_other_loss": 2.142206385731697,
+   "ratio": 0.9999099929976158,
+   "others": {
+    "mlx_ckpt": 2.1422505751252174,
+    "torch_ckpt": 2.142206385731697
+   }
+  },
+  "5_finite": {
+   "passed": true
+  }
+ },
+ "reported": {
+  "arms": {
+   "mlx_ckpt": {
+    "median_step_s": 6.668664415999956,
+    "tokens_per_s": 307.10797128826664,
+    "peak_live_gb": 12.48130413889885,
+    "footprint_gb": 15.536931902170181,
+    "valid_before": 2.347331687808037,
+    "valid_after": 2.1422505751252174,
+    "swap_growth_mb": -40.0,
+    "label": "mlx 0.29.3 + mlx-lm (bf16 base, fp32 adapters, compiled)"
+   },
+   "torch_ckpt": {
+    "median_step_s": 9.241387208999981,
+    "tokens_per_s": 221.61175088578676,
+    "peak_live_gb": 8.587401628494263,
+    "footprint_gb": 13.05183544754982,
+    "valid_before": 2.3475473523139954,
+    "valid_after": 2.142206385731697,
+    "swap_growth_mb": 0.0,
+    "label": "torch 2.8.0 mps + transformers 4.57.6 + peft 0.17.1 (bf16 base, fp32 adapters)"
+   },
+   "kansai": {
+    "median_step_s": 5.678647209000019,
+    "tokens_per_s": 360.64927519254053,
+    "peak_live_gb": 14.151046752929688,
+    "footprint_gb": 7.84191007912159,
+    "valid_before": 2.347462147474289,
+    "valid_after": 2.1420135721564293,
+    "swap_growth_mb": 0.0,
+    "label": "kansai (gpu, bf16 base, bf16 adapters + fp32 master)"
+   }
+  },
+  "kansai_step_over_other_step": {
+   "mlx_ckpt": 0.8515419062586784,
+   "torch_ckpt": 0.6144799563716701
+  },
+  "not_fitting": {
+   "mlx": [
+    {
+     "arm": "mlx",
+     "attempt": 1,
+     "outcome": "swap",
+     "returncode": -9,
+     "wall_s": 52.4,
+     "swap_mb_start": 872.44,
+     "swap_growth_mb_max": 1411.4,
+     "available_mb_start": 18631,
+     "free_inactive_mb_start": 18040,
+     "stage_reached": "training",
+     "steps_done": 0,
+     "valid_before": 2.347331687808037,
+     "log_tail": [
+      "/Users/valentino/KansaiData/venv_mlx/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+      "  warnings.warn("
+     ]
+    },
+    {
+     "arm": "mlx",
+     "attempt": 2,
+     "outcome": "swap",
+     "returncode": -9,
+     "wall_s": 55.0,
+     "swap_mb_start": 2251.81,
+     "swap_growth_mb_max": 1245.3,
+     "available_mb_start": 20134,
+     "free_inactive_mb_start": 20069,
+     "stage_reached": "training",
+     "steps_done": 0,
+     "valid_before": 2.347331687808037,
+     "log_tail": [
+      "/Users/valentino/KansaiData/venv_mlx/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+      "  warnings.warn("
+     ]
+    }
+   ],
+   "torch": [
+    {
+     "arm": "torch",
+     "attempt": 1,
+     "outcome": "swap",
+     "returncode": -9,
+     "wall_s": 69.6,
+     "swap_mb_start": 2155.56,
+     "swap_growth_mb_max": 3158.1,
+     "available_mb_start": 20867,
+     "free_inactive_mb_start": 20703,
+     "stage_reached": "training",
+     "steps_done": 0,
+     "valid_before": 2.3475473523139954,
+     "log_tail": [
+      "/Users/valentino/KansaiData/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+      "  warnings.warn(",
+      "`torch_dtype` is deprecated! Use `dtype` instead!",
+      "",
+      "Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]",
+      "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.97it/s]",
+      "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.95it/s]"
+     ]
+    },
+    {
+     "arm": "torch",
+     "attempt": 2,
+     "outcome": "swap",
+     "returncode": -9,
+     "wall_s": 69.6,
+     "swap_mb_start": 2347.12,
+     "swap_growth_mb_max": 3063.4,
+     "available_mb_start": 21179,
+     "free_inactive_mb_start": 20886,
+     "stage_reached": "training",
+     "steps_done": 0,
+     "valid_before": 2.3475473523139954,
+     "log_tail": [
+      "/Users/valentino/KansaiData/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+      "  warnings.warn(",
+      "`torch_dtype` is deprecated! Use `dtype` instead!",
+      "",
+      "Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]",
+      "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.79it/s]",
+      "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.77it/s]"
+     ]
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,24 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/r1_train.py:39: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  curve.append((step, float(tok_loss.mean())))
+[excess_seed0] step 0/1831 full-batch loss 9.0161    57804 tok/s
+[excess_seed0] step 100/1831 full-batch loss 6.6449    95263 tok/s
+[excess_seed0] step 200/1831 full-batch loss 5.7678    95507 tok/s
+[excess_seed0] step 300/1831 full-batch loss 5.3952    82094 tok/s
+[excess_seed0] step 400/1831 full-batch loss 5.2394    85118 tok/s
+[excess_seed0] step 500/1831 full-batch loss 5.0431    87086 tok/s
+[excess_seed0] step 600/1831 full-batch loss 5.0379    82261 tok/s
+[excess_seed0] step 700/1831 full-batch loss 4.8605    80874 tok/s
+[excess_seed0] step 800/1831 full-batch loss 4.7380    82506 tok/s
+[excess_seed0] step 900/1831 full-batch loss 4.7718    80117 tok/s
+[excess_seed0] step 1000/1831 full-batch loss 4.7620    81470 tok/s
+[excess_seed0] step 1100/1831 full-batch loss 4.6860    82611 tok/s
+[excess_seed0] step 1200/1831 full-batch loss 4.6205    80819 tok/s
+[excess_seed0] step 1300/1831 full-batch loss 4.4151    81538 tok/s
+[excess_seed0] step 1400/1831 full-batch loss 4.4862    82423 tok/s
+[excess_seed0] step 1500/1831 full-batch loss 4.4883    81324 tok/s
+[excess_seed0] step 1600/1831 full-batch loss 4.5263    81662 tok/s
+[excess_seed0] step 1700/1831 full-batch loss 4.4506    82392 tok/s
+[excess_seed0] step 1800/1831 full-batch loss 4.5567    81757 tok/s
+[excess_seed0] step 1830/1831 full-batch loss 4.5166    81335 tok/s
+[excess_seed0] DONE val loss 4.4300; 370s

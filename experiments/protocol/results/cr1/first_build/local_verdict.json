@@ -1,0 +1,13 @@
+{
+ "L1": true,
+ "L2": true,
+ "outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f",
+ "l2_outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f",
+ "sme_in_workers": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "lazy_problems": 4
+}

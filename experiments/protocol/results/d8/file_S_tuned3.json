@@ -1,0 +1,20 @@
+{
+ "scheme": "S",
+ "tag": "tuned3",
+ "m": 100,
+ "bytes": 41694900,
+ "side_bytes": 524560,
+ "path": "/Users/valentino/KansaiData/p3/d8_S_tuned3.hzip",
+ "contexts": {
+  "1": 256,
+  "2": 36769,
+  "3": 203441,
+  "4": 67381
+ },
+ "rows": {
+  "1": 65077,
+  "2": 6469859,
+  "3": 17595661,
+  "4": 3566181
+ }
+}

@@ -1,0 +1,85 @@
+kansai  S: 2,962,176 params, 0.191 s/step, 85,562 tok/s, ~1520.7 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.007, loss 0.000, backward 0.003, clip 0.181, optim 0.000
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.329963075, "first": 9.170002937316895, "last": 8.674665451049805}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.26218335, "first": 9.17540454864502, "last": 8.6802339553833}
+{"fw": "mlx", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.266783275, "first": 9.170001983642578, "last": 8.722004890441895}
+{"fw": "torch", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.29234365, "first": 9.175405502319336, "last": 8.728614807128906}
+kansai  M: 17,036,288 params, 0.200 s/step, 20,460 tok/s, ~2091.4 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.005, loss 0.000, backward 0.005, clip 0.190, optim 0.000
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.309998875, "first": 9.170327186584473, "last": 5.905767440795898}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.24168895000000004, "first": 9.184551239013672, "last": 5.898908615112305}
+{"fw": "mlx", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.33893217500000006, "first": 9.170371055603027, "last": 5.932247161865234}
+{"fw": "torch", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.13513799999999992, "first": 9.184548377990723, "last": 5.906014442443848}
+kansai  S: 2,962,176 params, 0.106 s/step, 154,124 tok/s, ~2739.3 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.005, loss 0.000, backward 0.003, clip 0.098, optim 0.000
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.19307988339999999, "first": 9.170002937316895, "last": 8.674665451049805}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.27695028320000004, "first": 9.17540454864502, "last": 8.6802339553833}
+{"fw": "mlx", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.2479576666, "first": 9.170001983642578, "last": 8.722004890441895}
+{"fw": "torch", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.2616075666, "first": 9.175405502319336, "last": 8.728607177734375}
+kansai  M: 17,036,288 params, 0.236 s/step, 17,353 tok/s, ~1773.8 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.004, loss 0.000, backward 0.005, clip 0.224, optim 0.000
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.32602848340000007, "first": 9.170327186584473, "last": 5.905767440795898}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.24830193339999998, "first": 9.184551239013672, "last": 5.898908615112305}
+{"fw": "mlx", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.26867980840000005, "first": 9.170371055603027, "last": 5.932247161865234}
+{"fw": "torch", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.25436467500000004, "first": 9.184548377990723, "last": 5.905970573425293}
+kansai  S: 2,962,176 params, 0.197 s/step, 83,032 tok/s, ~1475.7 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.007, loss 0.000, backward 0.003, clip 0.187, optim 0.000
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.3271805082, "first": 9.170002937316895, "last": 8.674665451049805}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.24921114179999995, "first": 9.17540454864502, "last": 8.6802339553833}
+{"fw": "mlx", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.2641382, "first": 9.170001983642578, "last": 8.722004890441895}
+{"fw": "torch", "config": "S", "dtype": "float16", "device": "gpu", "params": 2962176, "seed": 1, "s_per_step": 0.29911155, "first": 9.175405502319336, "last": 8.728596687316895}
+kansai  M: 17,036,288 params, 0.214 s/step, 19,141 tok/s, ~1956.5 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.005, loss 0.000, backward 0.005, clip 0.203, optim 0.000
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.2933985834, "first": 9.170327186584473, "last": 5.905767440795898}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.2565443418, "first": 9.184551239013672, "last": 5.898908615112305}
+{"fw": "mlx", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.2622360166, "first": 9.170371055603027, "last": 5.932247161865234}
+{"fw": "torch", "config": "M", "dtype": "float16", "device": "gpu", "params": 17036288, "seed": 1, "s_per_step": 0.27188142499999995, "first": 9.184548377990723, "last": 5.905998229980469}
+kansai  S: 2,962,176 params, 0.376 s/step, 43,566 tok/s, ~774.3 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.135, loss 0.043, backward 0.195, clip 0.003, optim 0.001
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 1.0322616082, "first": 9.170001983642578, "last": 8.67466926574707}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 0.4074036, "first": 9.17540454864502, "last": 8.680234909057617}
+kansai  M: 17,036,288 params, 0.325 s/step, 12,589 tok/s, ~1286.8 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.119, loss 0.010, backward 0.177, clip 0.017, optim 0.003
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.8486580333999999, "first": 9.170326232910156, "last": 5.905780792236328}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.3005765584, "first": 9.184551239013672, "last": 5.8989081382751465}
+kansai  S: 2,962,176 params, 0.383 s/step, 42,785 tok/s, ~760.4 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.137, loss 0.044, backward 0.198, clip 0.003, optim 0.001
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 1.0314578334, "first": 9.170001983642578, "last": 8.67466926574707}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 0.4129884916, "first": 9.17540454864502, "last": 8.680234909057617}
+kansai  M: 17,036,288 params, 0.332 s/step, 12,322 tok/s, ~1259.5 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.122, loss 0.011, backward 0.181, clip 0.016, optim 0.003
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.8375501166000001, "first": 9.170326232910156, "last": 5.905780792236328}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.29648552499999997, "first": 9.184551239013672, "last": 5.8989081382751465}
+kansai  S: 2,962,176 params, 0.397 s/step, 41,243 tok/s, ~733.0 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.138, loss 0.045, backward 0.211, clip 0.003, optim 0.001
+{"fw": "mlx", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 1.026981525, "first": 9.170001983642578, "last": 8.67466926574707}
+{"fw": "torch", "config": "S", "dtype": "float32", "device": "cpu", "params": 2962176, "seed": 1, "s_per_step": 0.40695601659999997, "first": 9.17540454864502, "last": 8.680234909057617}
+kansai  M: 17,036,288 params, 0.320 s/step, 12,815 tok/s, ~1309.9 GFLOP/s (6N)
+  phases (s): targets 0.000, forward 0.119, loss 0.010, backward 0.172, clip 0.016, optim 0.003
+{"fw": "mlx", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.8912822084, "first": 9.170326232910156, "last": 5.905780792236328}
+{"fw": "torch", "config": "M", "dtype": "float32", "device": "cpu", "params": 17036288, "seed": 1, "s_per_step": 0.30928176679999997, "first": 9.184551239013672, "last": 5.8989081382751465}
+gpu n=1024 level 0: 1.1 ms, error 0.0e+00
+gpu n=1024 level 1: 4.7 ms, error 1.9e-06
+gpu n=1024 level 2: 22.6 ms, error 2.3e-06
+gpu n=1024 level 3: 204.0 ms, error 3.8e-06
+gpu n=2048 level 0: 3.9 ms, error 0.0e+00
+gpu n=2048 level 1: 41.2 ms, error 2.6e-06
+gpu n=2048 level 2: 119.6 ms, error 2.9e-06
+gpu n=2048 level 3: 490.2 ms, error 5.0e-06
+gpu n=4096 level 0: 29.5 ms, error 0.0e+00
+gpu n=4096 level 1: 123.4 ms, error 4.5e-06
+gpu n=4096 level 2: 370.6 ms, error 5.5e-06
+gpu n=4096 level 3: 813.0 ms, error 6.2e-06
+cpu n=1024 level 0: 0.8 ms, error 0.0e+00
+cpu n=1024 level 1: 2.2 ms, error 1.9e-06
+cpu n=1024 level 2: 5.0 ms, error 2.3e-06
+cpu n=1024 level 3: 12.7 ms, error 3.8e-06
+cpu n=2048 level 0: 6.0 ms, error 0.0e+00
+cpu n=2048 level 1: 11.5 ms, error 2.6e-06
+cpu n=2048 level 2: 21.9 ms, error 2.9e-06
+cpu n=2048 level 3: 60.7 ms, error 5.0e-06
+cpu n=4096 level 0: 47.4 ms, error 0.0e+00
+cpu n=4096 level 1: 72.0 ms, error 4.5e-06
+cpu n=4096 level 2: 108.7 ms, error 5.5e-06
+cpu n=4096 level 3: 180.3 ms, error 6.2e-06
+{"verdict": "FAIL", "gain": {"gpu": 0.2388687094831658, "cpu": 0.6579047720060931}}

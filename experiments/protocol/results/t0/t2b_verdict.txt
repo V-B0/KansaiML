@@ -1,0 +1,6 @@
+S: Kansai-GPU 0.186 s/step (88,105 tok/s) | PyTorch-MPS 0.140 s | PyTorch-CPU 0.437 s | Kansai-GPU = 0.75x PyTorch-MPS speed, 2.73x T2's Kansai-GPU (0.507 s)
+M: Kansai-GPU 0.111 s/step (36,991 tok/s) | PyTorch-MPS 0.118 s | PyTorch-CPU 0.319 s | Kansai-GPU = 1.06x PyTorch-MPS speed, 3.18x T2's Kansai-GPU (0.352 s)
+CPU vs GPU over 21 losses on fresh batches: largest absolute difference 9.54e-07 (bar <= 1e-3); two GPU runs identical: True
+
+T2b verdict: PASS
+vm.swapusage: total = 11264.00M  used = 10230.62M  free = 1033.38M  (encrypted)

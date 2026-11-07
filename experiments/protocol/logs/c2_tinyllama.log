@@ -1,0 +1,8 @@
+  wikitext-103 test: 40 windows in 67s
+  DEVLOG (unseen, technical prose): 40 windows in 72s
+
+tinyllama: model 2199.9 MB at 16 bits
+text                                  tokens    bytes model bpb  xz bpb   bzip2    zlib  model vs xz  break-even text
+wikitext-103 test                      20480    74057     0.924   2.719   2.608   2.938        2.94x        9804.2 MB
+DEVLOG (unseen, technical prose)       20480    71708     1.326   2.829   2.632   3.028        2.13x       11708.8 MB
+(145s)

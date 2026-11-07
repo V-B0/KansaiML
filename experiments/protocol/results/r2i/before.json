@@ -1,0 +1,1937 @@
+{
+ "arm": "before",
+ "settings": {
+  "slots": 8,
+  "threads": 4,
+  "piece_mib": 0,
+  "overlap": false,
+  "ahead": false,
+  "pin": false
+ },
+ "warm_seconds": 11.164125459000001,
+ "pinned": 0,
+ "prompts": [
+  {
+   "prompt_seconds": 79.32027012500001,
+   "steps": [
+    {
+     "wall": 24.281961667000004,
+     "wait": 7.6816879140000225,
+     "evict": 0.40032995099933544,
+     "hits": 196,
+     "misses": 284,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 581421
+    },
+    {
+     "wall": 11.277334166000003,
+     "wait": 8.843077797000106,
+     "evict": 0.20438554400030284,
+     "hits": 153,
+     "misses": 327,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 71642
+    },
+    {
+     "wall": 10.347536583000021,
+     "wait": 9.568758250000002,
+     "evict": 0.21810612300004095,
+     "hits": 125,
+     "misses": 355,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 9
+    },
+    {
+     "wall": 16.17709537500002,
+     "wait": 9.27989262599985,
+     "evict": 0.2190556689997436,
+     "hits": 136,
+     "misses": 344,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 210383
+    },
+    {
+     "wall": 13.357602249999985,
+     "wait": 9.183830585000067,
+     "evict": 0.2165859139998645,
+     "hits": 140,
+     "misses": 340,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 106296
+    },
+    {
+     "wall": 9.759180665999992,
+     "wait": 8.402332160999975,
+     "evict": 0.2034485880003558,
+     "hits": 169,
+     "misses": 311,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 14411
+    },
+    {
+     "wall": 9.220125292000006,
+     "wait": 8.216477749999939,
+     "evict": 0.19447083200037696,
+     "hits": 176,
+     "misses": 304,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 4841
+    },
+    {
+     "wall": 9.42952945799999,
+     "wait": 8.656264585000088,
+     "evict": 0.20470553699956895,
+     "hits": 159,
+     "misses": 321,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 37
+    },
+    {
+     "wall": 10.709880957999985,
+     "wait": 9.719568457999998,
+     "evict": 0.246813578000058,
+     "hits": 119,
+     "misses": 361,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 810
+    },
+    {
+     "wall": 9.399148959000001,
+     "wait": 7.729202118999922,
+     "evict": 0.18289008799965245,
+     "hits": 194,
+     "misses": 286,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 18924
+    },
+    {
+     "wall": 9.510797166999993,
+     "wait": 8.227141961000086,
+     "evict": 0.19688187999989282,
+     "hits": 177,
+     "misses": 303,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 15107
+    },
+    {
+     "wall": 10.241694709,
+     "wait": 9.057056078999949,
+     "evict": 0.21768020099983687,
+     "hits": 145,
+     "misses": 335,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 12045
+    },
+    {
+     "wall": 6.144483625000021,
+     "wait": 5.087801376999749,
+     "evict": 0.12122741700025585,
+     "hits": 293,
+     "misses": 187,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11913
+    },
+    {
+     "wall": 9.640411790999991,
+     "wait": 8.879650708000014,
+     "evict": 0.20524345600003358,
+     "hits": 150,
+     "misses": 330,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 46
+    },
+    {
+     "wall": 10.567371333999972,
+     "wait": 9.749087330999998,
+     "evict": 0.2295077919995947,
+     "hits": 119,
+     "misses": 361,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 60
+    },
+    {
+     "wall": 10.275088584000002,
+     "wait": 9.004165044999866,
+     "evict": 0.21249440499997263,
+     "hits": 146,
+     "misses": 334,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 13319
+    },
+    {
+     "wall": 8.530785584,
+     "wait": 7.818086461000064,
+     "evict": 0.18678434299982882,
+     "hits": 191,
+     "misses": 289,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 58
+    },
+    {
+     "wall": 8.658377666999968,
+     "wait": 7.755704079999646,
+     "evict": 0.19259574800020118,
+     "hits": 193,
+     "misses": 287,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1874
+    },
+    {
+     "wall": 16.207371541000043,
+     "wait": 8.778271585000539,
+     "evict": 0.21566065099966636,
+     "hits": 155,
+     "misses": 325,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 222367
+    },
+    {
+     "wall": 8.349035000000015,
+     "wait": 7.37230554000007,
+     "evict": 0.17445946400050616,
+     "hits": 208,
+     "misses": 272,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8888
+    },
+    {
+     "wall": 8.869832958000018,
+     "wait": 8.044861501999947,
+     "evict": 0.1961775450002392,
+     "hits": 182,
+     "misses": 298,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2843
+    },
+    {
+     "wall": 10.431402416999958,
+     "wait": 9.535627795000153,
+     "evict": 0.22792099700063773,
+     "hits": 128,
+     "misses": 352,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1385
+    },
+    {
+     "wall": 7.052234916000032,
+     "wait": 6.382888165999816,
+     "evict": 0.15090640600033112,
+     "hits": 245,
+     "misses": 235,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 29
+    },
+    {
+     "wall": 8.305563000000006,
+     "wait": 7.552652208999973,
+     "evict": 0.18272957699974768,
+     "hits": 201,
+     "misses": 279,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 70
+    },
+    {
+     "wall": 11.256823499999996,
+     "wait": 9.518859210999778,
+     "evict": 0.22579654500054858,
+     "hits": 129,
+     "misses": 351,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 21783
+    },
+    {
+     "wall": 9.430576292000012,
+     "wait": 8.32517003900017,
+     "evict": 0.20015615500028616,
+     "hits": 170,
+     "misses": 310,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 10826
+    },
+    {
+     "wall": 6.563788541000008,
+     "wait": 5.88029607600032,
+     "evict": 0.1399083320001182,
+     "hits": 263,
+     "misses": 217,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1503
+    },
+    {
+     "wall": 9.419089917000008,
+     "wait": 8.660108793000347,
+     "evict": 0.21593275600110928,
+     "hits": 159,
+     "misses": 321,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 55
+    },
+    {
+     "wall": 10.575219541999957,
+     "wait": 9.564475373000164,
+     "evict": 0.2193115020003802,
+     "hits": 126,
+     "misses": 354,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3322
+    },
+    {
+     "wall": 11.379744291999998,
+     "wait": 10.37510358800023,
+     "evict": 0.24607846800029165,
+     "hits": 95,
+     "misses": 385,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3733
+    },
+    {
+     "wall": 10.197791832999997,
+     "wait": 9.352506790000007,
+     "evict": 0.2346331140000757,
+     "hits": 134,
+     "misses": 346,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 92
+    },
+    {
+     "wall": 8.058791832999987,
+     "wait": 6.981882752999809,
+     "evict": 0.17332700599973805,
+     "hits": 222,
+     "misses": 258,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 10121
+    },
+    {
+     "wall": 9.357381916999998,
+     "wait": 8.55612762099986,
+     "evict": 0.20180912799986572,
+     "hits": 163,
+     "misses": 317,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 35
+    },
+    {
+     "wall": 12.74824458300003,
+     "wait": 8.485009125999625,
+     "evict": 0.21041907399995807,
+     "hits": 166,
+     "misses": 314,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 101403
+    },
+    {
+     "wall": 11.534216834000006,
+     "wait": 9.833883885999683,
+     "evict": 0.22770363300037388,
+     "hits": 115,
+     "misses": 365,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 25512
+    },
+    {
+     "wall": 11.55965254199998,
+     "wait": 10.712780458999873,
+     "evict": 0.24767242700016823,
+     "hits": 83,
+     "misses": 397,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 725
+    },
+    {
+     "wall": 10.077392000000032,
+     "wait": 9.087022208999826,
+     "evict": 0.21880896800001892,
+     "hits": 143,
+     "misses": 337,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 6226
+    },
+    {
+     "wall": 10.046597167000016,
+     "wait": 7.162894505000224,
+     "evict": 0.1726576240004647,
+     "hits": 215,
+     "misses": 265,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 59225
+    },
+    {
+     "wall": 9.668773999999985,
+     "wait": 7.929903790000196,
+     "evict": 0.18590016400031573,
+     "hits": 187,
+     "misses": 293,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 26317
+    },
+    {
+     "wall": 9.949634291999985,
+     "wait": 9.084248289000357,
+     "evict": 0.22412071000093192,
+     "hits": 144,
+     "misses": 336,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1717
+    },
+    {
+     "wall": 8.40258212499998,
+     "wait": 7.659920000999705,
+     "evict": 0.18122212800062698,
+     "hits": 197,
+     "misses": 283,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 28
+    },
+    {
+     "wall": 6.0658613330000435,
+     "wait": 5.371086377999859,
+     "evict": 0.12357966600006876,
+     "hits": 283,
+     "misses": 197,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1446
+    },
+    {
+     "wall": 9.245332499999904,
+     "wait": 8.430463878000069,
+     "evict": 0.19846203699933085,
+     "hits": 167,
+     "misses": 313,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 45
+    },
+    {
+     "wall": 9.317516207999915,
+     "wait": 8.518577915000378,
+     "evict": 0.2047913419996803,
+     "hits": 166,
+     "misses": 314,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 74
+    },
+    {
+     "wall": 10.340490208000006,
+     "wait": 9.344355624999821,
+     "evict": 0.22404676200028462,
+     "hits": 134,
+     "misses": 346,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 4073
+    },
+    {
+     "wall": 9.908513291999952,
+     "wait": 7.458682581000062,
+     "evict": 0.19612436799991428,
+     "hits": 205,
+     "misses": 275,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 61542
+    },
+    {
+     "wall": 13.238442374999977,
+     "wait": 8.253249881999295,
+     "evict": 0.20416086899888342,
+     "hits": 175,
+     "misses": 305,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 135305
+    },
+    {
+     "wall": 9.164754000000016,
+     "wait": 8.364687416000152,
+     "evict": 0.19665508299976864,
+     "hits": 171,
+     "misses": 309,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1774
+    },
+    {
+     "wall": 10.491379957999925,
+     "wait": 9.527607206999846,
+     "evict": 0.22319525300099485,
+     "hits": 127,
+     "misses": 353,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 4788
+    },
+    {
+     "wall": 8.804568332999906,
+     "wait": 7.596466831999692,
+     "evict": 0.18373698700088426,
+     "hits": 199,
+     "misses": 281,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11403
+    },
+    {
+     "wall": 5.592711750000035,
+     "wait": 5.006000374999985,
+     "evict": 0.1174199200000885,
+     "hits": 296,
+     "misses": 184,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 187
+    },
+    {
+     "wall": 11.080147291999992,
+     "wait": 9.756583040999715,
+     "evict": 0.2402703389996077,
+     "hits": 118,
+     "misses": 362,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 10933
+    },
+    {
+     "wall": 11.570137417000069,
+     "wait": 9.040851336999935,
+     "evict": 0.19485821099999612,
+     "hits": 146,
+     "misses": 334,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 51431
+    },
+    {
+     "wall": 6.7204136670000025,
+     "wait": 6.0214664610005,
+     "evict": 0.1466704619997472,
+     "hits": 258,
+     "misses": 222,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1137
+    },
+    {
+     "wall": 9.03352970800006,
+     "wait": 8.225214421000487,
+     "evict": 0.19484629400062659,
+     "hits": 177,
+     "misses": 303,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2719
+    },
+    {
+     "wall": 10.693751750000047,
+     "wait": 9.59167366700001,
+     "evict": 0.23514308499864,
+     "hits": 125,
+     "misses": 355,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8163
+    },
+    {
+     "wall": 8.494054416999916,
+     "wait": 7.660141913000302,
+     "evict": 0.18843462500058195,
+     "hits": 197,
+     "misses": 283,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 872
+    },
+    {
+     "wall": 8.557880958999931,
+     "wait": 7.832221043000345,
+     "evict": 0.18175777800001924,
+     "hits": 191,
+     "misses": 289,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 68
+    },
+    {
+     "wall": 9.535601584000005,
+     "wait": 8.417288166000276,
+     "evict": 0.205268875999991,
+     "hits": 169,
+     "misses": 311,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11422
+    },
+    {
+     "wall": 9.503731000000016,
+     "wait": 8.24327558199991,
+     "evict": 0.19744600600017748,
+     "hits": 176,
+     "misses": 304,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11879
+    },
+    {
+     "wall": 12.34770120799999,
+     "wait": 9.863797502999887,
+     "evict": 0.2255592030007847,
+     "hits": 114,
+     "misses": 366,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 45295
+    },
+    {
+     "wall": 10.329747875000066,
+     "wait": 9.001509162000502,
+     "evict": 0.2161255010006471,
+     "hits": 149,
+     "misses": 331,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 13047
+    },
+    {
+     "wall": 7.6260147499999675,
+     "wait": 6.801272498999765,
+     "evict": 0.164682545001142,
+     "hits": 228,
+     "misses": 252,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 5781
+    }
+   ],
+   "seconds_per_token": 10.07353061049206,
+   "identical": {
+    "r2": true
+   }
+  },
+  {
+   "prompt_seconds": 116.20348916599994,
+   "steps": [
+    {
+     "wall": 23.53161529099998,
+     "wait": 2.6241662509996786,
+     "evict": 0.4527158049980926,
+     "hits": 384,
+     "misses": 96,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 767410
+    },
+    {
+     "wall": 9.974389083999995,
+     "wait": 7.983824874999186,
+     "evict": 0.19362408999927538,
+     "hits": 185,
+     "misses": 295,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 52832
+    },
+    {
+     "wall": 9.603120542000056,
+     "wait": 8.570116668000423,
+     "evict": 0.21503791999896293,
+     "hits": 164,
+     "misses": 316,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2544
+    },
+    {
+     "wall": 9.945102749999933,
+     "wait": 8.498930451999968,
+     "evict": 0.20472433300005832,
+     "hits": 165,
+     "misses": 315,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 15633
+    },
+    {
+     "wall": 12.259969083999977,
+     "wait": 11.389242542999682,
+     "evict": 0.27109400200004075,
+     "hits": 57,
+     "misses": 423,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 136
+    },
+    {
+     "wall": 12.421444957999938,
+     "wait": 11.49816904299928,
+     "evict": 0.28164895400061596,
+     "hits": 51,
+     "misses": 429,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 38
+    },
+    {
+     "wall": 11.165720249999936,
+     "wait": 9.005892292000567,
+     "evict": 0.21001246699984222,
+     "hits": 147,
+     "misses": 333,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 39170
+    },
+    {
+     "wall": 12.357203000000027,
+     "wait": 10.96162107900011,
+     "evict": 0.26007866899942655,
+     "hits": 72,
+     "misses": 408,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 13453
+    },
+    {
+     "wall": 16.246653208999987,
+     "wait": 10.76295008399984,
+     "evict": 0.2506169670008376,
+     "hits": 80,
+     "misses": 400,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 147248
+    },
+    {
+     "wall": 10.628210041999978,
+     "wait": 9.838395202999777,
+     "evict": 0.2262839490008446,
+     "hits": 116,
+     "misses": 364,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 43
+    },
+    {
+     "wall": 9.866428958000029,
+     "wait": 9.102958379000029,
+     "evict": 0.22047924700098065,
+     "hits": 142,
+     "misses": 338,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 14
+    },
+    {
+     "wall": 7.913888083000074,
+     "wait": 7.066769624000813,
+     "evict": 0.17928896599778454,
+     "hits": 219,
+     "misses": 261,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2146
+    },
+    {
+     "wall": 9.466547915999968,
+     "wait": 8.619298377000518,
+     "evict": 0.20635878200141633,
+     "hits": 161,
+     "misses": 319,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 630
+    },
+    {
+     "wall": 9.910938792000024,
+     "wait": 8.952887043000146,
+     "evict": 0.2194430819987474,
+     "hits": 148,
+     "misses": 332,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3954
+    },
+    {
+     "wall": 15.71169666600008,
+     "wait": 9.759384041999397,
+     "evict": 0.21986275900042074,
+     "hits": 118,
+     "misses": 362,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 165644
+    },
+    {
+     "wall": 11.866574833000186,
+     "wait": 10.949149001000933,
+     "evict": 0.25615987500009396,
+     "hits": 74,
+     "misses": 406,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2212
+    },
+    {
+     "wall": 11.655091874999925,
+     "wait": 10.727581126000132,
+     "evict": 0.2653337929978079,
+     "hits": 82,
+     "misses": 398,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2594
+    },
+    {
+     "wall": 10.792562582999835,
+     "wait": 7.811915549000787,
+     "evict": 0.1866745879960945,
+     "hits": 190,
+     "misses": 290,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 66167
+    },
+    {
+     "wall": 10.242801750000126,
+     "wait": 9.394323873000303,
+     "evict": 0.22032587500211775,
+     "hits": 132,
+     "misses": 348,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1695
+    },
+    {
+     "wall": 11.443820375000087,
+     "wait": 9.124488163999331,
+     "evict": 0.21746404100008476,
+     "hits": 145,
+     "misses": 335,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 38655
+    },
+    {
+     "wall": 10.013438250000036,
+     "wait": 8.887630208000019,
+     "evict": 0.21199534299807965,
+     "hits": 151,
+     "misses": 329,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 9322
+    },
+    {
+     "wall": 12.115823624999848,
+     "wait": 11.260513041999502,
+     "evict": 0.27912669900092624,
+     "hits": 62,
+     "misses": 418,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 58
+    },
+    {
+     "wall": 12.658197958000073,
+     "wait": 11.020606667999573,
+     "evict": 0.25104012399833664,
+     "hits": 69,
+     "misses": 411,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 19182
+    },
+    {
+     "wall": 13.457837041999937,
+     "wait": 11.790205242998354,
+     "evict": 0.27206470599981003,
+     "hits": 41,
+     "misses": 439,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 21852
+    },
+    {
+     "wall": 11.720490749999954,
+     "wait": 10.293989123998927,
+     "evict": 0.2356813260009858,
+     "hits": 96,
+     "misses": 384,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 19075
+    },
+    {
+     "wall": 12.802839458000108,
+     "wait": 11.365522044999352,
+     "evict": 0.26663793300099314,
+     "hits": 58,
+     "misses": 422,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 15504
+    },
+    {
+     "wall": 15.877053667000155,
+     "wait": 11.899493626000549,
+     "evict": 0.27793804399857436,
+     "hits": 36,
+     "misses": 444,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 95806
+    },
+    {
+     "wall": 12.493111917000078,
+     "wait": 10.319272038999998,
+     "evict": 0.24702516400088825,
+     "hits": 97,
+     "misses": 383,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 41820
+    },
+    {
+     "wall": 9.96294899999998,
+     "wait": 9.134033830000135,
+     "evict": 0.22093815100220127,
+     "hits": 142,
+     "misses": 338,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 413
+    },
+    {
+     "wall": 9.69537537500014,
+     "wait": 7.95613854100111,
+     "evict": 0.18155907999675946,
+     "hits": 186,
+     "misses": 294,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 27810
+    },
+    {
+     "wall": 9.425115875000074,
+     "wait": 8.186261209000804,
+     "evict": 0.19568029199808734,
+     "hits": 177,
+     "misses": 303,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8817
+    },
+    {
+     "wall": 8.856248957999924,
+     "wait": 7.371558791999632,
+     "evict": 0.1743600529989635,
+     "hits": 207,
+     "misses": 273,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 19440
+    },
+    {
+     "wall": 8.478306834000023,
+     "wait": 7.6670630840001195,
+     "evict": 0.1856977540007847,
+     "hits": 197,
+     "misses": 283,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2105
+    },
+    {
+     "wall": 10.404618000000028,
+     "wait": 9.608799798000973,
+     "evict": 0.22730998899874066,
+     "hits": 124,
+     "misses": 356,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 323
+    },
+    {
+     "wall": 10.48470066699997,
+     "wait": 9.64278783500015,
+     "evict": 0.22815446700019493,
+     "hits": 123,
+     "misses": 357,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 75
+    },
+    {
+     "wall": 9.804825333000053,
+     "wait": 8.65169991799894,
+     "evict": 0.20356349899770976,
+     "hits": 159,
+     "misses": 321,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 9255
+    },
+    {
+     "wall": 9.739899874999992,
+     "wait": 8.539244794999604,
+     "evict": 0.20872301300028084,
+     "hits": 163,
+     "misses": 317,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 9396
+    },
+    {
+     "wall": 7.866583958999854,
+     "wait": 7.073259538999764,
+     "evict": 0.16741362299922002,
+     "hits": 220,
+     "misses": 260,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1303
+    },
+    {
+     "wall": 11.693558541999892,
+     "wait": 8.99678812199977,
+     "evict": 0.21640542299792287,
+     "hits": 146,
+     "misses": 334,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 48778
+    },
+    {
+     "wall": 12.425715625000066,
+     "wait": 9.183365209000158,
+     "evict": 0.21989076099885096,
+     "hits": 140,
+     "misses": 340,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 76713
+    },
+    {
+     "wall": 8.850776959000086,
+     "wait": 7.846967996999638,
+     "evict": 0.20217273999605823,
+     "hits": 190,
+     "misses": 290,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8435
+    },
+    {
+     "wall": 7.40238779099991,
+     "wait": 5.959821497998973,
+     "evict": 0.13966437499834683,
+     "hits": 261,
+     "misses": 219,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 18581
+    },
+    {
+     "wall": 9.070160666999982,
+     "wait": 8.299413374001006,
+     "evict": 0.19976595400044062,
+     "hits": 173,
+     "misses": 307,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 161
+    },
+    {
+     "wall": 9.175552208,
+     "wait": 8.354066005999357,
+     "evict": 0.2048206259996732,
+     "hits": 171,
+     "misses": 309,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 856
+    },
+    {
+     "wall": 14.033539917000098,
+     "wait": 11.38111237299995,
+     "evict": 0.2619467920014813,
+     "hits": 57,
+     "misses": 423,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 48008
+    },
+    {
+     "wall": 14.225260499999877,
+     "wait": 10.774798078999765,
+     "evict": 0.25003929000035896,
+     "hits": 80,
+     "misses": 400,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 78149
+    },
+    {
+     "wall": 11.605796042000065,
+     "wait": 10.33170491200076,
+     "evict": 0.2725026959976731,
+     "hits": 96,
+     "misses": 384,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 10498
+    },
+    {
+     "wall": 7.850693584000055,
+     "wait": 7.020442543000627,
+     "evict": 0.16316611700040085,
+     "hits": 221,
+     "misses": 259,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2324
+    },
+    {
+     "wall": 7.593206540999972,
+     "wait": 6.868057253000416,
+     "evict": 0.1651616200006174,
+     "hits": 226,
+     "misses": 254,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 88
+    },
+    {
+     "wall": 9.830904916000009,
+     "wait": 8.761037000999295,
+     "evict": 0.20921270200051367,
+     "hits": 155,
+     "misses": 325,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 7728
+    },
+    {
+     "wall": 8.893814250000105,
+     "wait": 8.036815374000298,
+     "evict": 0.20134908700174492,
+     "hits": 181,
+     "misses": 299,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1189
+    },
+    {
+     "wall": 8.866290124999978,
+     "wait": 8.110109627999691,
+     "evict": 0.18228254299901891,
+     "hits": 179,
+     "misses": 301,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 58
+    },
+    {
+     "wall": 8.619426374999875,
+     "wait": 6.843759962000831,
+     "evict": 0.16859282899963546,
+     "hits": 226,
+     "misses": 254,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 22845
+    },
+    {
+     "wall": 9.001288375000058,
+     "wait": 7.091268373999583,
+     "evict": 0.16669658999899184,
+     "hits": 221,
+     "misses": 259,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 35429
+    },
+    {
+     "wall": 10.77946966699983,
+     "wait": 9.906959000999223,
+     "evict": 0.2419948699980523,
+     "hits": 113,
+     "misses": 367,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 377
+    },
+    {
+     "wall": 7.954990624999937,
+     "wait": 7.071205289998261,
+     "evict": 0.1751462960007757,
+     "hits": 219,
+     "misses": 261,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3437
+    },
+    {
+     "wall": 10.243949292000025,
+     "wait": 8.918929085001537,
+     "evict": 0.20796250299940766,
+     "hits": 150,
+     "misses": 330,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 13126
+    },
+    {
+     "wall": 10.819512666000037,
+     "wait": 9.747791041000482,
+     "evict": 0.23045219899722724,
+     "hits": 119,
+     "misses": 361,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3891
+    },
+    {
+     "wall": 12.810504082999842,
+     "wait": 9.112436084998762,
+     "evict": 0.20715492299837024,
+     "hits": 143,
+     "misses": 337,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 89596
+    },
+    {
+     "wall": 10.762745916999847,
+     "wait": 9.369744374001812,
+     "evict": 0.2205980390001514,
+     "hits": 133,
+     "misses": 347,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 18324
+    },
+    {
+     "wall": 11.661593750000065,
+     "wait": 10.829577749000691,
+     "evict": 0.25406445699786673,
+     "hits": 78,
+     "misses": 402,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 28
+    },
+    {
+     "wall": 12.17812870900002,
+     "wait": 10.895205462000149,
+     "evict": 0.26355341300086366,
+     "hits": 75,
+     "misses": 405,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8686
+    },
+    {
+     "wall": 13.145705749999934,
+     "wait": 10.863139250000813,
+     "evict": 0.2529515490036829,
+     "hits": 76,
+     "misses": 404,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 42995
+    }
+   ],
+   "seconds_per_token": 10.989780467619047,
+   "identical": {
+    "r2": true
+   }
+  },
+  {
+   "prompt_seconds": 90.39877858299997,
+   "steps": [
+    {
+     "wall": 23.7224531249999,
+     "wait": 4.430808920999198,
+     "evict": 0.36149399300938967,
+     "hits": 317,
+     "misses": 163,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 704246
+    },
+    {
+     "wall": 10.310293083000033,
+     "wait": 8.003546374000052,
+     "evict": 0.18647533400144312,
+     "hits": 185,
+     "misses": 295,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 56697
+    },
+    {
+     "wall": 6.998616125000126,
+     "wait": 6.331290833001503,
+     "evict": 0.1548760910004603,
+     "hits": 247,
+     "misses": 233,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 38
+    },
+    {
+     "wall": 12.190884417000007,
+     "wait": 7.248517327999934,
+     "evict": 0.18114825799921164,
+     "hits": 214,
+     "misses": 266,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 150394
+    },
+    {
+     "wall": 12.836511667000195,
+     "wait": 8.082899004999945,
+     "evict": 0.19689440699880834,
+     "hits": 182,
+     "misses": 298,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 132062
+    },
+    {
+     "wall": 11.402375957999993,
+     "wait": 10.505998167000143,
+     "evict": 0.2586142850000215,
+     "hits": 91,
+     "misses": 389,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 639
+    },
+    {
+     "wall": 9.209867792000068,
+     "wait": 7.974299458000132,
+     "evict": 0.18402042300022003,
+     "hits": 185,
+     "misses": 295,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 12026
+    },
+    {
+     "wall": 10.29538441600016,
+     "wait": 9.337828212000431,
+     "evict": 0.21974437600101737,
+     "hits": 135,
+     "misses": 345,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2861
+    },
+    {
+     "wall": 7.863413125000079,
+     "wait": 6.990003208999042,
+     "evict": 0.1829693259985561,
+     "hits": 222,
+     "misses": 258,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1340
+    },
+    {
+     "wall": 9.915534750000006,
+     "wait": 8.205731873000559,
+     "evict": 0.20414941200033354,
+     "hits": 177,
+     "misses": 303,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 22714
+    },
+    {
+     "wall": 11.847472832999983,
+     "wait": 8.881386209999619,
+     "evict": 0.21244237599808002,
+     "hits": 151,
+     "misses": 329,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 66569
+    },
+    {
+     "wall": 10.446400166000103,
+     "wait": 7.91291858500017,
+     "evict": 0.1786633800013533,
+     "hits": 188,
+     "misses": 292,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 49298
+    },
+    {
+     "wall": 8.989751249999927,
+     "wait": 8.213316499999337,
+     "evict": 0.20634753599915712,
+     "hits": 177,
+     "misses": 303,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 49
+    },
+    {
+     "wall": 9.425644040999941,
+     "wait": 8.380585871998846,
+     "evict": 0.21376102999761315,
+     "hits": 170,
+     "misses": 310,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 5775
+    },
+    {
+     "wall": 8.375709459000063,
+     "wait": 7.281377916999418,
+     "evict": 0.1852774100013903,
+     "hits": 212,
+     "misses": 268,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8677
+    },
+    {
+     "wall": 11.291307165999797,
+     "wait": 10.072687870999516,
+     "evict": 0.24266086199941128,
+     "hits": 108,
+     "misses": 372,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8090
+    },
+    {
+     "wall": 12.764706667000155,
+     "wait": 11.251528793999796,
+     "evict": 0.2568961289973686,
+     "hits": 62,
+     "misses": 418,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 17251
+    },
+    {
+     "wall": 13.549890792000042,
+     "wait": 8.31346316400004,
+     "evict": 0.2026553649982361,
+     "hits": 172,
+     "misses": 308,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 141628
+    },
+    {
+     "wall": 7.230144916999961,
+     "wait": 6.410344791000625,
+     "evict": 0.17386536800199792,
+     "hits": 242,
+     "misses": 238,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1774
+    },
+    {
+     "wall": 9.177804459000072,
+     "wait": 8.044655122999075,
+     "evict": 0.19248316699963652,
+     "hits": 182,
+     "misses": 298,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 7627
+    },
+    {
+     "wall": 8.910040999999865,
+     "wait": 8.082892039999479,
+     "evict": 0.1994010100002015,
+     "hits": 182,
+     "misses": 298,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 783
+    },
+    {
+     "wall": 9.986776792,
+     "wait": 8.480751415000213,
+     "evict": 0.2138171709996186,
+     "hits": 166,
+     "misses": 314,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 20498
+    },
+    {
+     "wall": 17.360804082999948,
+     "wait": 10.923302037999974,
+     "evict": 0.26671554599670344,
+     "hits": 76,
+     "misses": 404,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 171663
+    },
+    {
+     "wall": 12.300241416999825,
+     "wait": 9.552970416998733,
+     "evict": 0.22190350800019587,
+     "hits": 126,
+     "misses": 354,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 53492
+    },
+    {
+     "wall": 9.922504083000149,
+     "wait": 8.935513287000504,
+     "evict": 0.22685029399940504,
+     "hits": 149,
+     "misses": 331,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 5340
+    },
+    {
+     "wall": 7.063983666000013,
+     "wait": 6.354640545000166,
+     "evict": 0.1654862539990063,
+     "hits": 246,
+     "misses": 234,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 341
+    },
+    {
+     "wall": 8.221068332999948,
+     "wait": 6.996632378000868,
+     "evict": 0.17484437399912167,
+     "hits": 222,
+     "misses": 258,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11704
+    },
+    {
+     "wall": 8.259921124999892,
+     "wait": 7.471765004999952,
+     "evict": 0.18026117800195607,
+     "hits": 203,
+     "misses": 277,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1797
+    },
+    {
+     "wall": 8.776958499999864,
+     "wait": 8.023192000998733,
+     "evict": 0.1906139590012117,
+     "hits": 184,
+     "misses": 296,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 54
+    },
+    {
+     "wall": 12.578548542000135,
+     "wait": 9.454655996999918,
+     "evict": 0.2288185399993381,
+     "hits": 130,
+     "misses": 350,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 80307
+    },
+    {
+     "wall": 11.308309208000082,
+     "wait": 6.7227400800002215,
+     "evict": 0.16432475400119984,
+     "hits": 232,
+     "misses": 248,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 121119
+    },
+    {
+     "wall": 8.14188491699997,
+     "wait": 7.292244167000035,
+     "evict": 0.17714829199985616,
+     "hits": 212,
+     "misses": 268,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1873
+    },
+    {
+     "wall": 10.954005916999904,
+     "wait": 9.462164870999914,
+     "evict": 0.22793836899927555,
+     "hits": 130,
+     "misses": 350,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 20267
+    },
+    {
+     "wall": 9.686702958000069,
+     "wait": 8.067639673000713,
+     "evict": 0.19628066499853958,
+     "hits": 182,
+     "misses": 298,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 23033
+    },
+    {
+     "wall": 10.433457708000105,
+     "wait": 9.408065748998752,
+     "evict": 0.2313969230008297,
+     "hits": 132,
+     "misses": 348,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 4346
+    },
+    {
+     "wall": 9.632470875000081,
+     "wait": 8.52031112399959,
+     "evict": 0.1963503819968082,
+     "hits": 165,
+     "misses": 315,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 7730
+    },
+    {
+     "wall": 8.831804667000142,
+     "wait": 7.955276165999976,
+     "evict": 0.19256549999886374,
+     "hits": 186,
+     "misses": 294,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 2434
+    },
+    {
+     "wall": 13.456546000000117,
+     "wait": 8.096459915999958,
+     "evict": 0.21912671300060538,
+     "hits": 181,
+     "misses": 299,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 147481
+    },
+    {
+     "wall": 9.24511491599992,
+     "wait": 7.813053580000542,
+     "evict": 0.19239678800181537,
+     "hits": 191,
+     "misses": 289,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 22485
+    },
+    {
+     "wall": 9.030502208999906,
+     "wait": 8.153738707000684,
+     "evict": 0.20395712600543447,
+     "hits": 178,
+     "misses": 302,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 91
+    },
+    {
+     "wall": 9.62327679200007,
+     "wait": 8.787533963000897,
+     "evict": 0.20971657599557147,
+     "hits": 155,
+     "misses": 325,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 56
+    },
+    {
+     "wall": 10.70008050000024,
+     "wait": 9.409897294002349,
+     "evict": 0.21650807699506913,
+     "hits": 131,
+     "misses": 349,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 10737
+    },
+    {
+     "wall": 10.883580458999859,
+     "wait": 9.527841541998896,
+     "evict": 0.23381466300406828,
+     "hits": 126,
+     "misses": 354,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 11923
+    },
+    {
+     "wall": 12.65620408399991,
+     "wait": 8.961060415000702,
+     "evict": 0.20828925700061518,
+     "hits": 149,
+     "misses": 331,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 82621
+    },
+    {
+     "wall": 8.54493116599997,
+     "wait": 7.592335877000551,
+     "evict": 0.18371735599839667,
+     "hits": 200,
+     "misses": 280,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 6315
+    },
+    {
+     "wall": 10.888675249999778,
+     "wait": 10.040342007001527,
+     "evict": 0.24042151199910222,
+     "hits": 106,
+     "misses": 374,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 26
+    },
+    {
+     "wall": 12.885238667000067,
+     "wait": 11.335911501998908,
+     "evict": 0.2591404930039971,
+     "hits": 58,
+     "misses": 422,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 21017
+    },
+    {
+     "wall": 10.685261584000273,
+     "wait": 9.646702414000629,
+     "evict": 0.21584216300288972,
+     "hits": 123,
+     "misses": 357,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 6047
+    },
+    {
+     "wall": 10.201514416999999,
+     "wait": 9.325998212997547,
+     "evict": 0.21459597000102804,
+     "hits": 134,
+     "misses": 346,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3065
+    },
+    {
+     "wall": 11.740996042000006,
+     "wait": 7.806155747000503,
+     "evict": 0.18149099999891405,
+     "hits": 196,
+     "misses": 284,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 94428
+    },
+    {
+     "wall": 8.890995041999759,
+     "wait": 7.414123830998051,
+     "evict": 0.18069062899712662,
+     "hits": 207,
+     "misses": 273,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 20651
+    },
+    {
+     "wall": 10.34812566699975,
+     "wait": 9.531001539001863,
+     "evict": 0.22201574999917284,
+     "hits": 127,
+     "misses": 353,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1636
+    },
+    {
+     "wall": 7.650293374999819,
+     "wait": 6.8137546640004985,
+     "evict": 0.182477367996853,
+     "hits": 228,
+     "misses": 252,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 26
+    },
+    {
+     "wall": 9.769165249999787,
+     "wait": 8.945683082999949,
+     "evict": 0.20725578999417849,
+     "hits": 149,
+     "misses": 331,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1345
+    },
+    {
+     "wall": 9.692491625000002,
+     "wait": 8.921657252000841,
+     "evict": 0.2049826810016384,
+     "hits": 150,
+     "misses": 330,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 181
+    },
+    {
+     "wall": 8.37818495900001,
+     "wait": 7.547931583999798,
+     "evict": 0.1825037920016257,
+     "hits": 201,
+     "misses": 279,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 3768
+    },
+    {
+     "wall": 9.380165167000087,
+     "wait": 7.768035038999642,
+     "evict": 0.1917279120029889,
+     "hits": 194,
+     "misses": 286,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 18140
+    },
+    {
+     "wall": 12.245616665999933,
+     "wait": 9.555839542002104,
+     "evict": 0.214281164001477,
+     "hits": 127,
+     "misses": 353,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 56113
+    },
+    {
+     "wall": 9.283165333999932,
+     "wait": 8.363294666000911,
+     "evict": 0.20941541900174343,
+     "hits": 171,
+     "misses": 309,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 4436
+    },
+    {
+     "wall": 8.494897249999667,
+     "wait": 7.715834631000689,
+     "evict": 0.18669717100601702,
+     "hits": 195,
+     "misses": 285,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 1151
+    },
+    {
+     "wall": 11.401783124999838,
+     "wait": 10.575160166004025,
+     "evict": 0.24009859499710728,
+     "hits": 87,
+     "misses": 393,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 770
+    },
+    {
+     "wall": 12.423197458999766,
+     "wait": 11.270189038997614,
+     "evict": 0.25496650000377485,
+     "hits": 60,
+     "misses": 420,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 8488
+    },
+    {
+     "wall": 9.047697624999728,
+     "wait": 7.547292288000335,
+     "evict": 0.18232304699677115,
+     "hits": 200,
+     "misses": 280,
+     "ahead_used": 0,
+     "ahead_wasted": 0,
+     "majflt": 19324
+    }
+   ],
+   "seconds_per_token": 10.440656359190458,
+   "identical": {
+    "r2": true
+   }
+  }
+ ],
+ "seconds_per_token": 10.501322479100521,
+ "identical_all": {
+  "r2": true
+ },
+ "peak_footprint": 1201582352
+}

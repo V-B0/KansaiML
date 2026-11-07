@@ -1,0 +1,82 @@
+name: vc1-bar-b
+
+# VC1 bar B (KANSAI_PROTOCOL.md, VC1, clarified 2026-11-05): GitHub's macos-15 runner, a virtual Apple M1, runs the
+# frozen kit (experiments/protocol/vc1b_kit.tar.gz) and compares the hash of every training state with the M4 Pro's
+# reference in experiments/protocol/results/vc/vc1b_ref/. Run by hand only; nothing is pushed or published.
+on:
+  workflow_dispatch:
+    inputs:
+      portable:
+        description: "Also run the portable mode (Kansai's own loops; about 80 minutes on an M4 Pro, several hours here, and it may pass GitHub's 6-hour limit)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+jobs:
+  fast:
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Check the kit and set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c vc1b_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/kit"
+          tar -xzf experiments/protocol/vc1b_kit.tar.gz -C "$RUNNER_TEMP/kit"
+          (cd "$RUNNER_TEMP/kit/vc1b_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          sysctl -n machdep.cpu.brand_string
+          sw_vers
+          /usr/bin/python3 --version
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+
+      - name: Run the cpu, gpu, fixed and gpu-fixed modes
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -u "$RUNNER_TEMP/kit/vc1b_kit/scripts/vc1b_run.py" \
+            --kit "$RUNNER_TEMP/kit/vc1b_kit" --dir out --modes cpu,gpu,fixed,gpu-fixed
+
+      - name: Compare with the M4 Pro reference (bar B)
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP/kit/vc1b_kit/scripts/vc1_fingerprint.py" \
+            --pkg "$RUNNER_TEMP/kit/vc1b_kit/vc_fixed2" --compare experiments/protocol/results/vc/vc1b_ref out | tee out/bar_b.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: vc1b-fast
+          path: out/
+
+  portable:
+    if: ${{ inputs.portable }}
+    runs-on: macos-15
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - name: Check the kit and set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c vc1b_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/kit"
+          tar -xzf experiments/protocol/vc1b_kit.tar.gz -C "$RUNNER_TEMP/kit"
+          (cd "$RUNNER_TEMP/kit/vc1b_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv"
+          "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+
+      - name: Run the portable mode
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" -u "$RUNNER_TEMP/kit/vc1b_kit/scripts/vc1b_run.py" \
+            --kit "$RUNNER_TEMP/kit/vc1b_kit" --dir out --modes portable
+
+      - name: Compare with bar A's portable run on the M4 Pro
+        run: |
+          "$RUNNER_TEMP/venv/bin/python" "$RUNNER_TEMP/kit/vc1b_kit/scripts/vc1_fingerprint.py" \
+            --pkg "$RUNNER_TEMP/kit/vc1b_kit/vc_fixed2" --compare experiments/protocol/results/vc/vc1 out | tee out/bar_b_portable.json
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: vc1b-portable
+          path: out/

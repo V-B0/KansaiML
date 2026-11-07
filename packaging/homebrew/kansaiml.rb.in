@@ -1,0 +1,46 @@
+# Homebrew formula template for KansaiML. `packaging/homebrew/make-formula.sh VERSION` fills in the @...@ values from a
+# published GitHub release and writes Formula/kansaiml.rb, to commit to a tap repository named homebrew-kansaiml:
+#
+#   brew install v-b0/kansaiml/kansaiml
+class Kansaiml < Formula
+  desc "Deep learning framework for Apple Silicon, with collaborative training"
+  homepage "https://github.com/V-B0/KansaiML"
+  url "https://github.com/V-B0/KansaiML/archive/refs/tags/v@VERSION@.tar.gz"
+  sha256 "@SHA256@"
+  license "Apache-2.0"
+
+  depends_on "cmake" => :build
+  depends_on arch: :arm64
+  depends_on :macos
+  depends_on "python@3.12"
+
+  # Needed only to build the extension: nanobind's own wheel, which is pure Python and C++ headers.
+  resource "nanobind" do
+    url "@NANOBIND_URL@"
+    sha256 "@NANOBIND_SHA256@"
+  end
+
+  def install
+    python = Formula["python@3.12"].opt_bin/"python3.12"
+    system python, "-m", "venv", libexec
+    resource("nanobind").stage do
+      system libexec/"bin/python", "-m", "pip", "install", "--no-deps", "--target", buildpath/"nb", Dir["*.whl"].first || "."
+    end
+    site = Pathname(Utils.safe_popen_read(libexec/"bin/python", "-c",
+                                          "import sysconfig; print(sysconfig.get_path('purelib'))").strip)
+    ENV.prepend_path "PYTHONPATH", buildpath/"nb"
+    system "cmake", "-S", ".", "-B", "build", "-DPython_EXECUTABLE=#{libexec}/bin/python",
+           "-DKANSAI_OUTPUT_DIR=#{buildpath}/out", *std_cmake_args
+    system "cmake", "--build", "build", "-j"
+    (site/"kansai").install Dir["python/kansai/*.py"], "python/kansai/llm", Dir["out/_core*.so"], "python/kansai/THIRD_PARTY_NOTICES.txt"
+    (bin/"kansai").write <<~EOS
+      #!/bin/sh
+      exec "#{libexec}/bin/python" -m kansai "$@"
+    EOS
+  end
+
+  test do
+    assert_match version.to_s, shell_output("#{bin}/kansai --version")
+    system libexec/"bin/python", "-c", "import kansai; print(kansai.tensor([[1.0, 2.0]]).tolist())"
+  end
+end

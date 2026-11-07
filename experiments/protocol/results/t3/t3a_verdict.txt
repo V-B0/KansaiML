@@ -1,0 +1,6 @@
+S seed 0: AdamW (lr 0.012, 100 % of steps) 3.9986 | Muon (lr 0.02, 80 % of steps) 4.0534 | AdamW better
+S seed 1: AdamW (lr 0.012, 100 % of steps) 4.0056 | Muon (lr 0.02, 80 % of steps) 4.0455 | AdamW better
+M seed 0: AdamW (lr 0.008, 100 % of steps) 3.5943 | Muon (lr 0.02, 80 % of steps) 3.6028 | AdamW better
+M seed 1: AdamW (lr 0.008, 100 % of steps) 3.5753 | Muon (lr 0.02, 80 % of steps) 3.6015 | AdamW better
+
+T3a verdict: FAIL (Muon with 80 % of the steps must match or beat AdamW with 100 % in all four pairs)

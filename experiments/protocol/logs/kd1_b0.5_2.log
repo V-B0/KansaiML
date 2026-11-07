@@ -1,0 +1,13 @@
+[d3_pq64_seed2_b0.5] 915 steps from /Users/valentino/KansaiData/p3/d5_M_pq64.hzip
+[d3_pq64_seed2_b0.5] step     0/915 loss 9.0093 (hard-label CE 9.0078)     33623 tok/s
+[d3_pq64_seed2_b0.5] step   100/915 loss 6.0358 (hard-label CE 5.9974)     70205 tok/s
+[d3_pq64_seed2_b0.5] step   200/915 loss 5.4652 (hard-label CE 5.3635)     62233 tok/s
+[d3_pq64_seed2_b0.5] step   300/915 loss 5.0045 (hard-label CE 4.8481)     59900 tok/s
+[d3_pq64_seed2_b0.5] step   400/915 loss 4.8736 (hard-label CE 4.7190)     62485 tok/s
+[d3_pq64_seed2_b0.5] step   500/915 loss 4.7521 (hard-label CE 4.5536)     60799 tok/s
+[d3_pq64_seed2_b0.5] step   600/915 loss 4.6387 (hard-label CE 4.4383)     62344 tok/s
+[d3_pq64_seed2_b0.5] step   700/915 loss 4.7282 (hard-label CE 4.5406)     62971 tok/s
+[d3_pq64_seed2_b0.5] step   800/915 loss 4.5329 (hard-label CE 4.3169)     62217 tok/s
+[d3_pq64_seed2_b0.5] step   900/915 loss 4.4922 (hard-label CE 4.2654)     63109 tok/s
+[d3_pq64_seed2_b0.5] step   914/915 loss 4.5238 (hard-label CE 4.3086)     63229 tok/s
+[d3_pq64_seed2_b0.5] DONE validation 4.3114, test 4.3130; 239s (7s reading the pack)

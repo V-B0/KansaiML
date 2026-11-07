@@ -1,0 +1,1 @@
+{"test": "MP1c", "arm": "mlx", "seed": 1, "stage": "training", "label": "mlx 0.29.3 + mlx-lm (bf16 base, fp32 adapters, compiled)", "load_s": 10.179769209000002, "valid_before": 2.347331687808037}

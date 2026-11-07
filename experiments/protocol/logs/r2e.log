@@ -1,0 +1,62 @@
+wired 2.8 GB; swap 1907 MB
+one token: 7.79 GB of experts, 7.16 GB always read
+read pass 0: 3.56 GB/s
+read pass 1: 4.98 GB/s
+read pass 2: 3.60 GB/s
+read pass 3: 4.97 GB/s
+read pass 4: 3.64 GB/s
+read pass 5: 5.01 GB/s
+read pass 6: 3.61 GB/s
+read pass 7: 4.99 GB/s
+read pass 8: 3.65 GB/s
+read pass 9: 4.98 GB/s
+read pass 10: 3.62 GB/s
+read pass 11: 5.05 GB/s
+R_sust 4.32 GB/s
+always-read warmed in 1.95s; residency 1.000
+T_c token: 1.82s (wall 3.97, read 2.15, evict 0.00)
+T_c token: 0.95s (wall 2.76, read 1.57, evict 0.24)
+T_c token: 0.72s (wall 3.12, read 2.15, evict 0.25)
+T_c token: 1.32s (wall 3.17, read 1.57, evict 0.28)
+T_c token: 1.25s (wall 3.65, read 2.15, evict 0.25)
+T_c token: 0.78s (wall 2.58, read 1.54, evict 0.26)
+S token: wall 3.48s (read 2.17, evict 0.26)
+S token: wall 2.59s (read 1.54, evict 0.27)
+S token: wall 3.26s (read 2.16, evict 0.26)
+S token: wall 2.64s (read 1.55, evict 0.28)
+S token: wall 3.27s (read 2.15, evict 0.26)
+S token: wall 2.91s (read 1.54, evict 0.27)
+S token: wall 3.96s (read 2.14, evict 0.26)
+S token: wall 2.47s (read 1.54, evict 0.26)
+S token: wall 3.15s (read 2.14, evict 0.28)
+S token: wall 2.48s (read 1.55, evict 0.26)
+S token: wall 3.05s (read 2.14, evict 0.27)
+S token: wall 2.57s (read 1.56, evict 0.29)
+always-read residency after the tokens 1.000
+U token: wall 8.38s
+U token: wall 5.57s
+U token: wall 5.95s
+U token: wall 5.51s
+1 read threads: [3.61, 4.14, 3.69, 4.11] GB/s
+8 read threads: [3.62, 3.82, 3.66, 3.82] GB/s
+K2: T_c 1.10s, S 2.98s against 2.90s predicted; U 5.57s, U / S 1.87
+V2-Lite, 32 tokens with and without the cache: byte-identical
+V2-Lite: T_c 0.075s, hit rate 0.404 (held-out text 0.417), 1.22 GB of experts per token; held-out 0.320s against 0.242s predicted
+{
+ "verdict": "FAIL",
+ "met": {
+  "a": true,
+  "b": true,
+  "c": false,
+  "d": true,
+  "e": true
+ },
+ "R_sust": 4323868285.515692,
+ "T_c": 1.099332795999933,
+ "S": 2.980501354499996,
+ "predicted": 2.901506441784482,
+ "U": 5.568918167000007,
+ "U_over_S": 1.8684501379581622,
+ "peak_footprint": 906181976,
+ "swap_end_mb": 1907.38
+}

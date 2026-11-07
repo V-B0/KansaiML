@@ -1,0 +1,8 @@
+level 1 (1, 0): 7914 contexts, 2017485 rows; 9s
+level 2 (1, 1): 33892 contexts, 8566393 rows; 14s
+level 3 (2, 0): 56681 contexts, 14267876 rows; 18s
+level 4 (2, 1): 43141 contexts, 10814217 rows; 15s
+level 5 (3, 0): 22152 contexts, 5539739 rows; 12s
+level 6 (3, 1): 13145 contexts, 3280706 rows; 12s
+level 7 (4, 0): 4999 contexts, 1246310 rows; 14s
+level 8 (4, 1): 2949 contexts, 734333 rows; 13s

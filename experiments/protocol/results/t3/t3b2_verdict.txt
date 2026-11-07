@@ -1,0 +1,5 @@
+seed 0 (alpha 0.5): logit-space model 3.8404 (its core alone 5.7904) | baseline mixed afterwards 3.8396 (core alone 4.1113) | -0.02 % (bar: >= +1.00 %)
+seed 1 (alpha 0.5): logit-space model 3.8478 (its core alone 5.8072) | baseline mixed afterwards 3.8514 (core alone 4.1282) | +0.09 % (bar: >= +1.00 %)
+alpha chosen on seed-0 validation: {'0.5': 3.844782501027204, '1.0': 4.550787953362948}
+
+T3b' verdict: FAIL

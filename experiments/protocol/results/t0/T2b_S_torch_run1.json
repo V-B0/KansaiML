@@ -1,0 +1,22 @@
+{
+ "config": "S",
+ "shape": {
+  "vocab": 8192,
+  "d": 128,
+  "heads": 4,
+  "d_ff": 512,
+  "layers": 4,
+  "seq": 512,
+  "batch": 32
+ },
+ "tokens_per_step": 16384,
+ "ce": "index",
+ "torch_cpu": {
+  "s_per_step": 0.4480666084000001,
+  "tokens_per_s": 36565.99195933297
+ },
+ "torch_mps": {
+  "s_per_step": 0.23706393319999997,
+  "tokens_per_s": 69112.15796870108
+ }
+}

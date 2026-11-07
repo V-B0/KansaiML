@@ -1,0 +1,14 @@
+{
+ "calls": 17,
+ "seconds": 256.04904112500003,
+ "decode_seconds_per_token": 11.035569612062508,
+ "identical_to_r2": false,
+ "receipt_bytes": 1243280,
+ "witness_bytes": 90675750,
+ "peak_footprint": 1164543456,
+ "cheat": "router",
+ "at": [
+  9,
+  45
+ ]
+}

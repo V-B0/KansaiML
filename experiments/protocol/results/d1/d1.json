@@ -1,0 +1,34 @@
+{
+ "lam": 0.5,
+ "pack": {
+  "windows": 58593,
+  "tokens": 29999616,
+  "k": 8,
+  "pack_bytes": 541559937,
+  "seconds": 352.6837160587311,
+  "teacher_top8_mass": 0.5691647529602051,
+  "teacher_val": 3.7691722503606826,
+  "teacher_test": 3.7356062539016146,
+  "a_tokens_bytes": 60000000
+ },
+ "pairs": [
+  {
+   "seed": 0,
+   "baseline_test": 4.008861408957952,
+   "student_test": 4.276190130016472,
+   "baseline_val": 4.046755196391672,
+   "student_val": 4.2733399004176045,
+   "passes": false
+  },
+  {
+   "seed": 1,
+   "baseline_test": 4.184216994273512,
+   "student_test": 4.101303305806993,
+   "baseline_val": 4.200948549353558,
+   "student_val": 4.137199781943059,
+   "passes": true
+  }
+ ],
+ "student_full_steps_seed0_test": 4.094565512258796,
+ "verdict": "FAIL"
+}

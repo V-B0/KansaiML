@@ -1,8 +1,68 @@
+# KansaiML's repository holds source, tests, docs and results (JSON, logs, small kits). Everything a build, a run or a
+# download produces stays out, so a fresh clone is a clean slate.
+
+# --- builds -------------------------------------------------------------------------------------------------------
 build/
-__pycache__/
+dist/
+*.egg-info/
 *.so
 *.pyd
 *.dylib
-.DS_Store
+*.o
+*.a
+.build/
+DerivedData/
+*.xcodeproj/xcuserdata/
+*.xcworkspace/xcuserdata/
+
+# --- Python -------------------------------------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# --- models, weights and checkpoints: never committed ---------------------------------------------------------------
+# trained or downloaded models of any format; a run writes its own, and users fetch theirs
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+*.gguf
+*.ggml
+*.onnx
+*.mlpackage/
+*.mlmodel
+*.h5
+*.keras
+*.tflite
+*.pkl
+*.joblib
+# model folders at the top of the tree, where a download or a run is likely to put them (anchored, so a source
+# folder of the same name elsewhere is never hidden)
+/models/
+/checkpoints/
+/runs/
+/hf_cache/
+# hyperzip knowledge files and packs: data built from corpora, often gigabytes
+*.hzip
+
+# --- datasets --------------------------------------------------------------------------------------------------------
 examples/mnist/data/
 examples/tinyshakespeare/data/
+/data/
+
+# --- Kansai Odysseus (the community run): plans and drafts kept private for now ----------------------------------------
+/ODYSSEUS.md
+/odysseus/
+
+# --- local tool settings (paths on one machine)
+/.claude/
+
+# --- editors and the OS --------------------------------------------------------------------------------------------------
+.DS_Store
+.vscode/
+.idea/
+*.swp
+*~

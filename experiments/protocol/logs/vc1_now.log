@@ -1,0 +1,35 @@
+cpu run 0 (12 threads): 19s
+cpu run 1 (12 threads): 18s
+cpu run 2 (1 threads): 74s
+gpu run 0 (default threads): 8s
+gpu run 1 (default threads): 8s
+{
+ "test": "VC1 bar A",
+ "machine": {
+  "chip": "Apple M4 Pro",
+  "macos": "15.6",
+  "python": "3.9.6",
+  "core": "/Users/valentino/KansaiData/vc1_portable/kansai/_core.cpython-39-darwin.so",
+  "core_sha256": "7fd112eac8a750e4cdebc310de6b708eff04c32f183983a8ccb990082ab8d48e"
+ },
+ "pairs": [
+  {
+   "pair": "cpu twice (12 threads)",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "gpu twice",
+   "identical": 65,
+   "states": 65
+  },
+  {
+   "pair": "cpu 12 vs 1 threads",
+   "identical": 65,
+   "states": 65
+  }
+ ],
+ "verdict": "PASS",
+ "cpu_vs_portable": null,
+ "gpu_vs_cpu": 1
+}

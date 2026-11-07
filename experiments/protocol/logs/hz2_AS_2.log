@@ -1,0 +1,24 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/hz2_train.py:33: UserWarning: Converting a tensor with requires_grad=True to a scalar may lead to unexpected behavior.
+Consider using tensor.detach() first. (Triggered internally at /Users/runner/work/pytorch/pytorch/pytorch/torch/csrc/autograd/generated/python_variable_methods.cpp:836.)
+  curve.append((step, float(loss)))
+[AS_2] step 0/3662 loss 8.9883    67690 tok/s
+[AS_2] step 200/3662 loss 5.4517    85417 tok/s
+[AS_2] step 400/3662 loss 4.9065    86038 tok/s
+[AS_2] step 600/3662 loss 4.6927    83573 tok/s
+[AS_2] step 800/3662 loss 4.7116    86449 tok/s
+[AS_2] step 1000/3662 loss 4.4618    82088 tok/s
+[AS_2] step 1200/3662 loss 4.4501    81093 tok/s
+[AS_2] step 1400/3662 loss 4.3830    82982 tok/s
+[AS_2] step 1600/3662 loss 4.4498    82106 tok/s
+[AS_2] step 1800/3662 loss 4.3824    81461 tok/s
+[AS_2] step 2000/3662 loss 4.2179    82747 tok/s
+[AS_2] step 2200/3662 loss 4.2540    82220 tok/s
+[AS_2] step 2400/3662 loss 4.2553    81718 tok/s
+[AS_2] step 2600/3662 loss 4.2165    81838 tok/s
+[AS_2] step 2800/3662 loss 4.1837    81479 tok/s
+[AS_2] step 3000/3662 loss 4.2167    81057 tok/s
+[AS_2] step 3200/3662 loss 4.2467    81864 tok/s
+[AS_2] step 3400/3662 loss 4.1486    81536 tok/s
+[AS_2] step 3600/3662 loss 4.1590    81467 tok/s
+[AS_2] step 3661/3662 loss 4.1375    81507 tok/s
+[AS_2] DONE val loss 4.1874; 737s

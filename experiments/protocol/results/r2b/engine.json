@@ -1,0 +1,81 @@
+{
+ "sequences": [
+  {
+   "float64_seconds": 0.036786794662475586,
+   "llama_kl_to_float64": 0.1147796591156147,
+   "llama_same_top_as_float64": 0.890625,
+   "int8": {
+    "kl_from_llama": 0.10054132807898204,
+    "max_kl_from_llama": 2.515961467121529,
+    "same_top_as_llama": 0.859375,
+    "kl_from_float64": 0.05215864943230489,
+    "same_top_as_float64": 0.90625,
+    "relerr_float64": 0.38201616120609033
+   },
+   "exact": {
+    "kl_from_llama": 0.10666334207977715,
+    "max_kl_from_llama": 2.259986631628478,
+    "same_top_as_llama": 0.890625,
+    "kl_from_float64": 8.313837869942498e-10,
+    "same_top_as_float64": 1.0,
+    "relerr_float64": 6.172165067583826e-05
+   }
+  },
+  {
+   "float64_seconds": 0.03246712684631348,
+   "llama_kl_to_float64": 0.08651519681270722,
+   "llama_same_top_as_float64": 0.921875,
+   "int8": {
+    "kl_from_llama": 0.10526882835074015,
+    "max_kl_from_llama": 3.217286870984638,
+    "same_top_as_llama": 0.953125,
+    "kl_from_float64": 0.003656134086170468,
+    "same_top_as_float64": 0.96875,
+    "relerr_float64": 0.1625492147943347
+   },
+   "exact": {
+    "kl_from_llama": 0.11185528949973361,
+    "max_kl_from_llama": 3.6590511553466416,
+    "same_top_as_llama": 0.921875,
+    "kl_from_float64": 7.330368658622816e-11,
+    "same_top_as_float64": 1.0,
+    "relerr_float64": 3.099545947319477e-05
+   }
+  },
+  {
+   "float64_seconds": 0.031529903411865234,
+   "llama_kl_to_float64": 0.02113639052293173,
+   "llama_same_top_as_float64": 0.9375,
+   "int8": {
+    "kl_from_llama": 0.025958880717381068,
+    "max_kl_from_llama": 0.5419061371489725,
+    "same_top_as_llama": 0.921875,
+    "kl_from_float64": 0.042279040536281745,
+    "same_top_as_float64": 0.921875,
+    "relerr_float64": 0.6224544258777329
+   },
+   "exact": {
+    "kl_from_llama": 0.022130657011109355,
+    "max_kl_from_llama": 0.9257297084592707,
+    "same_top_as_llama": 0.9375,
+    "kl_from_float64": 2.94366198300712e-09,
+    "same_top_as_float64": 1.0,
+    "relerr_float64": 0.00025808272637786365
+   }
+  }
+ ],
+ "summary": {
+  "int8": {
+   "kl_from_llama": 0.07725634571570109,
+   "same_top_as_llama": 0.9114583333333334,
+   "kl_from_float64": 0.0326979413515857
+  },
+  "exact": {
+   "kl_from_llama": 0.0802164295302067,
+   "same_top_as_llama": 0.9166666666666666,
+   "kl_from_float64": 1.2827831521958659e-09
+  },
+  "llama_kl_to_float64": 0.07414374881708455
+ },
+ "pass_b": false
+}

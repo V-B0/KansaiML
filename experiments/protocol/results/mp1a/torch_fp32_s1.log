@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "torch", "precision": "fp32", "label": "torch 2.8.0 mps (fp32)", "seed": 1, "mlx_compile": false, "steps": 30, "median_step_s": 1.1687119159999995, "tokens_per_s": 3504.7131324020847, "peak_live_bytes": 11233667584, "phys_footprint_peak_bytes": 16341190456, "valid_loss": null, "swap_mb_before": 6218.25, "swap_mb_after": 6058.25, "env": {"KANSAI_CACHE_MB": null}}
+loss: first 11.3497 last 7.3948

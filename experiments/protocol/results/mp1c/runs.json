@@ -1,0 +1,129 @@
+[
+ {
+  "arm": "mlx_ckpt",
+  "attempt": 1,
+  "outcome": "ok",
+  "returncode": 0,
+  "wall_s": 754.1,
+  "swap_mb_start": 912.44,
+  "swap_growth_mb_max": 0.0,
+  "available_mb_start": 18262,
+  "free_inactive_mb_start": 16881,
+  "stage_reached": "validating after",
+  "steps_done": 100,
+  "valid_before": 2.347331687808037,
+  "log_tail": []
+ },
+ {
+  "arm": "torch_ckpt",
+  "attempt": 1,
+  "outcome": "ok",
+  "returncode": 0,
+  "wall_s": 1035.5,
+  "swap_mb_start": 872.44,
+  "swap_growth_mb_max": 0.0,
+  "available_mb_start": 18067,
+  "free_inactive_mb_start": 18489,
+  "stage_reached": "validating after",
+  "steps_done": 100,
+  "valid_before": 2.3475473523139954,
+  "log_tail": []
+ },
+ {
+  "arm": "kansai",
+  "attempt": 1,
+  "outcome": "ok",
+  "returncode": 0,
+  "wall_s": 675.5,
+  "swap_mb_start": 872.44,
+  "swap_growth_mb_max": 0.0,
+  "available_mb_start": 18629,
+  "free_inactive_mb_start": 17169,
+  "stage_reached": "validating after",
+  "steps_done": 100,
+  "valid_before": 2.347462147474289,
+  "log_tail": []
+ },
+ {
+  "arm": "mlx",
+  "attempt": 1,
+  "outcome": "swap",
+  "returncode": -9,
+  "wall_s": 52.4,
+  "swap_mb_start": 872.44,
+  "swap_growth_mb_max": 1411.4,
+  "available_mb_start": 18631,
+  "free_inactive_mb_start": 18040,
+  "stage_reached": "training",
+  "steps_done": 0,
+  "valid_before": 2.347331687808037,
+  "log_tail": [
+   "/Users/valentino/KansaiData/venv_mlx/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+   "  warnings.warn("
+  ]
+ },
+ {
+  "arm": "mlx",
+  "attempt": 2,
+  "outcome": "swap",
+  "returncode": -9,
+  "wall_s": 55.0,
+  "swap_mb_start": 2251.81,
+  "swap_growth_mb_max": 1245.3,
+  "available_mb_start": 20134,
+  "free_inactive_mb_start": 20069,
+  "stage_reached": "training",
+  "steps_done": 0,
+  "valid_before": 2.347331687808037,
+  "log_tail": [
+   "/Users/valentino/KansaiData/venv_mlx/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+   "  warnings.warn("
+  ]
+ },
+ {
+  "arm": "torch",
+  "attempt": 1,
+  "outcome": "swap",
+  "returncode": -9,
+  "wall_s": 69.6,
+  "swap_mb_start": 2155.56,
+  "swap_growth_mb_max": 3158.1,
+  "available_mb_start": 20867,
+  "free_inactive_mb_start": 20703,
+  "stage_reached": "training",
+  "steps_done": 0,
+  "valid_before": 2.3475473523139954,
+  "log_tail": [
+   "/Users/valentino/KansaiData/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+   "  warnings.warn(",
+   "`torch_dtype` is deprecated! Use `dtype` instead!",
+   "",
+   "Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]",
+   "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.97it/s]",
+   "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.95it/s]"
+  ]
+ },
+ {
+  "arm": "torch",
+  "attempt": 2,
+  "outcome": "swap",
+  "returncode": -9,
+  "wall_s": 69.6,
+  "swap_mb_start": 2347.12,
+  "swap_growth_mb_max": 3063.4,
+  "available_mb_start": 21179,
+  "free_inactive_mb_start": 20886,
+  "stage_reached": "training",
+  "steps_done": 0,
+  "valid_before": 2.3475473523139954,
+  "log_tail": [
+   "/Users/valentino/KansaiData/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020",
+   "  warnings.warn(",
+   "`torch_dtype` is deprecated! Use `dtype` instead!",
+   "",
+   "Loading checkpoint shards:   0%|          | 0/2 [00:00<?, ?it/s]",
+   "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.79it/s]",
+   "Loading checkpoint shards: 100%|\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588\u2588| 2/2 [00:00<00:00, 14.77it/s]"
+  ]
+ }
+]

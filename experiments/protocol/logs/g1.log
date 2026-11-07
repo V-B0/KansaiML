@@ -1,0 +1,7 @@
+memory built from the pack in 131s
+features done (132s)
+core0: fixed-weight mixture 3.8023, gated 3.7939  -> +0.220 % (gate loss on C 3.8429)
+core1: fixed-weight mixture 3.8115, gated 3.8043  -> +0.188 % (gate loss on C 3.8514)
+core2: fixed-weight mixture 3.7861, gated 3.7784  -> +0.205 % (gate loss on C 3.8290)
+
+G1 mean improvement 0.205 % (per core 0.220, 0.188, 0.205); bar: every core >= 0.5 %  ->  FAIL

@@ -1,0 +1,184 @@
+round start 2026-11-05 10:33:06
+results/vt1/vt1.json start 10:33:06, swap 3943.44M
+{
+ "code": "fb6c4dc2cde1eda73458606d2d7efd48c340e89aeadfe3e9069075e3185b7e7d",
+ "sweep_seconds": 52.866060875,
+ "alone_seconds": 105.304757292,
+ "a_same_as_alone": {
+  "cosine": true,
+  "linear": true,
+  "constant": true,
+  "step": true
+ },
+ "b_work": {
+  "steps_of_work": 256,
+  "steps_alone": 512,
+  "ratio": 0.5,
+  "per_run": {
+   "cosine": {
+    "computed": 128,
+    "replayed": 0
+   },
+   "linear": {
+    "computed": 32,
+    "replayed": 16
+   },
+   "constant": {
+    "computed": 32,
+    "replayed": 16
+   },
+   "step": {
+    "computed": 16,
+    "replayed": 16
+   }
+  }
+ },
+ "c_forged": {
+  "refused": [
+   96
+  ],
+  "started_from": 80,
+  "same_as_alone": true,
+  "replaced": true
+ },
+ "d_bisect": {
+  "found": 101,
+  "poisoned_step": 101,
+  "probes": 10,
+  "replayed": 5,
+  "seconds": 2.4896807080000087,
+  "canary_loss_start": 9.503334999084473
+ },
+ "e_undo": {
+  "same_as_clean_alone": true,
+  "computed": 0,
+  "replayed": 16,
+  "started_from": 128
+ },
+ "bars": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true,
+  "e": true
+ },
+ "verdict": "PASS",
+ "seconds": 222.797257708
+}
+results/vt1/vt1.json end 10:36:49
+/Users/valentino/KansaiData/sw1/none/info.json start 10:36:49, swap 3935.44M
+{"liars": "none", "audit": 0.0, "calls": 17, "identical_calls": 17, "identical_to_one_process": true, "first_differing_call": null, "banned": [], "caught_at_call": {}, "evidence": 0, "first_evidence": null, "agreed": 10159, "disagreed": 0, "audited": 0, "computed_here": 0, "bytes_sent": 124100439, "bytes_received": 660639588, "mean_decode_seconds": 23.251609765625005, "peak_footprint": 861759976}
+/Users/valentino/KansaiData/sw1/none/info.json end 10:44:42
+/Users/valentino/KansaiData/sw1/one/info.json start 10:44:42, swap 3927.44M
+{"liars": "one", "audit": 0.0, "calls": 17, "identical_calls": 17, "identical_to_one_process": true, "first_differing_call": null, "banned": [1], "caught_at_call": {"1": 0}, "evidence": 4, "first_evidence": {"call": 0, "layer": 1, "expert": 327, "server": 1}, "agreed": 3352, "disagreed": 4, "audited": 0, "computed_here": 4, "bytes_sent": 80500333, "bytes_received": 218676156, "mean_decode_seconds": 23.151163609500003, "peak_footprint": 974959496}
+/Users/valentino/KansaiData/sw1/one/info.json end 10:52:34
+/Users/valentino/KansaiData/sw1/two/info.json start 10:52:34, swap 3927.44M
+{"liars": "two", "audit": 0.0, "calls": 17, "identical_calls": 0, "identical_to_one_process": false, "first_differing_call": 0, "banned": [], "caught_at_call": {}, "evidence": 0, "first_evidence": null, "agreed": 10145, "disagreed": 0, "audited": 0, "computed_here": 0, "bytes_sent": 82823940, "bytes_received": 660627360, "mean_decode_seconds": 23.629738143124996, "peak_footprint": 856828488}
+/Users/valentino/KansaiData/sw1/two/info.json end 11:00:35
+/Users/valentino/KansaiData/sw1/two_audit/info.json start 11:00:35, swap 3927.44M
+{"liars": "two", "audit": 0.05, "calls": 17, "identical_calls": 0, "identical_to_one_process": false, "first_differing_call": 0, "banned": [1, 2], "caught_at_call": {"1": 0, "2": 0}, "evidence": 2, "first_evidence": {"call": 0, "layer": 1, "expert": 304, "server": 1}, "agreed": 35, "disagreed": 0, "audited": 2, "computed_here": 2, "bytes_sent": 459742, "bytes_received": 3670040, "mean_decode_seconds": 23.381533317749994, "peak_footprint": 1002538392}
+/Users/valentino/KansaiData/sw1/two_audit/info.json end 11:08:30
+results/sw1/one_recheck.json start 11:08:30, swap 3927.44M
+{"dir": "/Users/valentino/KansaiData/sw1/one", "evidence": 4, "all_recheck": true, "rechecked": 4, "servers": [1], "seconds": 0.11429570800000022}
+results/sw1/one_recheck.json end 11:08:38
+results/sw1/two_audit_recheck.json start 11:08:38, swap 3927.44M
+{"dir": "/Users/valentino/KansaiData/sw1/two_audit", "evidence": 2, "all_recheck": true, "rechecked": 2, "servers": [1, 2], "seconds": 0.034443290999999654}
+results/sw1/two_audit_recheck.json end 11:08:42
+/Users/valentino/KansaiData/ft1/run/stopped6.flag start 11:08:42, swap 3927.44M
+2026-11-05 11:08:57 plan: adapters on layers [60], 32 training and 4 held-out windows of 512 tokens, up to 128 steps of 2 windows
+2026-11-05 11:10:08 frozen layer 0: 40 windows in 70.4s
+2026-11-05 11:11:41 frozen layer 1: 40 windows in 93.3s
+2026-11-05 11:13:14 frozen layer 2: 40 windows in 92.7s
+2026-11-05 11:14:47 frozen layer 3: 40 windows in 93.3s
+2026-11-05 11:16:23 frozen layer 4: 40 windows in 95.7s
+2026-11-05 11:17:59 frozen layer 5: 40 windows in 95.7s
+2026-11-05 11:19:37 frozen layer 6: 40 windows in 98.7s
+2026-11-05 11:21:17 frozen layer 7: 40 windows in 99.6s
+2026-11-05 11:22:55 frozen layer 8: 40 windows in 97.9s
+2026-11-05 11:24:32 frozen layer 9: 40 windows in 97.5s
+2026-11-05 11:26:10 frozen layer 10: 40 windows in 97.6s
+2026-11-05 11:27:48 frozen layer 11: 40 windows in 97.4s
+2026-11-05 11:29:25 frozen layer 12: 40 windows in 97.7s
+2026-11-05 11:31:04 frozen layer 13: 40 windows in 98.4s
+2026-11-05 11:32:41 frozen layer 14: 40 windows in 97.4s
+2026-11-05 11:34:17 frozen layer 15: 40 windows in 96.1s
+2026-11-05 11:35:55 frozen layer 16: 40 windows in 98.0s
+2026-11-05 11:37:34 frozen layer 17: 40 windows in 98.2s
+2026-11-05 11:39:11 frozen layer 18: 40 windows in 97.3s
+2026-11-05 11:40:49 frozen layer 19: 40 windows in 98.2s
+2026-11-05 11:42:27 frozen layer 20: 40 windows in 97.8s
+2026-11-05 11:44:25 frozen layer 21: 40 windows in 118.2s
+2026-11-05 11:46:01 frozen layer 22: 40 windows in 95.5s
+2026-11-05 11:47:37 frozen layer 23: 40 windows in 96.1s
+2026-11-05 11:49:12 frozen layer 24: 40 windows in 95.5s
+2026-11-05 11:50:48 frozen layer 25: 40 windows in 95.7s
+2026-11-05 11:52:24 frozen layer 26: 40 windows in 96.2s
+2026-11-05 11:54:01 frozen layer 27: 40 windows in 96.3s
+2026-11-05 11:55:37 frozen layer 28: 40 windows in 96.0s
+2026-11-05 11:57:13 frozen layer 29: 40 windows in 96.2s
+2026-11-05 11:58:49 frozen layer 30: 40 windows in 96.1s
+2026-11-05 12:00:25 frozen layer 31: 40 windows in 95.7s
+2026-11-05 12:02:01 frozen layer 32: 40 windows in 96.1s
+2026-11-05 12:03:37 frozen layer 33: 40 windows in 96.1s
+2026-11-05 12:05:14 frozen layer 34: 40 windows in 96.9s
+2026-11-05 12:06:53 frozen layer 35: 40 windows in 99.0s
+2026-11-05 12:08:32 frozen layer 36: 40 windows in 98.9s
+2026-11-05 12:10:10 frozen layer 37: 40 windows in 98.2s
+2026-11-05 12:11:49 frozen layer 38: 40 windows in 98.5s
+2026-11-05 12:13:26 frozen layer 39: 40 windows in 97.3s
+2026-11-05 12:15:03 frozen layer 40: 40 windows in 97.5s
+2026-11-05 12:16:41 frozen layer 41: 40 windows in 97.6s
+2026-11-05 12:18:18 frozen layer 42: 40 windows in 97.2s
+2026-11-05 12:19:56 frozen layer 43: 40 windows in 97.3s
+2026-11-05 12:21:34 frozen layer 44: 40 windows in 98.8s
+2026-11-05 12:23:12 frozen layer 45: 40 windows in 97.9s
+2026-11-05 12:24:51 frozen layer 46: 40 windows in 98.2s
+2026-11-05 12:27:02 frozen layer 47: 40 windows in 131.5s
+2026-11-05 12:29:17 frozen layer 48: 40 windows in 134.9s
+2026-11-05 12:30:57 frozen layer 49: 40 windows in 99.5s
+2026-11-05 12:32:54 frozen layer 50: 40 windows in 117.1s
+2026-11-05 12:35:09 frozen layer 51: 40 windows in 134.9s
+2026-11-05 12:36:50 frozen layer 52: 40 windows in 101.6s
+2026-11-05 12:38:25 frozen layer 53: 40 windows in 94.8s
+2026-11-05 12:40:00 frozen layer 54: 40 windows in 95.0s
+2026-11-05 12:41:36 frozen layer 55: 40 windows in 95.9s
+2026-11-05 12:43:13 frozen layer 56: 40 windows in 96.4s
+2026-11-05 12:44:49 frozen layer 57: 40 windows in 96.3s
+2026-11-05 12:46:25 frozen layer 58: 40 windows in 96.1s
+2026-11-05 12:48:02 frozen layer 59: 40 windows in 97.0s
+2026-11-05 12:48:02 frozen layers ready (5946s this session)
+2026-11-05 12:48:31 held-out loss before training: 2.5968
+2026-11-05 12:48:45 step 1: loss 2.8582 (windows [26, 28]), 14.2s a step, state 73289fd811ca
+2026-11-05 12:48:59 step 2: loss 2.9022 (windows [7, 1]), 14.1s a step, state aeebdb3d48bb
+2026-11-05 12:49:15 step 3: loss 2.8108 (windows [3, 29]), 14.9s a step, state 839c199f1bb5
+2026-11-05 12:49:46 step 4: loss 2.4644 (windows [11, 17]), 18.8s a step, state d8d769eeec05
+2026-11-05 12:50:15 step 5: loss 2.7224 (windows [23, 21]), 20.9s a step, state a173c78226b7
+2026-11-05 12:50:46 step 6: loss 2.8683 (windows [16, 30]), 22.6s a step, state 8906dae2534e
+2026-11-05 12:50:46 stopping after step 6 as asked
+{
+ "out": "/Users/valentino/KansaiData/ft1/run",
+ "steps": 6,
+ "done": null,
+ "baseline_held_loss": 2.5967658162117004,
+ "best_held_loss": 2.5967658162117004,
+ "best_step": 0,
+ "improvement": 0.0,
+ "seconds_training": 135.4222406660001,
+ "last_hash": "8906dae2534ecaf624dbfaf929fe9559a543ad567390763305f86f3c0260b7cd"
+}
+/Users/valentino/KansaiData/ft1/run/stopped6.flag end 12:50:47
+/Users/valentino/KansaiData/ft1/run/summary.json start 12:50:47, swap 7297.88M
+2026-11-05 12:51:00 resuming /Users/valentino/KansaiData/ft1/run
+2026-11-05 12:51:00 frozen layers ready (0s this session)
+2026-11-05 12:51:00 resumed at step 6 (state 8906dae2534ecaf6)
+2026-11-05 12:51:16 step 7: loss 2.8171 (windows [20, 24]), 21.5s a step, state 2aa65eda99a9
+2026-11-05 12:51:29 step 8: loss 2.7398 (windows [15, 2]), 20.5s a step, state e0b7e2af5691
+2026-11-05 12:51:42 held-out loss at step 8: 2.5661 (best 2.5661 at step 8)
+2026-11-05 12:51:56 step 9: loss 2.5561 (windows [25, 12]), 21.2s a step, state 8d20a206772d
+2026-11-05 12:52:10 step 10: loss 2.7627 (windows [10, 4]), 20.5s a step, state d672b8158bab
+2026-11-05 12:52:25 step 11: loss 2.7644 (windows [5, 8]), 20.0s a step, state babbb200f323
+2026-11-05 12:52:51 step 12: loss 2.4220 (windows [0, 9]), 20.5s a step, state 7ff3a6a83eac
+2026-11-05 12:53:22 step 13: loss 2.6124 (windows [14, 18]), 21.3s a step, state 1e7a76a07791
+2026-11-05 12:53:53 step 14: loss 2.6486 (windows [22, 13]), 22.0s a step, state c225f6b5f125
+2026-11-05 12:53:53 pausing: swap 10386 MB, memory pressure level 2
+2026-11-05 12:54:53 memory recovered (swap 9743 MB), carrying on

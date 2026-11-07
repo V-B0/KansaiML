@@ -1,0 +1,413 @@
+{
+ "layer_checks": [
+  {
+   "call": 4,
+   "layer": 31,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3610017919999997
+  },
+  {
+   "call": 2,
+   "layer": 7,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3921276660000004
+  },
+  {
+   "call": 8,
+   "layer": 34,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3470721250000004
+  },
+  {
+   "call": 3,
+   "layer": 58,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.35373387499999964
+  },
+  {
+   "call": 16,
+   "layer": 38,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3549852909999984
+  },
+  {
+   "call": 15,
+   "layer": 5,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3818418749999992
+  },
+  {
+   "call": 15,
+   "layer": 52,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3524971250000011
+  },
+  {
+   "call": 12,
+   "layer": 45,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.35366437500000103
+  },
+  {
+   "call": 7,
+   "layer": 2,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.38832820900000087
+  },
+  {
+   "call": 3,
+   "layer": 9,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.352217542
+  },
+  {
+   "call": 16,
+   "layer": 23,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3583347500000009
+  },
+  {
+   "call": 0,
+   "layer": 58,
+   "all_match": true,
+   "parts": 52,
+   "seconds": 1.1695871659999995
+  },
+  {
+   "call": 13,
+   "layer": 5,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.19078525000000113
+  },
+  {
+   "call": 14,
+   "layer": 32,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3500630420000004
+  },
+  {
+   "call": 0,
+   "layer": 4,
+   "all_match": true,
+   "parts": 57,
+   "seconds": 1.5362118749999993
+  },
+  {
+   "call": 14,
+   "layer": 58,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.19026579199999993
+  },
+  {
+   "call": 8,
+   "layer": 57,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.36237141699999853
+  },
+  {
+   "call": 7,
+   "layer": 41,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.35475645800000066
+  },
+  {
+   "call": 3,
+   "layer": 26,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.35293025
+  },
+  {
+   "call": 10,
+   "layer": 40,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3517041670000012
+  },
+  {
+   "call": 1,
+   "layer": 1,
+   "all_match": true,
+   "parts": 14,
+   "seconds": 0.3825799580000009
+  },
+  {
+   "call": 0,
+   "layer": 45,
+   "all_match": true,
+   "parts": 44,
+   "seconds": 0.939372917
+  },
+  {
+   "call": 0,
+   "layer": 52,
+   "all_match": true,
+   "parts": 47,
+   "seconds": 1.0492890410000015
+  },
+  {
+   "call": 0,
+   "layer": 18,
+   "all_match": true,
+   "parts": 46,
+   "seconds": 1.2377834579999991
+  }
+ ],
+ "expert_checks": [
+  {
+   "call": 16,
+   "layer": 2,
+   "expert": 65,
+   "match": true,
+   "seconds": 0.002091332999999196
+  },
+  {
+   "call": 15,
+   "layer": 3,
+   "expert": 337,
+   "match": true,
+   "seconds": 0.030953834000001734
+  },
+  {
+   "call": 6,
+   "layer": 31,
+   "expert": 91,
+   "match": true,
+   "seconds": 0.0276622919999987
+  },
+  {
+   "call": 11,
+   "layer": 43,
+   "expert": 32,
+   "match": true,
+   "seconds": 0.02815033299999925
+  },
+  {
+   "call": 3,
+   "layer": 42,
+   "expert": 237,
+   "match": true,
+   "seconds": 0.027887834000001277
+  },
+  {
+   "call": 16,
+   "layer": 33,
+   "expert": 160,
+   "match": true,
+   "seconds": 0.028105791999998075
+  },
+  {
+   "call": 7,
+   "layer": 13,
+   "expert": 270,
+   "match": true,
+   "seconds": 0.02842545900000104
+  },
+  {
+   "call": 12,
+   "layer": 24,
+   "expert": 321,
+   "match": true,
+   "seconds": 0.027789292000001353
+  },
+  {
+   "call": 0,
+   "layer": 30,
+   "expert": 297,
+   "match": true,
+   "seconds": 0.029059625000002143
+  },
+  {
+   "call": 9,
+   "layer": 1,
+   "expert": 173,
+   "match": true,
+   "seconds": 0.031257958000001196
+  },
+  {
+   "call": 3,
+   "layer": 48,
+   "expert": 103,
+   "match": true,
+   "seconds": 0.02824608299999909
+  },
+  {
+   "call": 13,
+   "layer": 3,
+   "expert": 99,
+   "match": true,
+   "seconds": 0.03181670799999736
+  },
+  {
+   "call": 7,
+   "layer": 29,
+   "expert": 331,
+   "match": true,
+   "seconds": 0.028546916999999894
+  },
+  {
+   "call": 8,
+   "layer": 28,
+   "expert": 334,
+   "match": true,
+   "seconds": 0.027556499999999318
+  },
+  {
+   "call": 9,
+   "layer": 27,
+   "expert": 5,
+   "match": true,
+   "seconds": 0.02818662500000002
+  },
+  {
+   "call": 3,
+   "layer": 59,
+   "expert": 338,
+   "match": true,
+   "seconds": 0.03130829200000207
+  },
+  {
+   "call": 5,
+   "layer": 54,
+   "expert": 102,
+   "match": true,
+   "seconds": 0.027861958999999104
+  },
+  {
+   "call": 3,
+   "layer": 57,
+   "expert": 222,
+   "match": true,
+   "seconds": 0.029097665999998412
+  },
+  {
+   "call": 11,
+   "layer": 34,
+   "expert": 212,
+   "match": true,
+   "seconds": 0.027788082999997243
+  },
+  {
+   "call": 3,
+   "layer": 45,
+   "expert": 131,
+   "match": true,
+   "seconds": 0.0020160410000009676
+  },
+  {
+   "call": 12,
+   "layer": 60,
+   "expert": 280,
+   "match": true,
+   "seconds": 0.03200754199999878
+  },
+  {
+   "call": 7,
+   "layer": 51,
+   "expert": 262,
+   "match": true,
+   "seconds": 0.02805449999999965
+  },
+  {
+   "call": 16,
+   "layer": 16,
+   "expert": 112,
+   "match": true,
+   "seconds": 0.028058749999999577
+  },
+  {
+   "call": 4,
+   "layer": 57,
+   "expert": 296,
+   "match": true,
+   "seconds": 0.002290209000001653
+  }
+ ],
+ "cheats": [
+  {
+   "kind": "expert",
+   "at": [
+    5,
+    30
+   ],
+   "found": [
+    5,
+    30
+   ],
+   "part": "expert 61",
+   "parts": [
+    "expert 61",
+    "out"
+   ],
+   "side": "a",
+   "seconds": 0.033585250000001565
+  },
+  {
+   "kind": "router",
+   "at": [
+    9,
+    45
+   ],
+   "found": [
+    9,
+    45
+   ],
+   "part": "picks",
+   "parts": [
+    "picks",
+    "expert 0",
+    "expert 233",
+    "out"
+   ],
+   "side": "a",
+   "seconds": 0.1464338749999996
+  },
+  {
+   "kind": "cache",
+   "at": [
+    12,
+    15
+   ],
+   "found": [
+    12,
+    15
+   ],
+   "part": "k",
+   "parts": [
+    "k",
+    "v",
+    "moe_in",
+    "picks",
+    "shared",
+    "expert 10",
+    "expert 46",
+    "expert 49",
+    "expert 85",
+    "expert 130",
+    "expert 191",
+    "expert 217",
+    "expert 331",
+    "out"
+   ],
+   "side": "a",
+   "seconds": 0.40354637500000123
+  }
+ ],
+ "peak_footprint": 1024571848
+}

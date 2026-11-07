@@ -1,0 +1,22 @@
+[d2_tail8_seed1_b1.0] 1831 steps from /private/tmp/claude-501/-Users-valentino-Desktop-Kansai/60c7cc55-bcea-4ebf-a7f0-5d750c0e621d/scratchpad/p3/d2_tail8.hzip
+[d2_tail8_seed1_b1.0] step     0/1831 loss 9.0087 (hard-label CE 9.0098)     40585 tok/s
+[d2_tail8_seed1_b1.0] step   100/1831 loss 6.1377 (hard-label CE 6.1454)     76573 tok/s
+[d2_tail8_seed1_b1.0] step   200/1831 loss 5.5501 (hard-label CE 5.4255)     65933 tok/s
+[d2_tail8_seed1_b1.0] step   300/1831 loss 5.2224 (hard-label CE 5.0600)     69333 tok/s
+[d2_tail8_seed1_b1.0] step   400/1831 loss 5.1279 (hard-label CE 4.9243)     66901 tok/s
+[d2_tail8_seed1_b1.0] step   500/1831 loss 5.0961 (hard-label CE 4.8618)     67774 tok/s
+[d2_tail8_seed1_b1.0] step   600/1831 loss 4.8856 (hard-label CE 4.6173)     69194 tok/s
+[d2_tail8_seed1_b1.0] step   700/1831 loss 4.8411 (hard-label CE 4.5822)     67331 tok/s
+[d2_tail8_seed1_b1.0] step   800/1831 loss 4.7729 (hard-label CE 4.4834)     68438 tok/s
+[d2_tail8_seed1_b1.0] step   900/1831 loss 4.6943 (hard-label CE 4.4005)     68664 tok/s
+[d2_tail8_seed1_b1.0] step  1000/1831 loss 4.7138 (hard-label CE 4.4292)     67999 tok/s
+[d2_tail8_seed1_b1.0] step  1100/1831 loss 4.7134 (hard-label CE 4.3807)     68740 tok/s
+[d2_tail8_seed1_b1.0] step  1200/1831 loss 4.5007 (hard-label CE 4.1453)     67580 tok/s
+[d2_tail8_seed1_b1.0] step  1300/1831 loss 4.5601 (hard-label CE 4.2177)     67069 tok/s
+[d2_tail8_seed1_b1.0] step  1400/1831 loss 4.5273 (hard-label CE 4.1623)     67035 tok/s
+[d2_tail8_seed1_b1.0] step  1500/1831 loss 4.4461 (hard-label CE 4.0687)     66913 tok/s
+[d2_tail8_seed1_b1.0] step  1600/1831 loss 4.5214 (hard-label CE 4.1526)     67449 tok/s
+[d2_tail8_seed1_b1.0] step  1700/1831 loss 4.6014 (hard-label CE 4.2329)     66830 tok/s
+[d2_tail8_seed1_b1.0] step  1800/1831 loss 4.5981 (hard-label CE 4.2283)     67364 tok/s
+[d2_tail8_seed1_b1.0] step  1830/1831 loss 4.5232 (hard-label CE 4.1433)     67516 tok/s
+[d2_tail8_seed1_b1.0] DONE validation 4.1603, test 4.1129; 446s (12s reading the pack)

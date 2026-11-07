@@ -1,0 +1,8 @@
+loaded 30.52 B parameters in 0.68s; footprint 0.19 GiB
+differs at 15; KL 0.00555 (max 0.0479); 3.53 tok/s (reference 2.0370621171854997); peak footprint 0.23 GiB; prompt tokens match True
+identical; KL 0.00036 (max 0.0041); 3.42 tok/s (reference 2.256895105475111); peak footprint 0.24 GiB; prompt tokens match True
+differs at 48; KL 0.00220 (max 0.0258); 2.75 tok/s (reference 2.0654599776142866); peak footprint 0.24 GiB; prompt tokens match True
+experts touched per layer: mean 109.3 of 128
+
+R2a verdict: FAIL (identical on 1 of 3; mean KL 0.00270; peak footprint 0.25 GB)
+vm.swapusage: total = 4096.00M  used = 2851.88M  free = 1244.12M  (encrypted)

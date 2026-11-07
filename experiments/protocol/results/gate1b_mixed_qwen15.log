@@ -1,0 +1,7 @@
+[qwen2.5-1.5b] baseline: shakespeare 26.360, technical prose (DEVLOG) 35.980
+[qwen2.5-1.5b] parameter share per projection: qkv 6.7%, o 5.0%, gate_up 58.8%, down 29.4%
+[qwen2.5-1.5b] config A target(qkv,o,gate_up,down)=(0.3, 0.6, 0.2, 0.6): shakespeare x 1.110  technical x 1.142   weight bytes still read: 65.5%  (= 1.5x less)   [69s]
+[qwen2.5-1.5b] config B target(qkv,o,gate_up,down)=(0.4, 0.8, 0.3, 0.8): shakespeare x 1.944  technical x 2.025   weight bytes still read: 52.1%  (= 1.9x less)   [100s]
+[qwen2.5-1.5b] config C target(qkv,o,gate_up,down)=(0.5, 0.9, 0.4, 0.9): shakespeare x17.682  technical x22.612   weight bytes still read: 42.3%  (= 2.4x less)   [132s]
+[qwen2.5-1.5b] config D target(qkv,o,gate_up,down)=(0.2, 0.9, 0.2, 0.9): shakespeare x 9.811  technical x10.570   weight bytes still read: 55.8%  (= 1.8x less)   [163s]
+[qwen2.5-1.5b] config E target(qkv,o,gate_up,down)=(0.6, 0.9, 0.5, 0.95): shakespeare x116.625  technical x126.246   weight bytes still read: 37.4%  (= 2.7x less)   [195s]

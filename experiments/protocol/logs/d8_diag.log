@@ -1,0 +1,8 @@
+tokens, m=20: 70246980 bytes, validation gain 8.75 %
+tokens, m=25: 63755496 bytes, validation gain 8.42 %
+tokens, m=50: 47031076 bytes, validation gain 7.31 %
+tokens, m=300: 18599548 bytes, validation gain 3.69 %
+hybrid, tuned0, m=50: 95626960 bytes, validation gain 7.46 % (tokens at m=50: 6.79 %); 183s
+hybrid, tuned1, m=50: 95760736 bytes, validation gain 8.26 % (tokens at m=50: 7.51 %); 173s
+hybrid, tuned2, m=50: 95857012 bytes, validation gain 8.35 % (tokens at m=50: 7.63 %); 174s
+hybrid, tuned3, m=50: 95910428 bytes, validation gain 7.98 % (tokens at m=50: 7.30 %); 172s

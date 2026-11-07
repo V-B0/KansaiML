@@ -1,0 +1,16 @@
+[d1_student_seed0_b0.6667_lam0.5] 1220 steps of 32 aligned windows, lr 0.012
+[d1_student_seed0_b0.6667_lam0.5] step     0/1220 loss 9.0099 (hard-label CE 9.0161)     62879 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   100/1220 loss 5.3562 (hard-label CE 6.0872)     66499 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   200/1220 loss 4.4613 (hard-label CE 5.3163)     75939 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   300/1220 loss 4.1195 (hard-label CE 4.9877)     72910 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   400/1220 loss 3.9478 (hard-label CE 4.8367)     69153 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   500/1220 loss 3.8108 (hard-label CE 4.6851)     72331 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   600/1220 loss 3.7402 (hard-label CE 4.6652)     70190 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   700/1220 loss 3.6183 (hard-label CE 4.5013)     72347 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   800/1220 loss 3.4857 (hard-label CE 4.3660)     74051 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step   900/1220 loss 3.4929 (hard-label CE 4.4081)     72047 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step  1000/1220 loss 3.4290 (hard-label CE 4.3869)     73402 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step  1100/1220 loss 3.4216 (hard-label CE 4.3190)     74563 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step  1200/1220 loss 3.4055 (hard-label CE 4.3126)     73144 tok/s
+[d1_student_seed0_b0.6667_lam0.5] step  1219/1220 loss 3.3890 (hard-label CE 4.2946)     73343 tok/s
+[d1_student_seed0_b0.6667_lam0.5] DONE validation 4.2733, test 4.2762; 274s (5s reading the pack)

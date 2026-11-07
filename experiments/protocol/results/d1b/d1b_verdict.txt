@@ -1,0 +1,8 @@
+seed 0: tuned baseline (1,831 steps) 4.0075 | full-distribution student (1,220 steps) 4.0424 | +0.0349
+seed 1: tuned baseline (1,831 steps) 4.1842 | full-distribution student (1,220 steps) 4.0267 | -0.1575
+seed 2: tuned baseline (1,831 steps) 4.2192 | full-distribution student (1,220 steps) 4.2107 | -0.0085
+seed 3: tuned baseline (1,831 steps) 4.1374 | full-distribution student (1,220 steps) 4.2181 | +0.0807
+full-length full-distribution student (seed 0): 3.9090
+D1's top-8 pack students (2/3 of the steps): seed 0 4.2762, seed 1 4.1013
+
+D1' verdict: FAIL (student wins in 2 of 4 seeds, mean difference -0.0126; needs >= 3 wins and mean <= 0)

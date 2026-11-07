@@ -1,7 +1,19 @@
 import contextlib
 
-from ._core import Tensor, zeros, ones, randn, from_flat
+from ._core import Tensor, zeros, ones, randn, from_flat, from_bytes, DType, PackedWeight, packed_matmul, map_file
 from . import _core as core
+
+# dtype aliases: kansai.zeros([4], dtype=kansai.bfloat16), tensor.to(kansai.float16), ...
+float32 = DType.float32
+float16 = DType.float16
+bfloat16 = DType.bfloat16
+float64 = DType.float64
+float8_e4m3 = DType.float8_e4m3
+float8_e5m2 = DType.float8_e5m2
+int8 = DType.int8
+uint8 = DType.uint8
+int32 = DType.int32
+int64 = DType.int64
 
 
 def _flatten(nested):
@@ -152,4 +164,42 @@ def checkpoint(fn, *inputs):
     return output
 
 
-__all__ = ["Tensor", "zeros", "ones", "randn", "tensor", "from_flat", "where", "no_grad", "checkpoint"]
+__all__ = ["Tensor", "zeros", "ones", "randn", "tensor", "from_flat", "from_bytes", "where", "no_grad", "checkpoint",
+           "DType", "PackedWeight", "packed_matmul", "map_file",
+           "float32", "float16", "bfloat16", "float64", "float8_e4m3", "float8_e5m2", "int8", "uint8", "int32", "int64"]
+
+
+def use_fixed_order(on: bool = True):
+    """Compute CPU matrix products in one fixed order, so that any machine running this build gets the same bits.
+    Every output is a chain of fused multiply-adds over k in increasing order, which IEEE 754 defines exactly, so
+    threads, tiling and the chip don't change it. Accelerate, OpenBLAS and the GPU choose their own order, which may
+    change with the chip. This covers matrix products; other ops already run in a fixed order on the CPU, except that
+    exp, log, tanh and erf come from the system's maths library, so a different OS version could still differ. Builds
+    without a BLAS library always use it. The GPU has the same fixed-order products, but its other ops don't match the
+    CPU's yet, so this raises if GPU compute is on (turn it off with use_gpu(False))."""
+    from . import _core
+    if on and _core.gpu_compute():
+        raise RuntimeError("use_fixed_order covers the CPU path; call kansai.use_gpu(False) first")
+    _core.set_fixed_order(bool(on))
+
+
+def use_batch_invariant(on: bool = True):
+    """Make a language model give the same bits for a token whether it runs alone or in a batch: a prompt run in one
+    call equals the same prompt run one token at a time, logits and cache rows alike. It turns on fixed-order float
+    products (use_fixed_order), computes every row of a packed (quantized) product exactly as that row alone, makes
+    attention take the same path at every chunk length, and adds each token's expert outputs in its own router order.
+    Default mode's bits are unchanged when this is off; with it on, decoding gives other bits than default mode's
+    (one consistent set). Turning it off leaves fixed order as it is."""
+    from . import _core
+    if on:
+        use_fixed_order(True)
+    _core.set_batch_invariant(bool(on))
+
+
+def use_gpu(on: bool = True):
+    """Run large training ops on the Apple GPU (on by default when called). CPU and GPU share memory on Apple Silicon,
+    so tensors stay where they are: an op with enough work runs its kernel on the GPU in place and waits for it.
+    Results match the CPU path to float rounding, not bit for bit. Raises if there is no Metal device."""
+    from . import _core
+    _core.set_gpu_compute(bool(on))
+

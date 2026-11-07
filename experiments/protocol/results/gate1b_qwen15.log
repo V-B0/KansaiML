@@ -1,0 +1,20 @@
+[qwen2.5-1.5b] loaded in 6.1s; calibration 2048 tokens; eval sets: shakespeare 3072 tok, technical prose (DEVLOG) 3072 tok
+[qwen2.5-1.5b] baseline perplexity: shakespeare 26.360, technical prose (DEVLOG) 35.980
+[qwen2.5-1.5b] sparsity 0.25: shakespeare x 1.043  technical x 1.041   (achieved mean 0.243, 71s)
+[qwen2.5-1.5b] sparsity 0.40: shakespeare x 1.127  technical x 1.188   (achieved mean 0.391, 102s)
+[qwen2.5-1.5b] sparsity 0.50: shakespeare x 1.298  technical x 1.594   (achieved mean 0.495, 135s)
+[qwen2.5-1.5b] sparsity 0.60: shakespeare x 2.144  technical x 3.566   (achieved mean 0.608, 168s)
+[qwen2.5-1.5b] sparsity 0.70: shakespeare x13.313  technical x40.892   (achieved mean 0.706, 201s)
+[qwen2.5-1.5b] sparsity 0.80: shakespeare x286.765  technical x413.441   (achieved mean 0.753, 233s)
+[qwen2.5-1.5b] sparsity 0.90: shakespeare x6742.959  technical x9268.331   (achieved mean 0.857, 266s)
+[qwen2.5-1.5b] sparsity 0.95: shakespeare x153637.476  technical x157747.731   (achieved mean 0.959, 297s)
+[qwen2.5-1.5b] sparsity 0.99: shakespeare x123666.846  technical x78803.257   (achieved mean 0.992, 330s)
+[qwen2.5-1.5b] only qkv      at 0.50: shakespeare x 1.061  technical x 1.074
+[qwen2.5-1.5b] only o        at 0.50: shakespeare x 1.013  technical x 1.032
+[qwen2.5-1.5b] only gate_up  at 0.50: shakespeare x 1.173  technical x 1.380
+[qwen2.5-1.5b] only down     at 0.50: shakespeare x 1.041  technical x 1.023
+[qwen2.5-1.5b] only qkv      at 0.90: shakespeare x31.426  technical x31.646
+[qwen2.5-1.5b] only o        at 0.90: shakespeare x 3.492  technical x 4.687
+[qwen2.5-1.5b] only gate_up  at 0.90: shakespeare x3404.942  technical x2882.061
+[qwen2.5-1.5b] only down     at 0.90: shakespeare x 1.933  technical x 1.806
+[qwen2.5-1.5b] done in 523s -> /Users/valentino/Desktop/Kansai/experiments/protocol/results/gate1b_qwen2.5-1.5b.json

@@ -1,0 +1,6 @@
+158f21ecbf3744f31b9fb49645748add0dec429c368caf8673df9d8dee0251f1  mp1_qwen.py
+d03d8e5549accf8992b14094b4024784065b0beea8302401da3c441d033e6335  run_mp1d.py
+a05fe70bac2011aca638c1f76cde6a09ed38d3d6a24accc9b1b8c533dc1013f3  mp1d_analyze.py
+cd6b80dc53bbffca606e15a05c1e96dca662495a175395f6f9241dad7db1e623  run_mp1c.py
+de4738020363b992368d00f68fe9aaa7d09fc223b69d72758e78826fdd4790cb  ../../python/kansai/hf.py
+29e2795f385d37ad7beda4d1ac97a973c8a76de7b2fb9204e30ea2ac3e8483a0  ../../python/kansai/_core.cpython-39-darwin.so

@@ -1,0 +1,22 @@
+[d1_student_seed0_b1.0_lam0.5] 1831 steps of 32 aligned windows, lr 0.012
+[d1_student_seed0_b1.0_lam0.5] step     0/1831 loss 9.0099 (hard-label CE 9.0161)     33408 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   100/1831 loss 5.4240 (hard-label CE 6.1195)     63309 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   200/1831 loss 4.4657 (hard-label CE 5.3121)     73759 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   300/1831 loss 4.1226 (hard-label CE 4.9874)     77916 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   400/1831 loss 3.9653 (hard-label CE 4.8581)     73219 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   500/1831 loss 3.8185 (hard-label CE 4.6920)     75860 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   600/1831 loss 3.7684 (hard-label CE 4.7025)     77744 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   700/1831 loss 3.6710 (hard-label CE 4.5571)     74877 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   800/1831 loss 3.5529 (hard-label CE 4.4273)     76346 tok/s
+[d1_student_seed0_b1.0_lam0.5] step   900/1831 loss 3.5741 (hard-label CE 4.4954)     77546 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1000/1831 loss 3.5124 (hard-label CE 4.4686)     74775 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1100/1831 loss 3.4992 (hard-label CE 4.4039)     74428 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1200/1831 loss 3.4393 (hard-label CE 4.3397)     74244 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1300/1831 loss 3.2660 (hard-label CE 4.1197)     74163 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1400/1831 loss 3.2822 (hard-label CE 4.1675)     75046 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1500/1831 loss 3.2745 (hard-label CE 4.1813)     74994 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1600/1831 loss 3.2682 (hard-label CE 4.2031)     74653 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1700/1831 loss 3.2360 (hard-label CE 4.1232)     75345 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1800/1831 loss 3.2802 (hard-label CE 4.2028)     75444 tok/s
+[d1_student_seed0_b1.0_lam0.5] step  1830/1831 loss 3.2741 (hard-label CE 4.2129)     74768 tok/s
+[d1_student_seed0_b1.0_lam0.5] DONE validation 4.1191, test 4.0946; 404s (4s reading the pack)

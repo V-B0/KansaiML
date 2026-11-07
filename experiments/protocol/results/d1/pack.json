@@ -1,0 +1,11 @@
+{
+ "windows": 58593,
+ "tokens": 29999616,
+ "k": 8,
+ "pack_bytes": 541559937,
+ "seconds": 352.6837160587311,
+ "teacher_top8_mass": 0.5691647529602051,
+ "teacher_val": 3.7691722503606826,
+ "teacher_test": 3.7356062539016146,
+ "a_tokens_bytes": 60000000
+}

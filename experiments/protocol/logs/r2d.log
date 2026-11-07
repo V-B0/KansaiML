@@ -1,0 +1,50 @@
+vm.swapusage: total = 4096.00M  used = 2518.56M  free = 1577.44M  (encrypted)
+wrote 15.61 GB in 18s; on disk 15.62 GB for 381.9 GB of files
+mapped 1.0262 T parameters in 2.1s; footprint 0.71 GiB
+cold reads over 4.0 GiB: bulk 5.01 GB/s [4.66, 5.04, 5.01], page at a time 0.97 GB/s [0.88, 0.97, 0.98]; residency checks [0.0, 0.0, 0.0, 1.0, 0.0, 1.0]
+C, token 0: 0.83s (read 3.15s, evict 0.57s, finite True); footprint peak 0.80 GiB
+C, token 1: 0.74s (read 3.19s, evict 0.46s, finite True); footprint peak 0.80 GiB
+C, token 2: 0.75s (read 3.16s, evict 0.48s, finite True); footprint peak 0.80 GiB
+C, token 3: 0.72s (read 3.23s, evict 0.44s, finite True); footprint peak 0.81 GiB
+C, token 4: 0.73s (read 3.42s, evict 0.43s, finite True); footprint peak 0.81 GiB
+C, token 5: 0.71s (read 3.51s, evict 0.44s, finite True); footprint peak 0.81 GiB
+C, token 6: 0.73s (read 3.87s, evict 0.44s, finite True); footprint peak 0.81 GiB
+C, token 7: 0.73s (read 4.02s, evict 0.44s, finite True); footprint peak 0.81 GiB
+P, token 0: 5.17s (read 4.45s, evict 0.43s, finite True); footprint peak 0.81 GiB
+P, token 1: 5.17s (read 4.45s, evict 0.45s, finite True); footprint peak 0.81 GiB
+P, token 2: 5.56s (read 4.83s, evict 0.49s, finite True); footprint peak 0.81 GiB
+P, token 3: 5.23s (read 4.49s, evict 0.47s, finite True); footprint peak 0.81 GiB
+P, token 4: 5.18s (read 4.45s, evict 0.44s, finite True); footprint peak 0.81 GiB
+P, token 5: 4.90s (read 4.18s, evict 0.44s, finite True); footprint peak 0.81 GiB
+P, token 6: 4.64s (read 3.90s, evict 0.47s, finite True); footprint peak 0.81 GiB
+P, token 7: 4.61s (read 3.88s, evict 0.47s, finite True); footprint peak 0.81 GiB
+F, token 0: 6.95s (read 0.00s, evict 0.46s, finite True); footprint peak 0.81 GiB
+F, token 1: 6.92s (read 0.00s, evict 0.46s, finite True); footprint peak 0.81 GiB
+F, token 2: 6.75s (read 0.00s, evict 0.50s, finite True); footprint peak 0.81 GiB
+{
+ "verdict": "FAIL",
+ "met": {
+  "a": true,
+  "b": false,
+  "c": false
+ },
+ "bytes_per_token": 14952656896,
+ "R_bulk": 5012196216.755464,
+ "R_fault": 974689375.8866493,
+ "T_compute": 0.7308205225000322,
+ "T_read_ahead": 5.168162296000016,
+ "predicted_read_ahead": 3.714075018007249,
+ "T_faults": 6.917681662000007,
+ "predicted_faults": 16.071766331412704,
+ "peak_footprint": 866489872,
+ "swap_end_mb": 2510.56
+}
+vm.swapusage: total = 4096.00M  used = 2510.56M  free = 1585.44M  (encrypted)
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2d_reuse.py", line 9, in <module>
+    model = llm.load(a.gguf); tok = llm.load_tokenizer(a.gguf); cfg = model.cfg
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/llm/__init__.py", line 33, in load_tokenizer
+    return Tokenizer.from_gguf(GGUFFile(path))
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/llm/tokenizer.py", line 220, in from_gguf
+    raise NotImplementedError(f"GGUF pre-tokenizer {pre!r} is not supported")
+NotImplementedError: GGUF pre-tokenizer 'deepseek-llm' is not supported

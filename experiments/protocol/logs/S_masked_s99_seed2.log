@@ -1,0 +1,22 @@
+[S_masked_s99_seed2] params 1.85M (body 0.80M), 1831 steps x 16384 tokens, lr 0.003
+[S_masked_s99_seed2] step     0/1831 loss 9.0170 keep 1.000     58419 tok/s
+[S_masked_s99_seed2] step   100/1831 loss 6.5088 keep 1.000     94779 tok/s
+[S_masked_s99_seed2] step   200/1831 loss 5.6670 keep 0.970     91869 tok/s
+[S_masked_s99_seed2] step   300/1831 loss 5.2609 keep 0.789     82264 tok/s
+[S_masked_s99_seed2] step   400/1831 loss 5.0045 keep 0.609     78258 tok/s
+[S_masked_s99_seed2] step   500/1831 loss 4.8355 keep 0.429     76076 tok/s
+[S_masked_s99_seed2] step   600/1831 loss 4.8377 keep 0.249     74724 tok/s
+[S_masked_s99_seed2] step   700/1831 loss 5.1809 keep 0.068     73829 tok/s
+[S_masked_s99_seed2] step   800/1831 loss 5.7556 keep 0.010     73195 tok/s
+[S_masked_s99_seed2] step   900/1831 loss 5.4587 keep 0.010     72729 tok/s
+[S_masked_s99_seed2] step  1000/1831 loss 5.4669 keep 0.010     72362 tok/s
+[S_masked_s99_seed2] step  1100/1831 loss 5.3713 keep 0.010     72068 tok/s
+[S_masked_s99_seed2] step  1200/1831 loss 5.2990 keep 0.010     71822 tok/s
+[S_masked_s99_seed2] step  1300/1831 loss 5.3533 keep 0.010     71604 tok/s
+[S_masked_s99_seed2] step  1400/1831 loss 5.2691 keep 0.010     71422 tok/s
+[S_masked_s99_seed2] step  1500/1831 loss 5.2732 keep 0.010     71269 tok/s
+[S_masked_s99_seed2] step  1600/1831 loss 5.2042 keep 0.010     71085 tok/s
+[S_masked_s99_seed2] step  1700/1831 loss 5.1986 keep 0.010     70895 tok/s
+[S_masked_s99_seed2] step  1800/1831 loss 5.2604 keep 0.010     70768 tok/s
+[S_masked_s99_seed2] step  1830/1831 loss 5.1798 keep 0.010     70743 tok/s
+[S_masked_s99_seed2] DONE val loss 5.1847 (ppl 178.51); with dense inputs 9.3165; 427s

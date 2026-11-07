@@ -1,0 +1,6 @@
+seed 0: baseline (1,831 steps) test 4.0089 | student (1,220 steps, lambda 0.5) test 4.2762 | baseline better
+seed 1: baseline (1,831 steps) test 4.1842 | student (1,220 steps, lambda 0.5) test 4.1013 | student <= baseline
+student with all 1,831 steps (seed 0): test 4.0946
+pack 541.6 MB for 29,999,616 tokens (split A as tokens: 60.0 MB); teacher test 3.7356
+
+D1 verdict: FAIL (the student with 2/3 of the steps must match or beat the baseline on test, both seeds)

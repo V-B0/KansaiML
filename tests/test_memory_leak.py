@@ -106,6 +106,22 @@ check_bounded("reciprocal()", lambda x: x.reciprocal())
 check_bounded("tanh()", lambda x: x.tanh())
 check_bounded("sigmoid()", lambda x: x.sigmoid())
 check_bounded("softmax() (composes exp() internally)", lambda x: x.softmax(3))
+# causal_softmax had the same cycle until 2026-11-05 (fine-tuning Kimi K2 kept every step's graph alive); with a
+# backward pass, which is where the leak kept the whole upstream graph
+check_bounded("causal_softmax() with backward", lambda x: x.causal_softmax(48, 0).sum().backward())
+
+# the same, counted exactly: Kansai's own held storage returns to where it was after each backward pass
+x = core.from_flat([0.3] * numel(SHAPE), SHAPE, requires_grad=True)
+gc.collect()
+held = core.storage_bytes()[0]
+for _ in range(5):
+    y = x.causal_softmax(48, 0).mul(x).sum()
+    y.backward()
+    del y
+    x.zero_grad()
+gc.collect()
+assert core.storage_bytes()[0] == held, (held, core.storage_bytes()[0])
+print("causal_softmax(): held storage back to its baseline after 5 backward passes: OK")
 
 print("\nMemory leak regression test passed -- no unbounded growth across "
-      "exp/sqrt/reciprocal/tanh/sigmoid/softmax.")
+      "exp/sqrt/reciprocal/tanh/sigmoid/softmax/causal_softmax.")

@@ -1,0 +1,21 @@
+size         tokens     m  file MB   valid    test
+  D1    104,439,808  1500      5.8   0.56%   0.56%
+  D1    104,439,808   500     13.2   1.43%   1.46%
+  D1    104,439,808   150     27.3   2.78%   2.77%
+  D1    104,439,808    50     46.0   3.96%   3.94%
+  D3    313,319,424  1500     17.1   1.52%   1.55%
+  D3    313,319,424   500     38.7   2.94%   2.96%
+  D3    313,319,424   150     77.0   4.56%   4.63%
+  D3    313,319,424    50    127.8   5.81%   5.98%
+ D10  1,163,024,349  1500     61.2   3.32%   3.29%
+ D10  1,163,024,349   500    132.4   5.09%   5.15%
+ D10  1,163,024,349   150    257.0   6.86%   7.00%
+ D10  1,163,024,349    50    419.7   8.09%   8.29%
+
+D1: test gain at a 50 MB file 3.94 %  (FLAG: 50 MB not bracketed; nearest point used)
+D3: test gain at a 50 MB file 3.59 %
+D10: test gain at a 50 MB file 3.29 %  (FLAG: 50 MB not bracketed; nearest point used)
+WikiText-B knowledge file of 46.8 MB (HZ1b): 6.69 % on test
+
+D10 - D1 at 50 MB: -0.65 points (bar +0.50)  ->  HZ4 verdict: FAIL
+leak check: 0.5 % of validation and 2.1 % of test 16-grams occur in D10 (B: 3.8 % on validation; flag above 7.6 %)

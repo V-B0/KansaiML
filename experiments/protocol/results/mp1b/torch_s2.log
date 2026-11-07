@@ -1,0 +1,4 @@
+/Users/valentino/KansaiData/venv/lib/python3.9/site-packages/urllib3/__init__.py:35: NotOpenSSLWarning: urllib3 v2 only supports OpenSSL 1.1.1+, currently the 'ssl' module is compiled with 'LibreSSL 2.8.3'. See: https://github.com/urllib3/urllib3/issues/3020
+  warnings.warn(
+`torch_dtype` is deprecated! Use `dtype` instead!
+{"test": "MP1b", "framework": "torch", "label": "torch 2.8.0 mps + transformers 4.57.6 + peft 0.17.1 (bf16 base, fp32 adapters)", "seed": 2, "steps": 200, "median_step_s": 1.484739999999988, "tokens_per_s": 1379.3660842975987, "peak_live_bytes": 9897151744, "phys_footprint_peak_bytes": 16182937040, "valid_before": 2.830177992582321, "valid_after": 2.5894756466150284, "swap_mb_before": 5107.38, "swap_mb_after": 5104.81, "env": {"KANSAI_CACHE_MB": null}}

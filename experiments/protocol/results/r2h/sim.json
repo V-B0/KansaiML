@@ -1,0 +1,94 @@
+{
+ "T_c": 1.526313086825225,
+ "measured_hit": 0.3341820987654321,
+ "R_now": 620652364.7422112,
+ "R_best": 636952356.9039338,
+ "best_io": {
+  "threads": 8,
+  "piece": 2097152,
+  "barrier": "token",
+  "speeds": [
+   637312233.5137188,
+   636678865.3485503,
+   636865971.8495322
+  ],
+  "mean": 636952356.9039338
+ },
+ "policies": [
+  {
+   "policy": "lru8",
+   "hit": 0.33418209876543203,
+   "gb_read_per_token": 5.19505631762963,
+   "s_now": 9.896628923432733,
+   "s_best_io": 9.682427529797852,
+   "s_best_io_overlapped": 8.156114442972628
+  },
+  {
+   "policy": "lru10",
+   "hit": 0.3550595238095239,
+   "gb_read_per_token": 5.032816488296296,
+   "s_now": 9.635226826945562,
+   "s_best_io": 9.427714869463347,
+   "s_best_io_overlapped": 7.901401782638123
+  },
+  {
+   "policy": "lru12",
+   "hit": 0.37950837742504406,
+   "gb_read_per_token": 4.84261888,
+   "s_now": 9.328778935821688,
+   "s_best_io": 9.129109163346175,
+   "s_best_io_overlapped": 7.602796076520951
+  },
+  {
+   "policy": "lru16",
+   "hit": 0.42408509700176367,
+   "gb_read_per_token": 4.495679791407408,
+   "s_now": 8.769787931676085,
+   "s_best_io": 8.584423073669113,
+   "s_best_io_overlapped": 7.058109986843888
+  },
+  {
+   "policy": "lru24",
+   "hit": 0.4857473544973545,
+   "gb_read_per_token": 4.014443482074074,
+   "s_now": 7.994416183059264,
+   "s_best_io": 7.828893552320762,
+   "s_best_io_overlapped": 6.302580465495537
+  },
+  {
+   "policy": "lfu8",
+   "hit": 0.33418209876543203,
+   "gb_read_per_token": 5.19505631762963,
+   "s_now": 9.896628923432733,
+   "s_best_io": 9.682427529797852,
+   "s_best_io_overlapped": 8.156114442972628
+  },
+  {
+   "policy": "lfu12",
+   "hit": 0.4013227513227514,
+   "gb_read_per_token": 4.671053520592592,
+   "s_now": 9.052351471505705,
+   "s_best_io": 8.859755643341408,
+   "s_best_io_overlapped": 7.333442556516183
+  },
+  {
+   "policy": "lru8+internal10GB",
+   "share_internal": 0.05084725965049948,
+   "s_best_io": 9.350259703939797
+  },
+  {
+   "policy": "lru8+internal20GB",
+   "share_internal": 0.08724816144112693,
+   "s_best_io": 9.112465012737662
+  },
+  {
+   "policy": "lru8+internal30GB",
+   "share_internal": 0.11864426775299552,
+   "s_best_io": 8.907364945483215
+  }
+ ],
+ "next_layer_prediction": {
+  "mean_overlap": 0.7731033091202583,
+  "share_all_right": 0.10743431082414133
+ }
+}

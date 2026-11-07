@@ -1,0 +1,195 @@
+[f0 b0 s0] step 0/1831 loss 9.0106 0s
+[f0 b0 s0] step 100/1831 loss 6.1587 18s
+[f0 b0 s0] step 200/1831 loss 5.4238 36s
+[f0 b0 s0] step 300/1831 loss 5.1585 54s
+[f0 b0 s0] step 400/1831 loss 4.9843 73s
+[f0 b0 s0] step 500/1831 loss 4.8356 91s
+[f0 b0 s0] step 600/1831 loss 4.7825 109s
+[f0 b0 s0] step 700/1831 loss 4.6108 127s
+[f0 b0 s0] step 800/1831 loss 4.4466 145s
+[f0 b0 s0] step 900/1831 loss 4.4695 163s
+[f0 b0 s0] step 1000/1831 loss 4.2730 181s
+[f0 b0 s0] step 1100/1831 loss 4.3346 199s
+[f0 b0 s0] step 1200/1831 loss 4.2808 218s
+[f0 b0 s0] step 1300/1831 loss 4.0864 236s
+[f0 b0 s0] step 1400/1831 loss 4.0336 254s
+[f0 b0 s0] step 1500/1831 loss 4.0412 272s
+[f0 b0 s0] step 1600/1831 loss 3.9440 290s
+[f0 b0 s0] step 1700/1831 loss 4.0349 308s
+[f0 b0 s0] step 1800/1831 loss 4.0620 326s
+[f0 b0 s0] step 1830/1831 loss 4.0006 332s
+{"forward": 0, "backward": 0, "seed": 0, "val": 3.9941662290821904, "wall": 332.49078607559204}
+[f8 b0 s0] step 0/1831 loss 9.0106 0s
+[f8 b0 s0] step 100/1831 loss 6.2311 21s
+[f8 b0 s0] step 200/1831 loss 5.4790 42s
+[f8 b0 s0] step 300/1831 loss 5.2023 63s
+[f8 b0 s0] step 400/1831 loss 5.0352 83s
+[f8 b0 s0] step 500/1831 loss 4.8966 104s
+[f8 b0 s0] step 600/1831 loss 4.8378 125s
+[f8 b0 s0] step 700/1831 loss 4.6742 146s
+[f8 b0 s0] step 800/1831 loss 4.5848 166s
+[f8 b0 s0] step 900/1831 loss 4.5899 187s
+[f8 b0 s0] step 1000/1831 loss 4.4329 208s
+[f8 b0 s0] step 1100/1831 loss 4.4719 229s
+[f8 b0 s0] step 1200/1831 loss 4.3848 249s
+[f8 b0 s0] step 1300/1831 loss 4.2005 270s
+[f8 b0 s0] step 1400/1831 loss 4.1387 291s
+[f8 b0 s0] step 1500/1831 loss 4.1388 312s
+[f8 b0 s0] step 1600/1831 loss 4.0204 333s
+[f8 b0 s0] step 1700/1831 loss 4.1099 353s
+[f8 b0 s0] step 1800/1831 loss 4.1443 374s
+[f8 b0 s0] step 1830/1831 loss 4.0747 381s
+{"forward": 8, "backward": 0, "seed": 0, "val": 4.07340243242789, "wall": 381.9650549888611}
+[f8 b8 s0] step 0/1831 loss 9.0106 0s
+[f8 b8 s0] step 100/1831 loss 10.6312 31s
+[f8 b8 s0] step 200/1831 loss 20.9016 61s
+[f8 b8 s0] step 300/1831 loss 26.7135 92s
+[f8 b8 s0] step 400/1831 loss 28.8658 122s
+[f8 b8 s0] step 500/1831 loss 33.0858 152s
+[f8 b8 s0] step 600/1831 loss 36.0451 183s
+[f8 b8 s0] step 700/1831 loss 36.5111 213s
+[f8 b8 s0] step 800/1831 loss 35.8181 243s
+[f8 b8 s0] step 900/1831 loss 33.4709 274s
+[f8 b8 s0] step 1000/1831 loss 32.0111 304s
+[f8 b8 s0] step 1100/1831 loss 26.7481 335s
+[f8 b8 s0] step 1200/1831 loss 23.6340 365s
+[f8 b8 s0] step 1300/1831 loss 19.7226 396s
+[f8 b8 s0] step 1400/1831 loss 18.8271 426s
+[f8 b8 s0] step 1500/1831 loss 18.2691 457s
+[f8 b8 s0] step 1600/1831 loss 17.9939 487s
+[f8 b8 s0] step 1700/1831 loss 17.3397 519s
+[f8 b8 s0] step 1800/1831 loss 17.1766 551s
+[f8 b8 s0] step 1830/1831 loss 17.4146 560s
+{"forward": 8, "backward": 8, "seed": 0, "val": 17.70722566134688, "wall": 561.8773241043091}
+[f4 b4 s0] step 0/1831 loss 9.0113 1s
+[f4 b4 s0] step 100/1831 loss 12.0156 32s
+[f4 b4 s0] step 200/1831 loss 52.7774 63s
+[f4 b4 s0] step 300/1831 loss 127.4415 93s
+[f4 b4 s0] step 400/1831 loss 170.9283 124s
+[f4 b4 s0] step 500/1831 loss 172.4029 155s
+[f4 b4 s0] step 600/1831 loss 190.5365 185s
+[f4 b4 s0] step 700/1831 loss 199.4678 216s
+[f4 b4 s0] step 800/1831 loss 213.8922 246s
+[f4 b4 s0] step 900/1831 loss 206.8075 277s
+[f4 b4 s0] step 1000/1831 loss 205.7109 307s
+[f4 b4 s0] step 1100/1831 loss 197.5219 339s
+[f4 b4 s0] step 1200/1831 loss 181.5164 370s
+[f4 b4 s0] step 1300/1831 loss 162.8342 400s
+[f4 b4 s0] step 1400/1831 loss 154.4438 431s
+[f4 b4 s0] step 1500/1831 loss 158.4244 461s
+[f4 b4 s0] step 1600/1831 loss 154.9035 492s
+[f4 b4 s0] step 1700/1831 loss 145.4153 522s
+[f4 b4 s0] step 1800/1831 loss 146.4594 554s
+[f4 b4 s0] step 1830/1831 loss 143.1466 564s
+{"forward": 4, "backward": 4, "seed": 0, "val": 151.4531774106233, "wall": 565.7319839000702}
+[f0 b0 s1] step 0/1831 loss 9.0123 1s
+[f0 b0 s1] step 100/1831 loss 6.1454 19s
+[f0 b0 s1] step 200/1831 loss 5.4587 38s
+[f0 b0 s1] step 300/1831 loss 5.1666 57s
+[f0 b0 s1] step 400/1831 loss 4.9618 75s
+[f0 b0 s1] step 500/1831 loss 4.7248 94s
+[f0 b0 s1] step 600/1831 loss 4.6651 112s
+[f0 b0 s1] step 700/1831 loss 4.6494 131s
+[f0 b0 s1] step 800/1831 loss 4.5767 150s
+[f0 b0 s1] step 900/1831 loss 4.3019 171s
+[f0 b0 s1] step 1000/1831 loss 4.2567 189s
+[f0 b0 s1] step 1100/1831 loss 4.1967 208s
+[f0 b0 s1] step 1200/1831 loss 4.1625 228s
+[f0 b0 s1] step 1300/1831 loss 4.1562 248s
+[f0 b0 s1] step 1400/1831 loss 4.1316 267s
+[f0 b0 s1] step 1500/1831 loss 4.1175 286s
+[f0 b0 s1] step 1600/1831 loss 4.0992 305s
+[f0 b0 s1] step 1700/1831 loss 4.0599 324s
+[f0 b0 s1] step 1800/1831 loss 3.9390 342s
+[f0 b0 s1] step 1830/1831 loss 3.9873 348s
+{"forward": 0, "backward": 0, "seed": 1, "val": 4.0030457109644795, "wall": 348.77004623413086}
+[f8 b0 s1] step 0/1831 loss 9.0122 0s
+[f8 b0 s1] step 100/1831 loss 6.1735 22s
+[f8 b0 s1] step 200/1831 loss 5.4542 44s
+[f8 b0 s1] step 300/1831 loss 5.1771 68s
+[f8 b0 s1] step 400/1831 loss 4.9781 90s
+[f8 b0 s1] step 500/1831 loss 4.7323 112s
+[f8 b0 s1] step 600/1831 loss 4.6689 134s
+[f8 b0 s1] step 700/1831 loss 4.7092 155s
+[f8 b0 s1] step 800/1831 loss 4.6948 179s
+[f8 b0 s1] step 900/1831 loss 4.4211 201s
+[f8 b0 s1] step 1000/1831 loss 4.3925 223s
+[f8 b0 s1] step 1100/1831 loss 4.3302 244s
+[f8 b0 s1] step 1200/1831 loss 4.3005 265s
+[f8 b0 s1] step 1300/1831 loss 4.2898 287s
+[f8 b0 s1] step 1400/1831 loss 4.2376 308s
+[f8 b0 s1] step 1500/1831 loss 4.2430 330s
+[f8 b0 s1] step 1600/1831 loss 4.2179 352s
+[f8 b0 s1] step 1700/1831 loss 4.1242 373s
+[f8 b0 s1] step 1800/1831 loss 4.0150 395s
+[f8 b0 s1] step 1830/1831 loss 4.0687 401s
+{"forward": 8, "backward": 0, "seed": 1, "val": 4.088732512100883, "wall": 402.6171531677246}
+[f8 b8 s1] step 0/1831 loss 9.0122 0s
+[f8 b8 s1] step 100/1831 loss 10.6577 31s
+[f8 b8 s1] step 200/1831 loss 20.9624 62s
+[f8 b8 s1] step 300/1831 loss 28.1257 92s
+[f8 b8 s1] step 400/1831 loss 29.5035 123s
+[f8 b8 s1] step 500/1831 loss 32.7762 154s
+[f8 b8 s1] step 600/1831 loss 35.7034 184s
+[f8 b8 s1] step 700/1831 loss 35.9589 215s
+[f8 b8 s1] step 800/1831 loss 35.3193 246s
+[f8 b8 s1] step 900/1831 loss 34.1123 277s
+[f8 b8 s1] step 1000/1831 loss 29.9731 308s
+[f8 b8 s1] step 1100/1831 loss 24.6023 343s
+[f8 b8 s1] step 1200/1831 loss 23.7087 376s
+[f8 b8 s1] step 1300/1831 loss 20.9871 407s
+[f8 b8 s1] step 1400/1831 loss 19.6403 438s
+[f8 b8 s1] step 1500/1831 loss 18.2567 469s
+[f8 b8 s1] step 1600/1831 loss 17.4565 499s
+[f8 b8 s1] step 1700/1831 loss 17.3224 532s
+[f8 b8 s1] step 1800/1831 loss 17.9690 563s
+[f8 b8 s1] step 1830/1831 loss 17.7028 573s
+{"forward": 8, "backward": 8, "seed": 1, "val": 17.629930081574813, "wall": 574.5325582027435}
+[f4 b4 s1] step 0/1831 loss 9.0125 1s
+[f4 b4 s1] step 100/1831 loss 11.9963 33s
+[f4 b4 s1] step 200/1831 loss 51.6597 66s
+[f4 b4 s1] step 300/1831 loss 130.1220 97s
+[f4 b4 s1] step 400/1831 loss 164.0364 128s
+[f4 b4 s1] step 500/1831 loss 172.4780 159s
+[f4 b4 s1] step 600/1831 loss 199.8966 190s
+[f4 b4 s1] step 700/1831 loss 204.8163 220s
+[f4 b4 s1] step 800/1831 loss 209.1270 252s
+[f4 b4 s1] step 900/1831 loss 213.5027 282s
+[f4 b4 s1] step 1000/1831 loss 203.0270 314s
+[f4 b4 s1] step 1100/1831 loss 177.9048 347s
+[f4 b4 s1] step 1200/1831 loss 183.1055 380s
+[f4 b4 s1] step 1300/1831 loss 177.8566 411s
+[f4 b4 s1] step 1400/1831 loss 164.9691 442s
+[f4 b4 s1] step 1500/1831 loss 158.6288 475s
+[f4 b4 s1] step 1600/1831 loss 147.9933 508s
+[f4 b4 s1] step 1700/1831 loss 147.1985 541s
+[f4 b4 s1] step 1800/1831 loss 152.3737 572s
+[f4 b4 s1] step 1830/1831 loss 149.3421 581s
+{"forward": 4, "backward": 4, "seed": 1, "val": 152.29174329232478, "wall": 582.7163729667664}
+{
+ "verdict": "FAIL",
+ "base": 3.998605970023335,
+ "off": {
+  "f8": 0.0206225626779051,
+  "fb8": 3.4186844124973232,
+  "fb4": 36.98135187363504
+ },
+ "val": {
+  "f8": [
+   4.07340243242789,
+   4.088732512100883
+  ],
+  "fb8": [
+   17.70722566134688,
+   17.629930081574813
+  ],
+  "fb4": [
+   151.4531774106233,
+   152.29174329232478
+  ]
+ },
+ "base_runs": [
+  3.9941662290821904,
+  4.0030457109644795
+ ]
+}

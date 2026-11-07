@@ -1,0 +1,22 @@
+[t3b seed 1] 1831 steps; features for every batch in 232s (context stored at 100.0 % of positions, target kept at 79.6 %)
+[t3b seed 1] step     0/1831 mixture loss 4.8321 core alone 9.0166     39566 tok/s
+[t3b seed 1] step   100/1831 mixture loss 4.5685 core alone 7.5348     93456 tok/s
+[t3b seed 1] step   200/1831 mixture loss 4.4093 core alone 7.1080     93913 tok/s
+[t3b seed 1] step   300/1831 mixture loss 4.2691 core alone 6.6981     91004 tok/s
+[t3b seed 1] step   400/1831 mixture loss 4.1975 core alone 6.4912     82800 tok/s
+[t3b seed 1] step   500/1831 mixture loss 4.2617 core alone 6.3460     84988 tok/s
+[t3b seed 1] step   600/1831 mixture loss 4.2863 core alone 6.2486     85415 tok/s
+[t3b seed 1] step   700/1831 mixture loss 4.1789 core alone 6.0790     80878 tok/s
+[t3b seed 1] step   800/1831 mixture loss 4.2682 core alone 6.0985     80393 tok/s
+[t3b seed 1] step   900/1831 mixture loss 4.1691 core alone 5.9407     80563 tok/s
+[t3b seed 1] step  1000/1831 mixture loss 4.1776 core alone 5.8997     79584 tok/s
+[t3b seed 1] step  1100/1831 mixture loss 4.1215 core alone 5.8403     80785 tok/s
+[t3b seed 1] step  1200/1831 mixture loss 4.1425 core alone 5.7462     80984 tok/s
+[t3b seed 1] step  1300/1831 mixture loss 4.1352 core alone 5.6763     80216 tok/s
+[t3b seed 1] step  1400/1831 mixture loss 4.0651 core alone 5.6615     81134 tok/s
+[t3b seed 1] step  1500/1831 mixture loss 4.0699 core alone 5.7051     81959 tok/s
+[t3b seed 1] step  1600/1831 mixture loss 4.1608 core alone 5.6271     80453 tok/s
+[t3b seed 1] step  1700/1831 mixture loss 4.0759 core alone 5.6133     81193 tok/s
+[t3b seed 1] step  1800/1831 mixture loss 4.0966 core alone 5.6319     81873 tok/s
+[t3b seed 1] step  1830/1831 mixture loss 4.1266 core alone 5.6393     81589 tok/s
+[t3b seed 1] DONE validation loss of the core alone 5.6144; learned w 12:0.62, 20:0.60, 28:0.55, 36:0.61

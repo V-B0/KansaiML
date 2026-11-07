@@ -1,0 +1,58 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: divide by zero encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: overflow encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: invalid value encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+dense step 0: 9.5551, 0s
+dense step 500: 5.7485, 35s
+dense step 1000: 5.3657, 78s
+dense step 1500: 5.0508, 121s
+dense step 2000: 4.8603, 157s
+dense step 2500: 4.8260, 204s
+dense step 3000: 4.6126, 247s
+dense step 3500: 4.6165, 284s
+dense step 4000: 4.2913, 326s
+dense step 4500: 4.2211, 369s
+dense step 5000: 4.1728, 406s
+dense step 5500: 3.9684, 448s
+dense step 6000: 4.0916, 490s
+dense step 6500: 3.9965, 531s
+dense step 7000: 3.9699, 572s
+dense step 7323: 3.8813, 598s
+dense 3.9239
+seed step 0: 9.5822, 618s
+seed step 500: 5.8807, 654s
+seed step 1000: 5.3969, 697s
+seed step 1500: 5.1556, 739s
+seed step 1830: 5.0647, 763s
+branch 0 step 0: 5.0664, 765s
+branch 0 step 500: 4.9339, 806s
+branch 0 step 1000: 4.7425, 847s
+branch 0 step 1500: 4.4265, 890s
+branch 0 step 2000: 4.2313, 932s
+branch 0 step 2500: 4.2663, 968s
+branch 0 step 2515: 4.2776, 971s
+branch 1 step 0: 4.9908, 990s
+branch 1 step 500: 4.0134, 1025s
+branch 2 step 0: 5.0031, 1045s
+branch 2 step 500: 4.5285, 1082s
+branch 2 step 1000: 4.0432, 1128s
+branch 2 step 1398: 3.7531, 1159s
+branch 3 step 0: 4.8164, 1180s
+branch 3 step 500: 4.3761, 1215s
+branch 3 step 1000: 4.1427, 1258s
+branch 3 step 1076: 3.9173, 1265s
+branched 4.1474
+separate 0 step 0: 9.4892, 1283s
+separate 0 step 500: 5.8610, 1326s
+separate 0 step 1000: 5.5311, 1368s
+separate 0 step 1500: 5.1408, 1405s
+separate 0 step 2000: 4.8126, 1453s
+separate 0 step 2500: 4.7513, 1496s
+separate 0 step 3000: 4.6728, 1532s
+separate 0 step 3353: 4.5711, 1565s
+separate 1 step 0: 9.5772, 1584s
+separate 1 step 500: 5.2601, 1626s
+separate 1 step 668: 4.9386, 1640s
+stopped: swap 10272 MB

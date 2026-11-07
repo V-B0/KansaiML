@@ -1,0 +1,14 @@
+{
+ "ids": 64,
+ "result": {
+  "positions_identical": 64,
+  "of": 64,
+  "cache_rows_identical": true
+ },
+ "seconds": {
+  "one_call": 269.532793167,
+  "one_token_at_a_time": 774.12569425,
+  "ratio": 2.8721020739408094
+ },
+ "peak_footprint": 1327286896
+}

@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "kansai", "precision": "bf16", "label": "kansai (gpu, bf16)", "seed": 2, "mlx_compile": false, "steps": 300, "median_step_s": 0.8133938339999958, "tokens_per_s": 5035.690988530436, "peak_live_bytes": 4594106368, "phys_footprint_peak_bytes": 2926055432, "valid_loss": 6.478654831647873, "swap_mb_before": 4486.0, "swap_mb_after": 4486.0, "env": {"KANSAI_CACHE_MB": "0"}}
+loss: first 11.3188 last 6.353

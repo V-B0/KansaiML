@@ -1,0 +1,11 @@
+{
+ "fw": "torch",
+ "config": "S",
+ "dtype": "float32",
+ "device": "cpu",
+ "params": 2962176,
+ "seed": 1,
+ "s_per_step": 0.4074036,
+ "first": 9.17540454864502,
+ "last": 8.680234909057617
+}

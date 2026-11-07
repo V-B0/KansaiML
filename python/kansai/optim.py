@@ -49,7 +49,18 @@ class SGD:
             p.zero_grad()
 
 
+import hashlib
 from . import _core as core
+
+
+_MIXED = (core.DType.float32, core.DType.float16, core.DType.bfloat16)
+_ROUNDING = {"nearest": 0, "stochastic": 1, "kahan": 2, "master": 0}
+
+
+def _step_seed(seed, t, i):
+    """64 bits for stochastic rounding of parameter i at step t: a hash, so neighbouring steps and parameters get
+    unrelated bits (the kernel mixes in the element index)."""
+    return int.from_bytes(hashlib.blake2b(f"{seed}:{t}:{i}".encode(), digest_size=8).digest(), "little")
 
 
 class Adam:
@@ -82,14 +93,41 @@ class Adam:
     against each other.
     """
 
-    def __init__(self, params, lr: float = 1e-3, betas: tuple = (0.9, 0.999), eps: float = 1e-8):
+    def __init__(self, params, lr: float = 1e-3, betas: tuple = (0.9, 0.999), eps: float = 1e-8,
+                 precision: str = "master", moments=None, seed: int = 0):
+        """`precision` says how a float16/bfloat16 parameter keeps its value between steps (float32 parameters
+        ignore it):
+
+          * "master" (default): a float32 copy is the true value; the update runs on it and the parameter gets it
+            rounded to nearest. 4 extra bytes per parameter; the update is float32 Adam's exactly.
+          * "kahan": the rounding error of each step is kept in a second tensor of the parameter's dtype and added
+            back next step (2 extra bytes per parameter).
+          * "stochastic" (bfloat16 only): the parameter is rounded up with probability equal to the dropped
+            remainder's share of an ulp, from a counter-based hash of (`seed`, step, parameter, element), so a run
+            replays bit for bit. No extra bytes.
+          * "nearest": rounded to nearest even; updates below half an ulp are lost. No extra bytes.
+
+        `moments`: the dtype of m and v (default float32; bfloat16 halves them, as DeepSeek-V3 does)."""
         self.params = list(params)
         self.lr = lr
         self.beta1, self.beta2 = betas
         self.eps = eps
         self.t = 0
-        self.m = [core.zeros(list(p.shape)) for p in self.params]
-        self.v = [core.zeros(list(p.shape)) for p in self.params]
+        if precision not in _ROUNDING:
+            raise ValueError(f"precision must be one of {sorted(_ROUNDING)}, not {precision!r}")
+        self.precision = precision
+        self.seed = int(seed)
+        mdt = core.DType.float32 if moments is None else moments
+        self.m = [core.zeros(list(p.shape), dtype=mdt) for p in self.params]
+        self.v = [core.zeros(list(p.shape), dtype=mdt) for p in self.params]
+        lowp = [p.dtype in (core.DType.float16, core.DType.bfloat16) for p in self.params]
+        # the float32 true values ("master") or the Kahan error terms, for the low-precision parameters only
+        self.master = [p.detach().to(core.DType.float32) if lp and precision == "master" else None
+                       for p, lp in zip(self.params, lowp)]
+        self.comp = [core.zeros(list(p.shape), dtype=p.dtype) if lp and precision == "kahan" else None
+                     for p, lp in zip(self.params, lowp)]
+        if precision == "stochastic" and any(p.dtype == core.DType.float16 for p in self.params):
+            raise ValueError('precision="stochastic" is for bfloat16 parameters; use "master" or "kahan" for float16')
 
     def step(self):
         self.t += 1
@@ -110,10 +148,30 @@ class Adam:
         lr_over_bc1_t = core.from_flat([self.lr / bias_correction1], [1])
         inv_bc2_t = core.from_flat([1.0 / bias_correction2], [1])
 
+        decay = getattr(self, "_decay_alpha", None)
         for i, p in enumerate(self.params):
             g = p.grad
             if g is None:
                 continue
+            if p.dtype in _MIXED and g.dtype in _MIXED and self.m[i].dtype in _MIXED and not (
+                    p.dtype == g.dtype == self.m[i].dtype == core.DType.float32):
+                # float16/bfloat16 parameters, gradients or moments: adam_step_'s arithmetic in float32, stored back
+                # rounded as `precision` says (the C++ kernel's own comment has the details)
+                core.adam_step_mixed_(p, g, self.m[i], self.v[i], self.master[i], self.comp[i], self.beta1,
+                                      1.0 - self.beta1, self.beta2, 1.0 - self.beta2, self.eps,
+                                      self.lr / bias_correction1, 1.0 / bias_correction2, decay is not None,
+                                      decay if decay is not None else 0.0, _ROUNDING[self.precision],
+                                      _step_seed(self.seed, self.t, i))
+                continue
+            if p.dtype == core.DType.float32 and g.dtype == core.DType.float32:
+                # one fused in-place pass over (p, m, v), with exactly the arithmetic of the composed update below
+                # (and AdamW's decay folded in); tests/test_train_kernels.py checks the bits
+                core.adam_step_(p, g, self.m[i], self.v[i], self.beta1, 1.0 - self.beta1, self.beta2,
+                                1.0 - self.beta2, self.eps, self.lr / bias_correction1, 1.0 / bias_correction2,
+                                decay is not None, decay if decay is not None else 0.0)
+                continue
+            if decay is not None:
+                p.add_(p, alpha=decay)
 
             # m = beta1*m + (1-beta1)*g ; v = beta2*v + (1-beta2)*g^2
             self.m[i] = self.m[i].mul(beta1_t).add(g.mul(one_minus_beta1_t))
@@ -163,17 +221,17 @@ class AdamW(Adam):
     """
 
     def __init__(self, params, lr: float = 1e-3, betas: tuple = (0.9, 0.999), eps: float = 1e-8,
-                 weight_decay: float = 0.01):
-        super().__init__(params, lr=lr, betas=betas, eps=eps)
+                 weight_decay: float = 0.01, precision: str = "master", moments=None, seed: int = 0):
+        super().__init__(params, lr=lr, betas=betas, eps=eps, precision=precision, moments=moments, seed=seed)
         self.weight_decay = weight_decay
 
     def step(self):
-        if self.weight_decay != 0.0:
-            decay_alpha = -self.lr * self.weight_decay
-            for p in self.params:
-                if p.grad is not None:
-                    p.add_(p, alpha=decay_alpha)
-        super().step()
+        # the decay p += -lr*wd * p runs inside Adam.step, per parameter, just before its update
+        self._decay_alpha = -self.lr * self.weight_decay if self.weight_decay != 0.0 else None
+        try:
+            super().step()
+        finally:
+            self._decay_alpha = None
 
 
 def clip_grad_norm_(params, max_norm: float) -> float:
@@ -211,9 +269,35 @@ def clip_grad_norm_(params, max_norm: float) -> float:
     if not grads:
         return 0.0
 
+    # With GPU compute on, the norm, the factor and the scaling all run there (float16/bfloat16 gradients included),
+    # queued behind the backward pass; the one wait is the read of the norm, with nothing left for the CPU to do.
+    nc = core.gpu_clip_grad_norm(grads, float(max_norm))
+    if nc is not None:
+        return nc.tolist()[0]
+
+    if any(g.dtype != core.DType.float32 for g in grads):
+        # float16/bfloat16 gradients: each squared and summed in float32 (one gradient's float32 copy at a time),
+        # then scaled in place in its own dtype
+        total_sq = 0.0
+        for g in grads:
+            g32 = g.to(core.DType.float32)
+            total_sq += g32.mul(g32).sum().tolist()[0]
+        total_norm = total_sq ** 0.5
+        clip_coef = max_norm / (total_norm + 1e-6)
+        if clip_coef < 1.0:
+            for g in grads:
+                g.add_(g, alpha=clip_coef - 1.0)
+        return total_norm
+
+    # Every square first, then their sums, so that with GPU compute on the CPU waits for the GPU about twice instead
+    # of once per parameter: the small gradients (squared on the CPU) before the large ones (queued on the GPU). The
+    # values, and the order they are summed in, are those of squaring and summing each in turn.
+    squares = [None] * len(grads)
+    for i in sorted(range(len(grads)), key=lambda i: grads[i].numel()):
+        squares[i] = grads[i].mul(grads[i])
     total_sq = 0.0
-    for g in grads:
-        total_sq += g.mul(g).sum().tolist()[0]
+    for sq in squares:
+        total_sq += sq.sum().tolist()[0]
     total_norm = total_sq ** 0.5
 
     clip_coef = max_norm / (total_norm + 1e-6)

@@ -1,0 +1,11 @@
+{
+ "fw": "mlx",
+ "config": "M",
+ "dtype": "float16",
+ "device": "gpu",
+ "params": 17036288,
+ "seed": 1,
+ "s_per_step": 0.2622360166,
+ "first": 9.170371055603027,
+ "last": 5.932247161865234
+}

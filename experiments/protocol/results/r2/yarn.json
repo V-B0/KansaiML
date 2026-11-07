@@ -1,0 +1,18 @@
+{
+ "applies": true,
+ "tokens": 512,
+ "settings": {
+  "file": {
+   "beta_fast": 32.0,
+   "beta_slow": 1.0,
+   "cross_entropy": 0.8837533666678121,
+   "seconds": 715.4123909473419
+  },
+  "published_config": {
+   "beta_fast": 1.0,
+   "beta_slow": 1.0,
+   "cross_entropy": 0.8807438665401902,
+   "seconds": 666.987466096878
+  }
+ }
+}

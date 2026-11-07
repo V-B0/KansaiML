@@ -1,0 +1,46 @@
+pausing 2026-11-04 14:03:08
+wired 2 GB, swap: total = 6144.00M  used = 4670.62M  free = 1473.38M  (encrypted)
+results/r2h/io.json: done before
+results/r2h/trace.json start 14:04:13
+warm 11.2s, pinned 0.00 GB, footprint 0.71 GiB
+prompt 0: 9.90 s/token, other 1.35 s, 24572 major faults/token, hit rate 0.357
+prompt 1: 10.96 s/token, other 1.63 s, 34059 major faults/token, hit rate 0.297
+prompt 2: 10.25 s/token, other 1.60 s, 32954 major faults/token, hit rate 0.349
+results/r2h/trace.json end 14:41:57
+results/r2h/sim.json start 14:41:57
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2h_probe.py", line 203, in <module>
+    dict(io=io, trace=trace, sim=sim)[a.cmd](a)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2h_probe.py", line 166, in sim
+    rows = replay(t["prompts"], layers, keep)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2h_probe.py", line 103, in replay
+    miss = {li: caches[li].use(s["picks"][li]) for li in layers}
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2h_probe.py", line 103, in <dictcomp>
+    miss = {li: caches[li].use(s["picks"][li]) for li in layers}
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2h_probe.py", line 141, in use
+    drop = min((e for e in self.held if e not in needed), key=lambda e: (self.count[e], list(self.held).index(e)))
+ValueError: min() arg is an empty sequence
+results/r2h/sim.json failed with 1 14:41:57
+services restored 2026-11-04 14:41:57
+pausing 2026-11-04 14:43:48
+wired 2 GB, swap: total = 6144.00M  used = 4662.62M  free = 1481.38M  (encrypted)
+results/r2h/io.json: done before
+results/r2h/trace.json: done before
+results/r2h/sim.json: done before
+waiting for R2i to be frozen 14:44:53
+results/r2i/before.json start 14:44:53
+before: warm 11.2s, pinned 0.00 GB, settings threads 4, piece 0 MiB, overlap False, ahead False
+before, prompt 0: 10.07 s/token, wait 8.35 s, 31028 major faults/token, hit rate 0.357, identical {'r2': True}
+before, prompt 1: 10.99 s/token, wait 9.11 s, 34350 major faults/token, hit rate 0.297, identical {'r2': True}
+before, prompt 2: 10.44 s/token, wait 8.45 s, 39029 major faults/token, hit rate 0.349, identical {'r2': True}
+before: 10.50 s/token over 189 tokens, identical {'r2': True}
+results/r2i/before.json end 15:23:05
+results/r2i/after.json start 15:23:05
+after: warm 11.5s, pinned 7.16 GB, settings threads 8, piece 2 MiB, overlap True, ahead True
+after, prompt 0: 9.97 s/token, wait 4.34 s, 27061 major faults/token, hit rate 0.826, identical {'r2': True, 'against': True}
+after, prompt 1: 11.14 s/token, wait 4.94 s, 32384 major faults/token, hit rate 0.776, identical {'r2': True, 'against': True}
+after, prompt 2: 10.19 s/token, wait 4.42 s, 31457 major faults/token, hit rate 0.819, identical {'r2': True, 'against': True}
+after: 10.43 s/token over 189 tokens, identical {'r2': True, 'against': True}
+results/r2i/after.json end 16:00:19
+speed queue end 2026-11-04 16:00:19
+services restored 2026-11-04 16:00:19

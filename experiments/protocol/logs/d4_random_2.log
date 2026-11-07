@@ -1,0 +1,22 @@
+[d4_d4_random_seed2] 1831 steps from /Users/valentino/KansaiData/p3/d4_random.hzip
+[d4_d4_random_seed2] step     0/1831 loss 9.0068 (hard-label CE 9.0078)     37824 tok/s
+[d4_d4_random_seed2] step   100/1831 loss 6.0886 (hard-label CE 6.0780)     53204 tok/s
+[d4_d4_random_seed2] step   200/1831 loss 5.4866 (hard-label CE 5.4732)     63293 tok/s
+[d4_d4_random_seed2] step   300/1831 loss 5.0009 (hard-label CE 4.9786)     61145 tok/s
+[d4_d4_random_seed2] step   400/1831 loss 4.9034 (hard-label CE 4.8871)     64640 tok/s
+[d4_d4_random_seed2] step   500/1831 loss 4.7649 (hard-label CE 4.7393)     66976 tok/s
+[d4_d4_random_seed2] step   600/1831 loss 4.6665 (hard-label CE 4.6272)     64708 tok/s
+[d4_d4_random_seed2] step   700/1831 loss 4.7558 (hard-label CE 4.7277)     66313 tok/s
+[d4_d4_random_seed2] step   800/1831 loss 4.5233 (hard-label CE 4.4851)     64885 tok/s
+[d4_d4_random_seed2] step   900/1831 loss 4.4602 (hard-label CE 4.4212)     66084 tok/s
+[d4_d4_random_seed2] step  1000/1831 loss 4.4097 (hard-label CE 4.3700)     66998 tok/s
+[d4_d4_random_seed2] step  1100/1831 loss 4.4158 (hard-label CE 4.3837)     65710 tok/s
+[d4_d4_random_seed2] step  1200/1831 loss 4.4103 (hard-label CE 4.3770)     66370 tok/s
+[d4_d4_random_seed2] step  1300/1831 loss 4.2877 (hard-label CE 4.2428)     65850 tok/s
+[d4_d4_random_seed2] step  1400/1831 loss 4.1856 (hard-label CE 4.1408)     64893 tok/s
+[d4_d4_random_seed2] step  1500/1831 loss 4.1178 (hard-label CE 4.0609)     65467 tok/s
+[d4_d4_random_seed2] step  1600/1831 loss 4.1980 (hard-label CE 4.1395)     64717 tok/s
+[d4_d4_random_seed2] step  1700/1831 loss 4.1863 (hard-label CE 4.1357)     65313 tok/s
+[d4_d4_random_seed2] step  1800/1831 loss 4.1746 (hard-label CE 4.1218)     64772 tok/s
+[d4_d4_random_seed2] step  1830/1831 loss 4.2006 (hard-label CE 4.1522)     64805 tok/s
+[d4_d4_random_seed2] DONE validation 4.1425, test 4.1330; 465s (12s reading the pack)

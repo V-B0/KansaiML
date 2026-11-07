@@ -1,0 +1,11 @@
+{
+ "address": "5623143413b86a545c9d95f8c7cbf38e7eb6de9889ba10ca1db3d5d745260199",
+ "n": 512,
+ "export_seconds": 850.445828125,
+ "forged_at": null,
+ "threads": 3,
+ "kv_bytes": 135950682,
+ "witness_bytes": 1776317010,
+ "continue_seconds_per_token": 44.75784112499991,
+ "peak_footprint": 4642503688
+}

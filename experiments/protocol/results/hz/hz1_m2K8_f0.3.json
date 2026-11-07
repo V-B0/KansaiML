@@ -1,0 +1,76 @@
+{
+ "variant": "m2K8_f0.3",
+ "m": 2,
+ "K": 8,
+ "frac": 0.3,
+ "corpus_tokens": 31331172,
+ "corpus_text_bytes": 125051533,
+ "file_bytes": 69168696,
+ "token_pack_bytes_full_B": 133124237,
+ "ram_bytes": 394108768,
+ "stats": {
+  "1": {
+   "contexts": 8085,
+   "continuations": 63311
+  },
+  "2": {
+   "contexts": 1180813,
+   "continuations": 4365783
+  },
+  "3": {
+   "contexts": 3175440,
+   "continuations": 9103431
+  },
+  "4": {
+   "contexts": 3093062,
+   "continuations": 7228295
+  }
+ },
+ "build_s": 26.808439016342163,
+ "save_s": 65.5957407951355,
+ "load_s": 2.6382999420166016,
+ "cores": [
+  {
+   "tag": "core0",
+   "backoff": false,
+   "core_loss": 4.141661643981934,
+   "mixed_loss": 3.9764221647654785,
+   "gain": 0.03989690453264267
+  },
+  {
+   "tag": "core1",
+   "backoff": false,
+   "core_loss": 4.156799793243408,
+   "mixed_loss": 3.9895226740632634,
+   "gain": 0.04024180319005072
+  },
+  {
+   "tag": "core2",
+   "backoff": false,
+   "core_loss": 4.128705024719238,
+   "mixed_loss": 3.959839728528008,
+   "gain": 0.040900305345188404
+  }
+ ],
+ "query_positions_per_s": 213149.0069697387,
+ "corrected_cores": [
+  {
+   "tag": "core0",
+   "backoff": false,
+   "mixed_loss": 3.9025731057047364,
+   "gain": 0.05772768488333813
+  },
+  {
+   "tag": "core1",
+   "backoff": false,
+   "mixed_loss": 3.9143652672364806,
+   "gain": 0.05832239657079185
+  },
+  {
+   "tag": "core2",
+   "backoff": false,
+   "mixed_loss": 3.8853004033954837,
+   "gain": 0.058954228957130865
+  }
+ ]
+}

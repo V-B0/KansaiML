@@ -1,0 +1,36 @@
+{
+ "pairs": [
+  {
+   "seed": 0,
+   "baseline_test": 4.007545652268808,
+   "student_test": 4.042441416390335,
+   "diff": 0.03489576412152662,
+   "student_wins": false
+  },
+  {
+   "seed": 1,
+   "baseline_test": 4.184216994273512,
+   "student_test": 4.026684398892559,
+   "diff": -0.15753259538095232,
+   "student_wins": true
+  },
+  {
+   "seed": 2,
+   "baseline_test": 4.219198963310145,
+   "student_test": 4.210738689084597,
+   "diff": -0.008460274225548403,
+   "student_wins": true
+  },
+  {
+   "seed": 3,
+   "baseline_test": 4.1374083289617225,
+   "student_test": 4.218121963211253,
+   "diff": 0.08071363424953049,
+   "student_wins": false
+  }
+ ],
+ "full_length_seed0_test": 3.9090183354631254,
+ "wins": 2,
+ "mean_diff": -0.012595867808860906,
+ "verdict": "FAIL"
+}

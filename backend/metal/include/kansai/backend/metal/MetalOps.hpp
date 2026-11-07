@@ -85,4 +85,12 @@ struct ElemStep {
 void run_elementwise_chain(const float* x0, int64_t batch, int64_t features,
                             const std::vector<ElemStep>& steps, float* out);
 
+// The training GEMM: C = op(A) @ op(B) for `batch` independent products laid out one after another in each buffer,
+// where op transposes when its flag is set. After op, A is (M x K), B is (K x N), C is (M x N); row-major float32.
+// The three pointers must be page-aligned allocation starts (every owned kan::Storage is) and the *_bytes their
+// allocations' full sizes: the buffers are wrapped in place, not copied (unified memory). Runs MPS's GEMM and waits
+// for it, so C is ready on return. Serialized by a mutex (one command queue).
+void gemm(const float* A, size_t a_bytes, bool trans_a, const float* B, size_t b_bytes, bool trans_b, float* C,
+          size_t c_bytes, int64_t M, int64_t N, int64_t K, int64_t batch);
+
 } // namespace kan::metal

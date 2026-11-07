@@ -1,0 +1,22 @@
+D1: 104,439,808 tokens, m=50 file built in 96s
+  m=   50: file    46.0 MB  gain valid  3.96 %  test  3.94 %
+  m=  150: file    27.3 MB  gain valid  2.78 %  test  2.77 %
+  m=  500: file    13.2 MB  gain valid  1.43 %  test  1.46 %
+  m= 1500: file     5.8 MB  gain valid  0.56 %  test  0.56 %
+D3: 313,319,424 tokens, m=50 file built in 281s
+  m=   50: file   127.8 MB  gain valid  5.81 %  test  5.98 %
+  m=  150: file    77.0 MB  gain valid  4.56 %  test  4.63 %
+  m=  500: file    38.7 MB  gain valid  2.94 %  test  2.96 %
+  m= 1500: file    17.1 MB  gain valid  1.52 %  test  1.55 %
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/hz4_build_eval.py", line 51, in <module>
+    st = KnowledgeMemory.from_hzip_pack(pack, os.path.join(W4, "tmp"), chunks=range(nch), expected_tokenizer=TH, out_path=base, K=255, m=50, buckets=128)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/knowledge.py", line 318, in from_hzip_pack
+    return cls.write_external(docs, tmpdir, out_path, tokenizer_hash=th, **kw)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/knowledge.py", line 282, in write_external
+    pend = emit(pend, contexts_per_chunk); npend -= contexts_per_chunk
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/knowledge.py", line 268, in emit
+    w.add_chunk(_HEAD.pack(e0 - s0, int(r1 - r0)) + np.diff(kk, prepend=_U64(0)).astype("<u8").tobytes()
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/../../python/kansai/hzip.py", line 174, in add_chunk
+    raise HzipLimitError(f"chunk of {n} bytes exceeds max_chunk {self.max_chunk}")
+kansai.hzip.HzipLimitError: chunk of 416357454 bytes exceeds max_chunk 268435456

@@ -1,0 +1,33 @@
+{
+ "builder": "external",
+ "frac": 0.1,
+ "m": 50,
+ "K": 255,
+ "documents": 1275,
+ "tokens": 10444800,
+ "text_bytes": 41779200.0,
+ "file": "/private/tmp/claude-501/-Users-valentino-Desktop-Kansai/60c7cc55-bcea-4ebf-a7f0-5d750c0e621d/scratchpad/p3/hz3_external_m50_f0.1.hzip",
+ "file_bytes": 4953620,
+ "build_s": 6.99810791015625,
+ "peak_rss_bytes": 840122368,
+ "temp_bytes": 83548200,
+ "stats": {
+  "1": {
+   "contexts": 7809,
+   "continuations": 864174
+  },
+  "2": {
+   "contexts": 35081,
+   "continuations": 1631773
+  },
+  "3": {
+   "contexts": 11503,
+   "continuations": 494922
+  },
+  "4": {
+   "contexts": 2586,
+   "continuations": 86500
+  }
+ },
+ "gain": 1.688752208812201
+}

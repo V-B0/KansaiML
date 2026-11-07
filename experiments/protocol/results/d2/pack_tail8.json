@@ -1,0 +1,9 @@
+{
+ "format": "tail8",
+ "windows": 58593,
+ "tokens": 29999616,
+ "pack_bytes": 567731824,
+ "seconds": 361.4489438533783,
+ "mean_tail_mass": 0.43083520612363896,
+ "max_rel_quant_error": null
+}

@@ -1,0 +1,148 @@
+name: cr1-crowd-round
+
+# CR1 (KANSAI_PROTOCOL.md): one round of crowd training on separate machines, checked by replay. Four GitHub macos-15
+# runners (Apple M1 virtual machines, separate from each other and from the M4 Pro that prepared the round) each train
+# their quarter of the data from the published start and publish a claim; worker 3 is a lazy worker that trains on half
+# its batches. Once all four claims are published, the checks are drawn from them; each worker reveals the states the
+# checks need; a coordinator runner replays the drawn steps, rejects any worker whose steps don't replay, averages the
+# rest and compares the outcome with the M4 Pro's reference (results/cr1/reference.json), computed beforehand from the
+# same frozen kit. Only data crosses between jobs (npz arrays, JSON). Run by hand only.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  KIT: experiments/protocol/cr1_kit.tar.gz
+
+jobs:
+  claim:
+    strategy:
+      matrix:
+        worker: [0, 1, 2, 3]
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - name: Check and unpack the kit; set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c cr1_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/k" && tar -xzf "$KIT" -C "$RUNNER_TEMP/k"
+          (cd "$RUNNER_TEMP/k/cr1_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          sysctl -n machdep.cpu.brand_string; sw_vers -productVersion
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+      - name: Train this worker's quarter and publish the claim
+        run: |
+          LAZY=""; if [ "${{ matrix.worker }}" = "3" ]; then LAZY="--lazy"; fi
+          K="$RUNNER_TEMP/k/cr1_kit"
+          "$RUNNER_TEMP/venv/bin/python" -u "$K/cr1_crowd.py" work --kit "$K/round" --worker ${{ matrix.worker }} \
+            --out out/claim_w${{ matrix.worker }} $LAZY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: claim_w${{ matrix.worker }}
+          path: out/claim_w${{ matrix.worker }}/
+          retention-days: 1
+
+  challenge:
+    needs: claim
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          pattern: claim_w*
+          path: claims
+      - name: Check and unpack the kit; set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c cr1_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/k" && tar -xzf "$KIT" -C "$RUNNER_TEMP/k"
+          (cd "$RUNNER_TEMP/k/cr1_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          sysctl -n machdep.cpu.brand_string; sw_vers -productVersion
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+      - name: Draw the checks from all four claims
+        run: |
+          K="$RUNNER_TEMP/k/cr1_kit"
+          mkdir -p out
+          "$RUNNER_TEMP/venv/bin/python" -u "$K/cr1_crowd.py" challenge --kit "$K/round" \
+            --claims claims/claim_w0 claims/claim_w1 claims/claim_w2 claims/claim_w3 --out out/challenge.json
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: challenge
+          path: out/challenge.json
+          retention-days: 1
+
+  reveal:
+    needs: challenge
+    strategy:
+      matrix:
+        worker: [0, 1, 2, 3]
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          name: challenge
+          path: challenge
+      - name: Check and unpack the kit; set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c cr1_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/k" && tar -xzf "$KIT" -C "$RUNNER_TEMP/k"
+          (cd "$RUNNER_TEMP/k/cr1_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          sysctl -n machdep.cpu.brand_string; sw_vers -productVersion
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+      - name: Reveal the states before this worker's checked steps
+        run: |
+          LAZY=""; if [ "${{ matrix.worker }}" = "3" ]; then LAZY="--lazy"; fi
+          K="$RUNNER_TEMP/k/cr1_kit"
+          "$RUNNER_TEMP/venv/bin/python" -u "$K/cr1_crowd.py" reveal --kit "$K/round" --worker ${{ matrix.worker }} \
+            --challenge challenge/challenge.json --out out/reveal_w${{ matrix.worker }} $LAZY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        with:
+          name: reveal_w${{ matrix.worker }}
+          path: out/reveal_w${{ matrix.worker }}/
+          retention-days: 1
+          if-no-files-found: ignore
+
+  combine:
+    needs: reveal
+    runs-on: macos-15
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093  # v4
+        with:
+          path: in
+      - name: Check and unpack the kit; set up macOS's own Python
+        run: |
+          (cd experiments/protocol && shasum -a 256 -c cr1_kit.sha256)
+          mkdir -p "$RUNNER_TEMP/k" && tar -xzf "$KIT" -C "$RUNNER_TEMP/k"
+          (cd "$RUNNER_TEMP/k/cr1_kit" && shasum -a 256 -c MANIFEST.sha256 --quiet)
+          sysctl -n machdep.cpu.brand_string; sw_vers -productVersion
+          /usr/bin/python3 -m venv "$RUNNER_TEMP/venv" && "$RUNNER_TEMP/venv/bin/python" -m pip install --quiet numpy==2.0.2
+      - name: Replay the checks, combine, compare with the M4 Pro's reference
+        run: |
+          K="$RUNNER_TEMP/k/cr1_kit"
+          mkdir -p out in/reveal_w0 in/reveal_w1 in/reveal_w2 in/reveal_w3
+          "$RUNNER_TEMP/venv/bin/python" -u "$K/cr1_crowd.py" combine --kit "$K/round" \
+            --claims in/claim_w0 in/claim_w1 in/claim_w2 in/claim_w3 \
+            --reveals in/reveal_w0 in/reveal_w1 in/reveal_w2 in/reveal_w3 \
+            --challenge in/challenge/challenge.json --out out/cr1_result.json
+          "$RUNNER_TEMP/venv/bin/python" - <<'PY' | tee out/cr1_verdict.json
+          import json
+          r = json.load(open("out/cr1_result.json"))
+          ref = json.load(open("experiments/protocol/results/cr1/reference.json"))
+          v = dict(outcome=r.get("outcome_hash"), reference=ref.get("outcome_hash"),
+                   same_outcome=r.get("outcome_hash") == ref.get("outcome_hash"),
+                   accepted=r["accepted"], expected_accepted=[0, 1, 2],
+                   workers=[dict(worker=w["worker"], cpu=w["machine"]["cpu"], macos=w["machine"]["macos"],
+                                 accepted=w["accepted"]) for w in r["workers"]])
+          v["pass"] = v["same_outcome"] and r["accepted"] == [0, 1, 2]
+          print(json.dumps(v, indent=1))
+          PY
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02  # v4
+        if: always()
+        with:
+          name: cr1_result
+          path: out/

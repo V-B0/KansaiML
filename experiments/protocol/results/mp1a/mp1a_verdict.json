@@ -1,0 +1,95 @@
+{
+ "summary": {
+  "kansai": {
+   "runs": 3,
+   "step_s": 0.8133938339999958,
+   "tokens_per_s": 5035.690988530436,
+   "peak_live_gb": 4.278594970703125,
+   "valid_loss": 6.489192386468251,
+   "valid_by_seed": [
+    6.49939289689064,
+    6.478654831647873,
+    6.4895294308662415
+   ],
+   "final_train_loss": 6.481193335851034,
+   "finite": true,
+   "footprint_gb": 2.745731808245182
+  },
+  "mlx": {
+   "runs": 3,
+   "step_s": 0.7417895829999992,
+   "tokens_per_s": 5521.781504985092,
+   "peak_live_gb": 7.099385369569063,
+   "valid_loss": 6.521749983231227,
+   "valid_by_seed": [
+    6.534752637147903,
+    6.510801315307617,
+    6.519695997238159
+   ],
+   "final_train_loss": 6.510457261403402,
+   "finite": true,
+   "footprint_gb": 10.218095883727074
+  },
+  "torch": {
+   "runs": 3,
+   "step_s": 1.1091536659999974,
+   "tokens_per_s": 3692.905794353665,
+   "peak_live_gb": 9.181100130081177,
+   "valid_loss": 6.488695164521535,
+   "valid_by_seed": [
+    6.499000906944275,
+    6.478457510471344,
+    6.488627076148987
+   ],
+   "final_train_loss": 6.481958405176798,
+   "finite": true,
+   "footprint_gb": 15.156068302690983
+  }
+ },
+ "bars": {
+  "speed": {
+   "ratio_vs_fastest": 1.0965290597778543,
+   "bar": "<= 1.25",
+   "passed": true
+  },
+  "memory": {
+   "ratio_vs_lowest": 0.6026711817959585,
+   "bar": "<= 0.8",
+   "passed": true
+  },
+  "quality": {
+   "ratio_vs_best": 1.0000766289576115,
+   "bar": "<= 1.01",
+   "passed": true
+  },
+  "finite": {
+   "passed": true
+  }
+ },
+ "verdict": "PASS",
+ "reported": {
+  "kansai_fp32_s1": {
+   "step_s": 1.1450688329999998,
+   "peak_live_gb": 13.014419555664062,
+   "label": "kansai (gpu, fp32)"
+  },
+  "mlx_bf16_uncompiled_s1": {
+   "step_s": 0.8741640000000004,
+   "peak_live_gb": 6.999671170488,
+   "label": "mlx 0.29.3 (bf16)"
+  },
+  "mlx_fp32_compiled_s1": {
+   "step_s": 1.0961315000000003,
+   "peak_live_gb": 11.896007679402828,
+   "label": "mlx 0.29.3 (fp32, compiled)"
+  },
+  "torch_fp32_s1": {
+   "step_s": 1.1687119159999995,
+   "peak_live_gb": 10.462168216705322,
+   "label": "torch 2.8.0 mps (fp32)"
+  }
+ },
+ "voids": [
+  "mlx_fp32_compiled_s1: swap grew by more than 1 GB (attempt 1)"
+ ]
+}

@@ -1,0 +1,184 @@
+{
+ "a_no_bit_changed": {
+  "tokens": true,
+  "logits": true
+ },
+ "b_replays_exactly": true,
+ "c_honest_checks": {
+  "samples": true,
+  "logits": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "layers": [
+   {
+    "call": 2,
+    "layer": 58,
+    "ok": true
+   },
+   {
+    "call": 1,
+    "layer": 39,
+    "ok": true
+   },
+   {
+    "call": 12,
+    "layer": 22,
+    "ok": true
+   },
+   {
+    "call": 10,
+    "layer": 26,
+    "ok": true
+   },
+   {
+    "call": 14,
+    "layer": 24,
+    "ok": true
+   },
+   {
+    "call": 1,
+    "layer": 36,
+    "ok": true
+   },
+   {
+    "call": 8,
+    "layer": 52,
+    "ok": true
+   },
+   {
+    "call": 3,
+    "layer": 33,
+    "ok": true
+   }
+  ]
+ },
+ "d_other_seeds": [
+  {
+   "salt": "1",
+   "valid_under_own_salt": true,
+   "first_differing_token": 0,
+   "accepted_as_canonical": false,
+   "rejected_at": 0,
+   "reason": "the token isn't the rule's draw",
+   "correct": true
+  },
+  {
+   "salt": "2",
+   "valid_under_own_salt": true,
+   "first_differing_token": 2,
+   "accepted_as_canonical": false,
+   "rejected_at": 2,
+   "reason": "the token isn't the rule's draw",
+   "correct": true
+  },
+  {
+   "salt": "3",
+   "valid_under_own_salt": true,
+   "first_differing_token": 2,
+   "accepted_as_canonical": false,
+   "rejected_at": 2,
+   "reason": "the token isn't the rule's draw",
+   "correct": true
+  },
+  {
+   "salt": "4",
+   "valid_under_own_salt": true,
+   "first_differing_token": 0,
+   "accepted_as_canonical": false,
+   "rejected_at": 0,
+   "reason": "the token isn't the rule's draw",
+   "correct": true
+  }
+ ],
+ "e_forced": {
+  "at": 9,
+  "rejected": true,
+  "rejected_at": 9,
+  "reason": "the token isn't the rule's draw"
+ },
+ "e_doctored": {
+  "at": 5,
+  "draws_accepted": true,
+  "logits_ok": [
+   true,
+   true,
+   true,
+   true,
+   true,
+   false,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true,
+   true
+  ],
+  "fails_only_at": [
+   5
+  ]
+ },
+ "bars": {
+  "a": true,
+  "b": true,
+  "c": true,
+  "d": true,
+  "e": true
+ },
+ "verdict": "PASS",
+ "seconds": {
+  "plain": 319.500201042,
+  "replay": 343.90280212500005,
+  "check_samples": 0.006726625000055719,
+  "check_logits_each": [
+   0.006079042000010304,
+   0.005756541999971887,
+   0.004801084000064293,
+   0.004958291999969333,
+   0.005116000000043641,
+   0.0053074170000400045,
+   0.0053391659999988406,
+   0.00517445899993163,
+   0.005277917000057641,
+   0.005075624999903994,
+   0.004975332999947568,
+   0.005035625000004984,
+   0.004942457999959515,
+   0.005173416999923575,
+   0.005510374999971646,
+   0.005206124999972417
+  ],
+  "check_layer_each": [
+   0.1749525420000282,
+   0.1452372919999334,
+   0.14472137500001736,
+   0.17234341699997913,
+   0.17542979200004538,
+   0.14482200000009016,
+   0.14935866700000133,
+   0.20091129099989757
+  ]
+ },
+ "sizes": {
+  "honest": 97369222
+ },
+ "peak_footprint": 1356463304
+}

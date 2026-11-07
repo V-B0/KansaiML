@@ -1,0 +1,11 @@
+{
+ "chunks": 33065,
+ "tokens": 135434240,
+ "sampled_hashes": 8468393,
+ "seconds": 16.2,
+ "dup_fraction_ge_20pct": 0.03169514592469379,
+ "dup_fraction_ge_50pct": 0.011915923181611976,
+ "dup_fraction_ge_80pct": 0.006502343868138515,
+ "dropped_chunks": 394,
+ "kept_chunks": 32671
+}

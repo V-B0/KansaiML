@@ -1,0 +1,9 @@
+{
+ "chars": 2048,
+ "identical": true,
+ "bytes": 189,
+ "tz1_bytes": 190,
+ "encode_seconds_one_call": 6.13184575,
+ "tz1_encode_seconds": 36.524123709,
+ "decode_seconds": 27.6351705
+}

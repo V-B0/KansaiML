@@ -1,0 +1,22 @@
+[d3_pq32_seed1_b1.0] 1831 steps from /Users/valentino/KansaiData/p3/d3_pq32.hzip
+[d3_pq32_seed1_b1.0] step     0/1831 loss 9.0105 (hard-label CE 9.0098)     54040 tok/s
+[d3_pq32_seed1_b1.0] step   100/1831 loss 6.0792 (hard-label CE 6.0037)     73669 tok/s
+[d3_pq32_seed1_b1.0] step   200/1831 loss 5.4515 (hard-label CE 5.2899)     62326 tok/s
+[d3_pq32_seed1_b1.0] step   300/1831 loss 5.1115 (hard-label CE 4.9209)     65728 tok/s
+[d3_pq32_seed1_b1.0] step   400/1831 loss 4.9859 (hard-label CE 4.7784)     63526 tok/s
+[d3_pq32_seed1_b1.0] step   500/1831 loss 4.9374 (hard-label CE 4.6948)     64633 tok/s
+[d3_pq32_seed1_b1.0] step   600/1831 loss 4.7930 (hard-label CE 4.5244)     65773 tok/s
+[d3_pq32_seed1_b1.0] step   700/1831 loss 4.7718 (hard-label CE 4.5014)     62695 tok/s
+[d3_pq32_seed1_b1.0] step   800/1831 loss 4.7475 (hard-label CE 4.4612)     63673 tok/s
+[d3_pq32_seed1_b1.0] step   900/1831 loss 4.6028 (hard-label CE 4.2949)     62606 tok/s
+[d3_pq32_seed1_b1.0] step  1000/1831 loss 4.5937 (hard-label CE 4.3089)     63604 tok/s
+[d3_pq32_seed1_b1.0] step  1100/1831 loss 4.5565 (hard-label CE 4.2195)     63131 tok/s
+[d3_pq32_seed1_b1.0] step  1200/1831 loss 4.3669 (hard-label CE 4.0170)     63554 tok/s
+[d3_pq32_seed1_b1.0] step  1300/1831 loss 4.3958 (hard-label CE 4.0572)     64263 tok/s
+[d3_pq32_seed1_b1.0] step  1400/1831 loss 4.3671 (hard-label CE 4.0038)     63593 tok/s
+[d3_pq32_seed1_b1.0] step  1500/1831 loss 4.2873 (hard-label CE 3.9021)     64205 tok/s
+[d3_pq32_seed1_b1.0] step  1600/1831 loss 4.3450 (hard-label CE 3.9818)     64318 tok/s
+[d3_pq32_seed1_b1.0] step  1700/1831 loss 4.4147 (hard-label CE 4.0657)     64046 tok/s
+[d3_pq32_seed1_b1.0] step  1800/1831 loss 4.4143 (hard-label CE 4.0515)     64536 tok/s
+[d3_pq32_seed1_b1.0] step  1830/1831 loss 4.3493 (hard-label CE 3.9851)     64480 tok/s
+[d3_pq32_seed1_b1.0] DONE validation 3.9887, test 3.9496; 468s (12s reading the pack)

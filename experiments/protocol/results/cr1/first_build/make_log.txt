@@ -1,0 +1,35 @@
+{"start_hash": "5da35913c93c7d84e47a5f014d3b61d42d14c1f4232f821e5d22f56fef009c72"}
+{"worker": 0, "final": "76f3e23bc42c41ed", "loss_first": 8.787004470825195, "loss_last": 7.284501552581787}
+{"worker": 1, "final": "4497b1744eb56be6", "loss_first": 8.806921005249023, "loss_last": 7.286229133605957}
+{"worker": 2, "final": "d1b1d34f188091d6", "loss_first": 8.75261116027832, "loss_last": 7.254990100860596}
+{"worker": 3, "final": "4c47a40ef8609bcc", "loss_first": 8.763042449951172, "loss_last": 7.279125213623047}
+{"0": [9, 13, 14, 15], "1": [7, 12, 14, 15], "2": [4, 5, 9, 16], "3": [1, 3, 4, 14]}
+{"worker": 0, "revealed": [8, 12, 13, 14]}
+{"worker": 1, "revealed": [6, 11, 13, 14]}
+{"worker": 2, "revealed": [3, 4, 8, 15]}
+{"worker": 3, "revealed": [2, 3, 13]}
+{"accepted": [0, 1, 2], "outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f"}
+{"worker": 0, "final": "76f3e23bc42c41ed", "loss_first": 8.787004470825195, "loss_last": 7.284501552581787}
+{"worker": 1, "final": "4497b1744eb56be6", "loss_first": 8.806921005249023, "loss_last": 7.286229133605957}
+{"worker": 2, "final": "d1b1d34f188091d6", "loss_first": 8.75261116027832, "loss_last": 7.254990100860596}
+{"worker": 3, "final": "4c47a40ef8609bcc", "loss_first": 8.763042449951172, "loss_last": 7.279125213623047}
+{"0": [9, 13, 14, 15], "1": [7, 12, 14, 15], "2": [4, 5, 9, 16], "3": [1, 3, 4, 14]}
+{"worker": 0, "revealed": [8, 12, 13, 14]}
+{"worker": 1, "revealed": [6, 11, 13, 14]}
+{"worker": 2, "revealed": [3, 4, 8, 15]}
+{"worker": 3, "revealed": [2, 3, 13]}
+{"accepted": [0, 1, 2], "outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f"}
+{
+ "L1": true,
+ "L2": true,
+ "outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f",
+ "l2_outcome": "1137ef31aba32742650ab5a82d65488dd99efddfab523e064273f15076252c6f",
+ "sme_in_workers": [
+  false,
+  false,
+  false,
+  false
+ ],
+ "lazy_problems": 4
+}
+kit: a9c4e4f9027ae1c5c3bced96bb3787980352a6a9f7a20ea9b5f412ada912839d  cr1_kit.tar.gz

@@ -1,0 +1,28 @@
+{
+ "alpha": 0.5,
+ "alpha_sweep_val": {
+  "0.5": 3.844782501027204,
+  "1.0": 4.550787953362948
+ },
+ "pairs": [
+  {
+   "seed": 0,
+   "combined_test": 3.840357979641685,
+   "core_alone_test": 5.790399134913577,
+   "baseline_mixed_test": 3.8396419613161843,
+   "baseline_core_alone_test": 4.111257076263428,
+   "improvement": -0.00018648049289871567,
+   "passes": false
+  },
+  {
+   "seed": 1,
+   "combined_test": 3.84780507751658,
+   "core_alone_test": 5.807223054427135,
+   "baseline_mixed_test": 3.851364587108645,
+   "baseline_core_alone_test": 4.128180027008057,
+   "improvement": 0.0009242203669783777,
+   "passes": false
+  }
+ ],
+ "verdict": "FAIL"
+}

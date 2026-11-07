@@ -19,14 +19,14 @@ jobs:
   test:
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.11"
 
       - name: Install build dependencies
-        run: python3 -m pip install --upgrade pip nanobind
+        run: python3 -m pip install --upgrade pip nanobind numpy
 
       - name: Configure and build
         run: |
@@ -43,9 +43,9 @@ jobs:
   build-wheel:
     runs-on: macos-14
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
         with:
           python-version: "3.11"
 
@@ -83,3 +83,43 @@ jobs:
           assert final < 0.05, 'pip-installed kansai failed to train XOR to convergence'
           print('pip-installed kansai works end to end.')
           "
+          kansai --version
+
+  # Linux builds without Accelerate or Metal: the CPU path with OpenBLAS, the same code KANSAI_PORTABLE builds on a
+  # Mac. New as of 2026-11-03 and checked only through that portable build so far, so a failure here doesn't fail the
+  # workflow yet; read this job's log.
+  test-linux:
+    runs-on: ubuntu-24.04
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4
+
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065  # v5
+        with:
+          python-version: "3.11"
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update && sudo apt-get install -y libopenblas-dev
+          python3 -m pip install --upgrade pip nanobind numpy
+
+      - name: Configure and build
+        run: |
+          cmake -S . -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build -j
+
+      - name: Run test suite
+        run: |
+          failed=""
+          for f in tests/test_*.py; do
+            echo "=== $f ==="
+            python3 "$f" || failed="$failed $f"
+          done
+          [ -z "$failed" ] || { echo "failed:$failed"; exit 1; }
+
+      - name: Build and install the Debian package
+        run: |
+          sudo apt-get install -y python3-venv python3-dev dpkg-dev
+          packaging/debian/build-deb.sh dist
+          sudo apt-get install -y ./dist/kansaiml_*.deb
+          cd /tmp && /usr/bin/kansai --version && /usr/bin/python3 -c "import kansai; print(kansai.tensor([[1.0, 2.0]]).tolist())"

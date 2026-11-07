@@ -1,0 +1,14 @@
+{
+ "calls": 17,
+ "seconds": 231.596738625,
+ "decode_seconds_per_token": 9.981495591250003,
+ "identical_to_r2": false,
+ "receipt_bytes": 1243276,
+ "witness_bytes": 90675750,
+ "peak_footprint": 1158596376,
+ "cheat": "expert",
+ "at": [
+  5,
+  30
+ ]
+}

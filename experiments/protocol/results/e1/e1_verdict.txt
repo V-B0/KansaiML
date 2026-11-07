@@ -1,0 +1,5 @@
+config S: CPU alone 0.612 s/step | GPU alone 0.508 s | both together (GPU 17 of 32 windows) 0.519 s | 0.98x the GPU alone, 1.18x the CPU alone
+correctness: largest absolute loss difference over 20 steps 6.26e-07 (bar <= 1e-3)
+
+E1 verdict: FAIL (>= 1.5x the faster engine to pass, >= 1.2x for a partial; correctness required)
+vm.swapusage: total = 9216.00M  used = 8663.69M  free = 552.31M  (encrypted)

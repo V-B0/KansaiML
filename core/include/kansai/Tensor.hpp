@@ -1,4 +1,5 @@
 #pragma once
+#include <tuple>
 #include "kansai/DType.hpp"
 #include "kansai/Storage.hpp"
 #include "kansai/StoragePool.hpp"
@@ -25,7 +26,15 @@ struct TensorData {
     bool requires_grad = false;
     std::shared_ptr<TensorData> grad;      // accumulated gradient, if any
     std::shared_ptr<GradNode> grad_node;   // how this tensor was produced, if not a leaf
+    // The tensor as the autograd graph refers to it: its shape, dtype, requires_grad and grad_node, without its
+    // storage. A node's `inputs` hold this twin (Tensor::set_grad_node puts it there), so an intermediate tensor's
+    // memory is freed once the program and the backward closures that saved it drop it, instead of living as long as
+    // the graph. Made on first use; leaves that require a gradient are referred to as themselves (their .grad is set).
+    std::shared_ptr<TensorData> graph_twin;
 };
+
+// Out-of-line so the inline data_ptr() checks stay tiny.
+[[noreturn]] void dtype_error(DType actual);
 
 class Tensor {
 public:
@@ -49,8 +58,61 @@ public:
     bool requires_grad() const { return impl_->requires_grad; }
     void set_requires_grad(bool rg) { impl_->requires_grad = rg; }
 
-    float* data_ptr() { return static_cast<float*>(impl_->storage->data()); }
-    const float* data_ptr() const { return static_cast<const float*>(impl_->storage->data()); }
+    // The element type of this tensor's Storage. Float32 is what the
+    // autograd engine and the full op library compute in; the rest are
+    // storage formats / containers (see DType.hpp, and the dtype
+    // dispatch comment further down for which ops accept which).
+    DType dtype() const { return impl_->dtype; }
+    size_t nbytes() const { return static_cast<size_t>(numel()) * dtype_size(impl_->dtype); }
+
+    // float* access -- ONLY valid on a float32 tensor. Every kernel in
+    // this codebase reads/writes through this pointer as float, so
+    // handing it a float16 buffer would silently produce garbage; it
+    // throws instead, with a message naming the dtype. Code that
+    // legitimately handles other dtypes (casts, data movement, the
+    // packed-weight kernels) uses raw_data() and an explicit element size.
+    float* data_ptr() {
+        if (impl_->dtype != DType::Float32) dtype_error(impl_->dtype);
+        return static_cast<float*>(impl_->storage->data());
+    }
+    const float* data_ptr() const {
+        if (impl_->dtype != DType::Float32) dtype_error(impl_->dtype);
+        return static_cast<const float*>(impl_->storage->data());
+    }
+    void* raw_data() { return impl_->storage->data(); }
+    const void* raw_data() const { return impl_->storage->data(); }
+
+    // Zero-filled tensor of any dtype (zeros(shape) above is float32).
+    static Tensor empty(std::vector<int64_t> shape, DType dtype, bool requires_grad = false);
+    // Float32 tensor whose contents are unspecified: for kernel outputs that overwrite every element, saving the
+    // zero fill (a full extra pass over memory on every op).
+    static Tensor uninitialized(std::vector<int64_t> shape);
+    // The same for any dtype.
+    static Tensor uninitialized(std::vector<int64_t> shape, DType dtype);
+
+    // Copies `numel(shape)` elements of `dtype` from raw memory.
+    static Tensor from_raw(const void* data, DType dtype, std::vector<int64_t> shape);
+
+    // Wraps an existing Storage without copying (an mmap'd checkpoint
+    // region, say -- see Storage's external-memory constructor). The
+    // tensor is read-only by convention; `storage` must cover
+    // numel(shape) * dtype_size(dtype) bytes.
+    static Tensor from_storage(StoragePtr storage, DType dtype, std::vector<int64_t> shape);
+
+    // Converts to another dtype (a no-op returning *this if already
+    // there). DIFFERENTIABLE between floating dtypes: the backward casts
+    // the incoming gradient back to this tensor's own dtype, which is
+    // what makes "master weights in bfloat16, compute in float32" work
+    // without any per-op special casing -- every compute op below
+    // upcasts its low-precision operands through exactly this.
+    // Float -> int truncates toward zero and saturates; see Cast.hpp.
+    Tensor to(DType dtype) const;
+
+    // All of these convert whatever the dtype is.
+    std::vector<double> to_vector_f64() const;
+    std::vector<int64_t> to_vector_i64() const;
+    // Raw little-endian bytes of the buffer (numel * dtype_size).
+    std::string to_bytes() const;
 
     std::optional<Tensor> grad() const;
     void zero_grad();
@@ -192,6 +254,67 @@ public:
     // softmax and log separately.
     Tensor cross_entropy(const Tensor& targets) const;
 
+    // -- building blocks of Llama-family decoders --------------------------
+    // x * sigmoid(x). Autograd-aware.
+    Tensor silu() const;
+
+    // silu(self) * up, the gated feed-forward activation (SwiGLU), fused
+    // into one pass. `self` is the gate projection, `up` the up projection.
+    Tensor swiglu(const Tensor& up) const;
+
+    // Root-mean-square normalization over the last axis, scaled by
+    // `weight` (length = last dim): x / sqrt(mean(x^2) + eps) * weight.
+    // Unlike LayerNorm there is no mean subtraction and no bias.
+    Tensor rms_norm(const Tensor& weight, float eps = 1e-6f) const;
+
+    // Rotary position embedding (rotate-half layout) applied to a tensor
+    // shaped [..., S, head_dim]: row s sits at absolute position
+    // pos_offset + s. cos / sin are [max_pos, head_dim/2] float32 tables
+    // (see kansai.llm.rope_tables). The pos_offset is what lets a decode
+    // step rotate its single new token at its true position.
+    // heads > 0: the tensor is [..., S, heads * head_dim] (a projection's output as it comes), each head rotated.
+    // float16/bfloat16 run natively on the GPU with GPU compute on (as rms_norm and swiglu do).
+    Tensor rope(const Tensor& cos, const Tensor& sin, int64_t pos_offset = 0, int64_t heads = 0) const;
+
+    // In-place: self[..., start:start+L, ...] = src along `dim` (src's
+    // shape matches self's except extent L on `dim`). No autograd -- this
+    // writes KV-cache entries. A float32 src is converted to self's dtype,
+    // so a float16 cache can be fed float32 activations directly.
+    void slice_assign_(int64_t dim, int64_t start, const Tensor& src);
+
+    // (S, T) additive attention mask: 0 where query i (at absolute
+    // position offset + i) may attend key j (j <= offset + i), -1e30
+    // elsewhere.
+    static Tensor causal_mask(int64_t S, int64_t T, int64_t offset = 0);
+
+    // Softmax over the last axis with the causal mask applied inside (see
+    // cpu::causal_softmax_fwd): the input is [..., R, T] with R a multiple of
+    // S, row r has query position r % S and sees columns j <= offset + r % S.
+    // Equivalent to (this + causal_mask(S, T, offset) broadcast over the
+    // R/S groups).softmax(-1) but computes only the visible half.
+    Tensor causal_softmax(int64_t S, int64_t offset = 0) const;
+
+    // Fused decode attention (see cpu::decode_attention): `qkv` is the output of the fused
+    // q|k|v projection [B, S, (nh + 2*nkv)*hd]. Rotates/normalizes q and k, writes k and v into
+    // the caches ([B, nkv, max_len, hd], float32) at positions pos..pos+S-1, and returns the
+    // attention context [B, S, nh*hd]. q_norm / k_norm may be undefined tensors (no per-head norm).
+    // Inference only (no gradient); mutates the caches like slice_assign_.
+    static Tensor decode_attention(const Tensor& qkv, Tensor& k_cache, Tensor& v_cache, const Tensor& q_cos,
+                                   const Tensor& q_sin, const Tensor& k_cos, const Tensor& k_sin, int64_t nh,
+                                   int64_t nkv, int64_t hd, int64_t pos, const Tensor* q_norm = nullptr,
+                                   const Tensor* k_norm = nullptr, float eps = 1e-6f);
+
+    // Per-row negative log-likelihood of `targets[i]` under softmax(logits[i]) for a
+    // (N, V) logits tensor: logsumexp(row) - row[target], in double precision, without
+    // materializing a (N, V) one-hot target (V is 30k-150k for language models).
+    // Evaluation only: no gradient.
+    static Tensor token_nll(const Tensor& logits, const std::vector<int64_t>& targets);
+
+    // Index of the largest entry in each row of the last axis (ties: the lowest index), for a
+    // float32 tensor viewed as [rows, V]. Greedy decoding and speculative verification read the
+    // whole [S, vocab] logits block; this does it without copying a million floats into Python.
+    static std::vector<int64_t> argmax_rows(const Tensor& logits);
+
     // Selects, along `dim`, the slices at each position in `indices`
     // (repeats allowed, order preserved) -- out's shape is self's shape
     // with dim's extent replaced by indices.size(). `indices` are plain
@@ -296,6 +419,22 @@ struct GradNode {
     std::vector<Tensor> inputs;
     std::function<std::vector<Tensor>(const Tensor&)> backward_fn;
     std::string name;
+    // Optional: backward given, for each input, the gradient already accumulated for it in this backward pass (an
+    // undefined Tensor where nothing has arrived yet, or the input appears twice in `inputs`). Where the node can fold
+    // that sum into the kernel computing its own gradient -- returning partial.add(own)'s bits from one kernel -- it
+    // returns the sum and sets folded[i]; the walk stores it as it is. Other inputs' gradients are added as usual.
+    std::function<std::vector<Tensor>(const Tensor& grad, const std::vector<Tensor>& partial, std::vector<char>& folded)>
+        backward_acc_fn;
 };
+
+// Whether Tensor::backward offers nodes their inputs' accumulated gradients (backward_acc_fn), on by default. Off,
+// every sum is a separate add; the results are the same bits either way (a switch for checking that).
+void set_fold_gradients(bool on);
+bool fold_gradients();
+
+// Backward profiler: while on, Tensor::backward times every node's vector-Jacobian product and sums the time by
+// op name (turning it on clears earlier totals). backward_profile() lists (name, seconds, calls), slowest first.
+void set_backward_profiling(bool on);
+std::vector<std::tuple<std::string, double, int64_t>> backward_profile();
 
 } // namespace kan

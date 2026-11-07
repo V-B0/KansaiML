@@ -1,0 +1,9 @@
+S: sweep on seed 0 (baseline 3.9986): f=0.2 4.1112, f=0.4 4.1611, f=0.6 4.2284; best f = 0.2
+  seed 0: growth 4.1112 vs baseline 3.9986 (+2.82 %), 0.829 x FLOPs, 366 + 1245 steps
+  seed 1: growth 4.0782 vs baseline 4.0056 (+1.81 %), 0.829 x FLOPs, 366 + 1245 steps
+M: sweep on seed 0 (baseline 3.5943): f=0.2 3.5923, f=0.4 3.6156, f=0.6 3.6209; best f = 0.2
+  seed 0: growth 3.5923 vs baseline 3.5943 (-0.06 %), 0.830 x FLOPs, 549 + 1929 steps
+  seed 1: growth 3.5989 vs baseline 3.5753 (+0.66 %), 0.830 x FLOPs, 549 + 1929 steps
+
+T3c verdict: FAIL (growth <= baseline at 0.83 x FLOPs: S False, M False)
+vm.swapusage: total = 4096.00M  used = 3156.44M  free = 939.56M  (encrypted)

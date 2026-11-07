@@ -1,0 +1,16 @@
+[M_masked_s99_seed0] params 6.92M (body 4.82M), 2746 steps x 16384 tokens, lr 0.002
+[M_masked_s99_seed0] step     0/2746 loss 9.0466 keep 1.000     27444 tok/s
+[M_masked_s99_seed0] step   100/2746 loss 6.1639 keep 1.000     33803 tok/s
+[M_masked_s99_seed0] step   200/2746 loss 5.3798 keep 1.000     33835 tok/s
+[M_masked_s99_seed0] step   300/2746 loss 5.0564 keep 0.969     32882 tok/s
+[M_masked_s99_seed0] step   400/2746 loss 4.8672 keep 0.849     30626 tok/s
+[M_masked_s99_seed0] step   500/2746 loss 4.6883 keep 0.729     29430 tok/s
+[M_masked_s99_seed0] step   600/2746 loss 4.6429 keep 0.609     28695 tok/s
+[M_masked_s99_seed0] step   700/2746 loss 4.4473 keep 0.489     28204 tok/s
+[M_masked_s99_seed0] step   800/2746 loss 4.3726 keep 0.369     27857 tok/s
+[M_masked_s99_seed0] step   900/2746 loss 4.5015 keep 0.248     27602 tok/s
+[M_masked_s99_seed0] step  1000/2746 loss 4.5313 keep 0.128     27408 tok/s
+[M_masked_s99_seed0] step  1100/2746 loss 6.3811 keep 0.010     27256 tok/s
+[M_masked_s99_seed0] step  1200/2746 loss 5.2635 keep 0.010     27137 tok/s
+[M_masked_s99_seed0] step  1300/2746 loss 5.0378 keep 0.010     27038 tok/s
+[M_masked_s99_seed0] step  1400/2746 loss 4.8829 keep 0.010     26933 tok/s

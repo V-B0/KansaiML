@@ -1,0 +1,28 @@
+{
+ "model": "tinyllama",
+ "model_bytes_16bit": 2199912448,
+ "window": 512,
+ "windows": 40,
+ "texts": {
+  "wikitext-103 test": {
+   "tokens": 20480,
+   "bytes": 74057,
+   "scored_tokens": 20440,
+   "model_bpb": 0.9237009893378856,
+   "xz_bpb": 2.7187706766409656,
+   "bzip2_bpb": 2.6083692291073093,
+   "zlib_bpb": 2.9381692480116666,
+   "break_even_text_bytes": 9804243093.448511
+  },
+  "DEVLOG (unseen, technical prose)": {
+   "tokens": 20480,
+   "bytes": 71708,
+   "scored_tokens": 20440,
+   "model_bpb": 1.3257256502646884,
+   "xz_bpb": 2.828805712054443,
+   "bzip2_bpb": 2.6322307134489877,
+   "zlib_bpb": 3.0275004183633625,
+   "break_even_text_bytes": 11708823788.830036
+  }
+ }
+}

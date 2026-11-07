@@ -1,0 +1,2 @@
+{"test": "MP1a", "framework": "mlx", "precision": "bf16", "label": "mlx 0.29.3 (bf16, compiled)", "seed": 2, "mlx_compile": true, "mlx_bias_correction": true, "steps": 300, "median_step_s": 0.770296708999993, "tokens_per_s": 5317.43151975486, "peak_live_bytes": 7622907012, "phys_footprint_peak_bytes": 10972202736, "valid_loss": 6.515015065670013, "swap_mb_before": 4959.25, "swap_mb_after": 4518.94, "env": {"KANSAI_CACHE_MB": null}}
+loss: first 11.3188 last 6.3921

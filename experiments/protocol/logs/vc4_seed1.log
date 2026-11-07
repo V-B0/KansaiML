@@ -1,0 +1,68 @@
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: divide by zero encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: overflow encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+/Users/valentino/Desktop/Kansai/experiments/protocol/vc4_modules.py:122: RuntimeWarning: invalid value encountered in matmul
+  route = np.argmax(features(np.stack([test[p - CHUNK:p].astype(np.int64) for p in starts]), idf) @ cent.T, axis=1)
+dense step 0: 9.4364, 1s
+dense step 500: 5.8173, 38s
+dense step 1000: 5.2770, 83s
+dense step 1500: 5.0167, 122s
+dense step 2000: 4.8238, 161s
+dense step 2500: 4.8564, 204s
+dense step 3000: 4.6485, 240s
+dense step 3500: 4.5137, 288s
+dense step 4000: 4.4259, 331s
+dense step 4500: 4.3019, 366s
+dense step 5000: 4.1780, 409s
+dense step 5500: 4.1492, 452s
+dense step 6000: 3.9233, 487s
+dense step 6500: 3.9539, 530s
+dense step 7000: 4.0207, 570s
+dense step 7323: 3.9110, 602s
+dense 3.9254
+seed step 0: 9.4164, 620s
+seed step 500: 5.8962, 661s
+seed step 1000: 5.4953, 702s
+seed step 1500: 5.0652, 740s
+seed step 1830: 4.8606, 771s
+branch 0 step 0: 5.0905, 772s
+branch 0 step 500: 4.9595, 807s
+branch 0 step 1000: 4.7124, 850s
+branch 0 step 1500: 4.4615, 889s
+branch 0 step 2000: 4.3026, 932s
+branch 0 step 2500: 4.2214, 976s
+branch 0 step 2515: 4.1510, 979s
+branch 1 step 0: 4.9893, 996s
+branch 1 step 500: 4.0383, 1039s
+branch 2 step 0: 5.0424, 1057s
+branch 2 step 500: 4.4338, 1099s
+branch 2 step 1000: 4.0772, 1138s
+branch 2 step 1398: 4.3476, 1170s
+branch 3 step 0: 4.8045, 1187s
+branch 3 step 500: 4.3103, 1234s
+branch 3 step 1000: 4.0345, 1277s
+branch 3 step 1076: 3.8184, 1284s
+branched 4.1177
+separate 0 step 0: 9.4923, 1302s
+separate 0 step 500: 5.8812, 1345s
+separate 0 step 1000: 5.4548, 1380s
+separate 0 step 1500: 5.1511, 1423s
+separate 0 step 2000: 5.0941, 1463s
+separate 0 step 2500: 4.7120, 1501s
+separate 0 step 3000: 4.6859, 1549s
+separate 0 step 3353: 4.5656, 1576s
+separate 1 step 0: 9.6110, 1596s
+separate 1 step 500: 5.0012, 1631s
+separate 1 step 668: 4.9895, 1648s
+separate 2 step 0: 9.5547, 1668s
+separate 2 step 500: 5.4978, 1705s
+separate 2 step 1000: 5.0153, 1746s
+separate 2 step 1500: 4.6717, 1789s
+separate 2 step 1864: 4.5394, 1816s
+separate 3 step 0: 9.4782, 1836s
+separate 3 step 500: 5.3675, 1877s
+separate 3 step 1000: 4.8810, 1920s
+separate 3 step 1435: 4.6542, 1954s
+separate 4.6635
+{"seed": 1, "dense": 3.925406632707354, "branched": 4.117675359932176, "separate": 4.663506894801349, "wall": 1972.486606836319}

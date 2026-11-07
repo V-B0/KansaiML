@@ -1,0 +1,23 @@
+WikiText-103 article titles (all splits): 28,972
+train-00000-of-00041.parquet: kept 155,094 articles, removed 1,195, 191,074,520 tokens so far (123s)
+train-00001-of-00041.parquet: kept 310,508 articles, removed 2,070, 354,930,998 tokens so far (225s)
+train-00002-of-00041.parquet: kept 465,957 articles, removed 2,910, 507,149,645 tokens so far (321s)
+train-00003-of-00041.parquet: kept 621,331 articles, removed 3,825, 661,693,682 tokens so far (418s)
+train-00004-of-00041.parquet: kept 776,914 articles, removed 4,531, 805,391,324 tokens so far (511s)
+train-00005-of-00041.parquet: kept 932,562 articles, removed 5,172, 924,273,789 tokens so far (586s)
+train-00006-of-00041.parquet: kept 1,088,144 articles, removed 5,878, 1,053,866,184 tokens so far (666s)
+train-00007-of-00041.parquet: kept 1,243,845 articles, removed 6,465, 1,163,024,349 tokens so far (738s)
+{
+ "articles_kept": 1243845,
+ "articles_removed": 6465,
+ "wikitext_titles": 28972,
+ "tokens": 1163024349,
+ "text_bytes": 4264003965,
+ "bytes_per_token": 3.666306701718074,
+ "pack_bytes": 1407524253,
+ "seconds_prepare": 737.6430349349976,
+ "seconds_pack": 296.15025305747986
+}
+sample of the converted, tokenized text:
+ cold due to low insolation , whereas areas such as the Sahara Desert , which also have a relatively high albedo , will be hotter due to high insolation . Tropical and sub @-@ tropical rainforest areas have low albedo , and are much hotter than their temperate forest counterparts , which have lower insolation . Because insolation plays such a big role in the heating and cooling effects of albedo , high insolation areas like the tropics will tend to show a more pronounced fluctuation in local temperature when local albedo changes . 
+ Arctic regions notably release more heat back into space than what they absorb , effectively cooling the Earth . This has been a concern since arctic ice and snow has been melting at higher rates due to higher temperatures , creating regions in the arctic that are notably darker ( being water or ground which is darker color ) and

@@ -1,0 +1,11 @@
+{
+ "select": "random",
+ "frac": 0.27,
+ "kept_fraction": 0.26985308745285275,
+ "windows": 58593,
+ "tokens": 29999616,
+ "pack_bytes": 959493251,
+ "side_bytes": 4194560,
+ "bytes_per_token": 31.84369729932543,
+ "seconds": 285.0054759979248
+}

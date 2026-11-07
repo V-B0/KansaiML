@@ -1,0 +1,37 @@
+  0.0 %     20608 tok/s
+  3.2 %     30676 tok/s
+  6.3 %     30425 tok/s
+  9.4 %     30493 tok/s
+ 12.6 %     30960 tok/s
+ 15.7 %     30720 tok/s
+ 18.8 %     30756 tok/s
+ 22.0 %     30997 tok/s
+ 25.1 %     30865 tok/s
+ 28.3 %     30860 tok/s
+ 31.4 %     30996 tok/s
+ 34.5 %     30958 tok/s
+ 37.7 %     30969 tok/s
+ 40.8 %     31077 tok/s
+ 43.9 %     31004 tok/s
+ 47.1 %     31015 tok/s
+ 50.2 %     31097 tok/s
+ 53.4 %     31058 tok/s
+ 56.5 %     31063 tok/s
+ 59.6 %     31123 tok/s
+ 62.8 %     31092 tok/s
+ 65.9 %     31090 tok/s
+ 69.0 %     31142 tok/s
+ 72.2 %     31122 tok/s
+ 75.3 %     31117 tok/s
+ 78.5 %     31142 tok/s
+ 81.6 %     31140 tok/s
+ 84.7 %     31141 tok/s
+ 87.9 %     31146 tok/s
+ 91.0 %     31054 tok/s
+ 94.1 %     30945 tok/s
+ 97.3 %     30858 tok/s
+order 1: 8061 contexts, 1614617 rows; contexts whose occurrences differ from the stored total: 0
+order 2: 439112 contexts, 16805188 rows; contexts whose occurrences differ from the stored total: 0
+order 3: 649105 contexts, 16513737 rows; contexts whose occurrences differ from the stored total: 0
+order 4: 344117 contexts, 6667246 rows; contexts whose occurrences differ from the stored total: 0
+teacher's mean loss on B: 3.0728

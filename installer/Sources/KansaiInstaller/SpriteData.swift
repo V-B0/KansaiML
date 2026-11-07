@@ -1,0 +1,1 @@
+../../../app/Sources/KansaiApp/UI/SpriteData.swift

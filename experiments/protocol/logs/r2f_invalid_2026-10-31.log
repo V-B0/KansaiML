@@ -1,0 +1,8 @@
+wired 2.8 GB; swap 1899 MB
+copied 14.07 GB at 0.03 GB/s
+Traceback (most recent call last):
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2f_run.py", line 80, in <module>
+    sha_src, sha_copy = sha(a.lite), sha(copy)
+  File "/Users/valentino/Desktop/Kansai/experiments/protocol/r2f_run.py", line 54, in sha
+    b = os.read(fd, CHUNK)
+OSError: [Errno 5] Input/output error

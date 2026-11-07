@@ -1,0 +1,17 @@
+memory built in 130s
+  windows 4096/58593  131s
+  windows 8192/58593  131s
+  windows 12288/58593  132s
+  windows 16384/58593  132s
+  windows 20480/58593  133s
+  windows 24576/58593  133s
+  windows 28672/58593  134s
+  windows 32768/58593  134s
+  windows 36864/58593  135s
+  windows 40960/58593  135s
+  windows 45056/58593  136s
+  windows 49152/58593  136s
+  windows 53248/58593  136s
+  windows 57344/58593  137s
+  windows 61440/58593  137s
+done: 58593 windows; memory knows 100.0 % of positions; mean p_mem(true token) 0.2160; p_mem == 0 at 50.0 % of positions

@@ -1,0 +1,2 @@
+x_m5K255: m=5 K=255 on 100 % of B -> file 134.2 MB (3.1x smaller than its text, 0.99x smaller than the full-B token pack), RAM 0.81 GB, build 87s, gain 8.36 %, with back-off 8.45 %
+x_m2K255: m=2 K=255 on 100 % of B -> file 256.2 MB (1.6x smaller than its text, 0.52x smaller than the full-B token pack), RAM 1.51 GB, build 125s, gain 4.63 %, with back-off 4.75 %
